@@ -1,0 +1,18 @@
+# Copy to application-local.yml (gitignored) for local development.
+# NEVER put real secrets in this example file.
+# NEVER store secrets in application-local.yml during a Claude Code session —
+# pass them as environment variables instead.
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/finflow
+    username: finflow
+    password: finflow
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+app:
+  jwt:
+    secret: REPLACE_WITH_REAL_SECRET_AT_LEAST_256_BITS

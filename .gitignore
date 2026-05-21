@@ -1,0 +1,26 @@
+# Context file (local only)
+FINFLOW_CONTEXT.md
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Backend
+finflow-backend/target/
+finflow-backend/application-local.yml
+finflow-backend/.idea/
+finflow-backend/*.iml
+finflow-backend/.mvn/wrapper/maven-wrapper.jar
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vscode/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# OS
+.DS_Store
+Thumbs.db
