@@ -1,0 +1,43 @@
+package com.finflow.domain.entity;
+
+import com.finflow.domain.enums.RefundStatus;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@Entity
+@Table(name = "refunds")
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Refund {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(name = "payment_id", nullable = false)
+    private UUID paymentId;
+
+    @Column(nullable = false)
+    private Long amount;
+
+    private String reason;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "refund_status")
+    @Builder.Default
+    private RefundStatus status = RefundStatus.PENDING;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @PrePersist
+    void prePersist() {
+        createdAt = Instant.now();
+    }
+}
