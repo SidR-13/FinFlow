@@ -3,7 +3,9 @@ package com.finflow.domain.entity;
 import com.finflow.domain.enums.WebhookStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcType;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
@@ -36,6 +38,7 @@ public class WebhookEvent {
     private String payload;
 
     @Enumerated(EnumType.STRING)
+    @JdbcType(PostgreSQLEnumJdbcType.class)
     @Column(nullable = false, columnDefinition = "webhook_status")
     @Builder.Default
     private WebhookStatus status = WebhookStatus.PENDING;

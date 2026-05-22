@@ -5,6 +5,8 @@ import com.finflow.domain.enums.AccountType;
 import com.finflow.domain.enums.EntryType;
 import com.finflow.domain.repository.LedgerEntryRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -77,6 +79,10 @@ public class LedgerService {
 
     public List<LedgerEntry> getEntriesForPayment(UUID paymentId) {
         return ledgerEntryRepository.findByPaymentId(paymentId);
+    }
+
+    public Page<LedgerEntry> getLedgerPage(UUID merchantId, Pageable pageable) {
+        return ledgerEntryRepository.findByMerchantId(merchantId, pageable);
     }
 
     public long getBalanceForMerchant(UUID merchantId) {

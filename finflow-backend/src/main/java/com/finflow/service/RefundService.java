@@ -40,7 +40,7 @@ public class RefundService {
         }
 
         // Guard: can't refund more than was originally charged
-        long alreadyRefunded = refundRepository.sumSucceededByPaymentId(paymentId);
+        long alreadyRefunded = refundRepository.sumSucceededByPaymentId(paymentId, RefundStatus.SUCCEEDED);
         long available = payment.getAmount() - alreadyRefunded;
         if (amountCents > available) {
             throw new InsufficientRefundAmountException(paymentId, payment.getAmount(), alreadyRefunded, amountCents);

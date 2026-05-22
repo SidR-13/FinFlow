@@ -110,6 +110,31 @@ public class PaymentService {
         return paymentRepository.findByMerchantId(merchantId, pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Page<Payment> listFraudAlerts(UUID merchantId, int minScore, Pageable pageable) {
+        return paymentRepository.findFraudAlerts(merchantId, minScore, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public long sumSucceededVolume(UUID merchantId) {
+        return paymentRepository.sumSucceededAmountByMerchant(merchantId, PaymentStatus.SUCCEEDED);
+    }
+
+    @Transactional(readOnly = true)
+    public long countByStatus(UUID merchantId, PaymentStatus status) {
+        return paymentRepository.countByMerchantIdAndStatus(merchantId, status);
+    }
+
+    @Transactional(readOnly = true)
+    public long countAll(UUID merchantId) {
+        return paymentRepository.countByMerchantId(merchantId);
+    }
+
+    @Transactional(readOnly = true)
+    public long countFraudAlerts(UUID merchantId, int minScore) {
+        return paymentRepository.countFraudAlerts(merchantId, minScore);
+    }
+
     private Payment transitionStatus(Payment payment, PaymentStatus next) {
         if (!payment.getStatus().canTransitionTo(next)) {
             throw new InvalidPaymentStateException(payment.getId(), payment.getStatus(), next);

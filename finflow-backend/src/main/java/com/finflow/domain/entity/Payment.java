@@ -3,7 +3,9 @@ package com.finflow.domain.entity;
 import com.finflow.domain.enums.PaymentStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcType;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
@@ -34,6 +36,7 @@ public class Payment {
     private String currency = "USD";
 
     @Enumerated(EnumType.STRING)
+    @JdbcType(PostgreSQLEnumJdbcType.class)
     @Column(nullable = false, columnDefinition = "payment_status")
     @Builder.Default
     private PaymentStatus status = PaymentStatus.PENDING;

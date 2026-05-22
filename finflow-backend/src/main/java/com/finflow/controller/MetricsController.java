@@ -1,0 +1,71 @@
+package com.finflow.controller;
+
+import com.finflow.domain.enums.PaymentStatus;
+import com.finflow.dto.response.MetricsOverviewResponse;
+import com.finflow.service.LedgerService;
+import com.finflow.service.PaymentService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/v1/metrics")
+@RequiredArgsConstructor
+public class MetricsController {
+
+    private static final int FRAUD_ALERT_THRESHOLD = 50;
+    private static final long SSE_TIMEOUT_MS = 300_000L;   // 5 minutes
+    private static final int SSE_INTERVAL_MS  = 5_000;     // push every 5 seconds
+    private static final int SSE_MAX_PUSHES   = 60;        // 60 × 5s = 5 min max
+
+    private final PaymentService paymentService;
+    private final LedgerService ledgerService;
+
+    @GetMapping("/overview")
+    public MetricsOverviewResponse overview(Authentication auth) {
+        return buildMetrics(merchantId(auth));
+    }
+
+    @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter stream(Authentication auth) {
+        UUID merchantId = merchantId(auth);
+        SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
+
+        Thread.ofVirtual().start(() -> {
+            try {
+                for (int i = 0; i < SSE_MAX_PUSHES; i++) {
+                    Thread.sleep(SSE_INTERVAL_MS);
+                    emitter.send(SseEmitter.event()
+                            .name("metrics")
+                            .data(buildMetrics(merchantId), MediaType.APPLICATION_JSON));
+                }
+                emitter.complete();
+            } catch (Exception ex) {
+                emitter.completeWithError(ex);
+            }
+        });
+
+        return emitter;
+    }
+
+    private MetricsOverviewResponse buildMetrics(UUID merchantId) {
+        long totalVolume   = paymentService.sumSucceededVolume(merchantId);
+        long succeeded     = paymentService.countByStatus(merchantId, PaymentStatus.SUCCEEDED);
+        long failed        = paymentService.countByStatus(merchantId, PaymentStatus.FAILED);
+        long total         = paymentService.countAll(merchantId);
+        long fraudAlerts   = paymentService.countFraudAlerts(merchantId, FRAUD_ALERT_THRESHOLD);
+        long balance       = ledgerService.getBalanceForMerchant(merchantId);
+        double successRate = total > 0 ? (double) succeeded / total * 100.0 : 0.0;
+
+        return new MetricsOverviewResponse(totalVolume, succeeded, failed, total,
+                                           successRate, fraudAlerts, balance);
+    }
+
+    private UUID merchantId(Authentication auth) {
+        return (UUID) auth.getPrincipal();
+    }
+}

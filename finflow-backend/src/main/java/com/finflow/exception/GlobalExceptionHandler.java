@@ -6,6 +6,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -61,6 +62,16 @@ public class GlobalExceptionHandler {
                 ));
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", "VALIDATION_FAILED", "fields", fieldErrors));
+    }
+
+    // Spring's own ResponseStatusException must be handled explicitly so the catch-all
+    // doesn't swallow it as a 500. Spring would normally handle it natively, but
+    // @RestControllerAdvice intercepts first when Exception.class is registered.
+    @ExceptionHandler(ResponseStatusException.class)
+    ResponseEntity<ErrorResponse> handleResponseStatus(ResponseStatusException ex) {
+        String message = ex.getReason() != null ? ex.getReason() : ex.getMessage();
+        return ResponseEntity.status(ex.getStatusCode())
+                .body(new ErrorResponse("ERROR", message));
     }
 
     @ExceptionHandler(Exception.class)

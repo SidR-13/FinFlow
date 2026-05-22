@@ -4,6 +4,8 @@ import com.finflow.domain.enums.AccountType;
 import com.finflow.domain.enums.EntryType;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcType;
+import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -25,10 +27,12 @@ public class LedgerEntry {
     private UUID paymentId;
 
     @Enumerated(EnumType.STRING)
+    @JdbcType(PostgreSQLEnumJdbcType.class)
     @Column(name = "account_type", nullable = false, columnDefinition = "account_type")
     private AccountType accountType;
 
     @Enumerated(EnumType.STRING)
+    @JdbcType(PostgreSQLEnumJdbcType.class)
     @Column(name = "entry_type", nullable = false, columnDefinition = "entry_type")
     private EntryType entryType;
 

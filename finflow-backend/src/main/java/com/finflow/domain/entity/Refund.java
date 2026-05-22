@@ -3,6 +3,8 @@ package com.finflow.domain.entity;
 import com.finflow.domain.enums.RefundStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcType;
+import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -29,6 +31,7 @@ public class Refund {
     private String reason;
 
     @Enumerated(EnumType.STRING)
+    @JdbcType(PostgreSQLEnumJdbcType.class)
     @Column(nullable = false, columnDefinition = "refund_status")
     @Builder.Default
     private RefundStatus status = RefundStatus.PENDING;

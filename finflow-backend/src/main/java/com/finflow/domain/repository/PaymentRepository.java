@@ -27,6 +27,23 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
     long countRecentByMerchant(@Param("merchantId") UUID merchantId, @Param("since") Instant since);
 
     // Dashboard: total succeeded volume for a merchant
-    @Query("SELECT COALESCE(SUM(p.amount), 0) FROM Payment p WHERE p.merchantId = :merchantId AND p.status = 'SUCCEEDED'")
-    long sumSucceededAmountByMerchant(@Param("merchantId") UUID merchantId);
+    // Uses a parameter (not a JPQL literal) so @JdbcType(PostgreSQLEnumJdbcType) handles the cast.
+    @Query("SELECT COALESCE(SUM(p.amount), 0) FROM Payment p WHERE p.merchantId = :merchantId AND p.status = :status")
+    long sumSucceededAmountByMerchant(@Param("merchantId") UUID merchantId, @Param("status") PaymentStatus status);
+
+    // Metrics: total payment count for a merchant across all statuses
+    long countByMerchantId(UUID merchantId);
+
+    // Metrics: count by specific status (succeeded, failed, etc.)
+    long countByMerchantIdAndStatus(UUID merchantId, PaymentStatus status);
+
+    // Fraud alerts: payments above a risk score threshold, highest risk first
+    @Query("SELECT p FROM Payment p WHERE p.merchantId = :merchantId AND p.fraudScore >= :minScore ORDER BY p.fraudScore DESC")
+    Page<Payment> findFraudAlerts(@Param("merchantId") UUID merchantId,
+                                  @Param("minScore") int minScore,
+                                  Pageable pageable);
+
+    // Metrics: count of fraud-flagged payments
+    @Query("SELECT COUNT(p) FROM Payment p WHERE p.merchantId = :merchantId AND p.fraudScore >= :minScore")
+    long countFraudAlerts(@Param("merchantId") UUID merchantId, @Param("minScore") int minScore);
 }
