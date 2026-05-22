@@ -1,0 +1,64 @@
+package com.finflow.service;
+
+import com.finflow.domain.repository.PaymentRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class FraudService {
+
+    // Thresholds
+    private static final long HIGH_AMOUNT_CENTS = 1_000_000L;   // $10,000.00
+    private static final long VERY_HIGH_AMOUNT_CENTS = 5_000_000L; // $50,000.00
+    private static final int VELOCITY_WINDOW_SECONDS = 60;
+    private static final long VELOCITY_THRESHOLD = 5;
+    private static final long VELOCITY_HIGH_THRESHOLD = 10;
+
+    // Score contributions
+    private static final int SCORE_HIGH_AMOUNT = 30;
+    private static final int SCORE_VERY_HIGH_AMOUNT = 25;  // additive
+    private static final int SCORE_VELOCITY_EXCEEDED = 35;
+    private static final int SCORE_VELOCITY_HIGH = 20;     // additive
+    private static final int AUTO_REJECT_THRESHOLD = 80;
+
+    private final PaymentRepository paymentRepository;
+
+    public record FraudResult(int score, List<String> flags, boolean rejected) {}
+
+    public FraudResult evaluate(UUID merchantId, long amountCents) {
+        List<String> flags = new ArrayList<>();
+        int score = 0;
+
+        // Rule 1: high-value transaction
+        if (amountCents >= HIGH_AMOUNT_CENTS) {
+            score += SCORE_HIGH_AMOUNT;
+            flags.add("HIGH_AMOUNT");
+        }
+        if (amountCents >= VERY_HIGH_AMOUNT_CENTS) {
+            score += SCORE_VERY_HIGH_AMOUNT;
+            flags.add("VERY_HIGH_AMOUNT");
+        }
+
+        // Rule 2: velocity — too many payments in the last minute
+        Instant windowStart = Instant.now().minusSeconds(VELOCITY_WINDOW_SECONDS);
+        long recentCount = paymentRepository.countRecentByMerchant(merchantId, windowStart);
+
+        if (recentCount >= VELOCITY_HIGH_THRESHOLD) {
+            score += SCORE_VELOCITY_EXCEEDED + SCORE_VELOCITY_HIGH;
+            flags.add("VELOCITY_EXCEEDED");
+            flags.add("VELOCITY_VERY_HIGH");
+        } else if (recentCount >= VELOCITY_THRESHOLD) {
+            score += SCORE_VELOCITY_EXCEEDED;
+            flags.add("VELOCITY_EXCEEDED");
+        }
+
+        score = Math.min(score, 100);
+        return new FraudResult(score, flags, score >= AUTO_REJECT_THRESHOLD);
+    }
+}

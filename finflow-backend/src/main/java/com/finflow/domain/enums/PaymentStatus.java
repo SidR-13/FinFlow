@@ -12,8 +12,9 @@ public enum PaymentStatus {
         return switch (this) {
             case PENDING    -> next == PROCESSING;
             case PROCESSING -> next == SUCCEEDED || next == FAILED;
-            case SUCCEEDED  -> next == REFUNDED || next == PARTIALLY_REFUNDED;
-            default         -> false;
+            case SUCCEEDED          -> next == REFUNDED || next == PARTIALLY_REFUNDED;
+            case PARTIALLY_REFUNDED -> next == REFUNDED;
+            default                 -> false;
         };
     }
 }
