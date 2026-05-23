@@ -53,6 +53,10 @@ app:
     secret: ${JWT_SECRET:dev_secret_replace_in_production_must_be_256_bits}
     expiration-ms: 86400000
 
+  cors:
+    allowed-origins:
+      - ${CORS_ALLOWED_ORIGIN:http://localhost:5173}
+
   rate-limit:
     payments-per-minute: 100
 

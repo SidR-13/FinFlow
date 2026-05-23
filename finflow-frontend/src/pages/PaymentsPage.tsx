@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Plus, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Plus, ChevronLeft, ChevronRight, CreditCard } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatCurrency, formatDate, truncateId } from '@/lib/formatters'
 import {
@@ -25,10 +25,10 @@ const STATUS_TABS: { value: StatusFilter; label: string }[] = [
   { value: 'REFUNDED', label: 'Refunded' },
 ]
 
-function fraudScoreClass(score: number): string {
-  if (score >= 70) return 'text-red-600'
-  if (score >= 30) return 'text-amber-600'
-  return 'text-green-600'
+function fraudScoreColor(score: number): string {
+  if (score >= 70) return 'text-red-500'
+  if (score >= 30) return 'text-amber-500'
+  return 'text-emerald-600'
 }
 
 export function PaymentsPage() {
@@ -75,7 +75,7 @@ export function PaymentsPage() {
   }
 
   return (
-    <div>
+    <div className="page-enter">
       <div className="page-header flex items-start justify-between">
         <div>
           <h1 className="page-title">Payments</h1>
@@ -83,32 +83,31 @@ export function PaymentsPage() {
         </div>
         <Button
           onClick={() => setShowNewModal(true)}
-          size="sm"
-          className="mt-0.5 flex items-center gap-1.5"
+          className="mt-1 flex items-center gap-1.5 shadow-sm shadow-indigo-200"
         >
-          <Plus size={14} />
+          <Plus size={15} />
           New Payment
         </Button>
       </div>
 
       <div className="p-8 space-y-5">
         {error && (
-          <div className="rounded-md bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm">
+          <div className="rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm">
             {error}
           </div>
         )}
 
         {/* Status filter tabs */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 bg-white border border-border rounded-lg p-1 w-fit shadow-sm">
           {STATUS_TABS.map((tab) => (
             <button
               key={tab.value}
               onClick={() => handleStatusChange(tab.value)}
               className={cn(
-                'px-3 py-1.5 rounded-md text-xs font-medium transition-colors border',
+                'px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all duration-150',
                 statusFilter === tab.value
-                  ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                  : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50 border-transparent',
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100',
               )}
             >
               {tab.label}
@@ -117,59 +116,64 @@ export function PaymentsPage() {
         </div>
 
         {/* Payments table */}
-        <div className="bg-white rounded-lg border border-border shadow-sm overflow-hidden">
+        <div className="bg-white rounded-xl border border-border shadow-sm overflow-hidden">
           {loading ? (
             <div className="divide-y divide-border">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="px-5 py-3.5 flex items-center gap-4 animate-pulse">
-                  <div className="h-3.5 bg-slate-100 rounded w-20" />
-                  <div className="h-3.5 bg-slate-100 rounded w-24" />
-                  <div className="h-3.5 bg-slate-100 rounded w-10" />
-                  <div className="h-5 bg-slate-100 rounded w-16 ml-auto" />
-                  <div className="h-3.5 bg-slate-100 rounded w-24" />
+                <div key={i} className="px-6 py-4 flex items-center gap-4 animate-pulse">
+                  <div className="h-3 bg-slate-100 rounded w-20" />
+                  <div className="h-3 bg-slate-100 rounded w-24" />
+                  <div className="h-3 bg-slate-100 rounded w-10" />
+                  <div className="h-5 bg-slate-100 rounded-full w-16 ml-auto" />
+                  <div className="h-3 bg-slate-100 rounded w-24" />
                 </div>
               ))}
             </div>
           ) : payments.length === 0 ? (
-            <p className="px-5 py-12 text-center text-sm text-slate-400">
-              No payments found
-              {statusFilter !== 'ALL' ? ` with status ${statusFilter.toLowerCase()}` : ''}.
-            </p>
+            <div className="py-16 flex flex-col items-center gap-2 text-slate-400">
+              <CreditCard size={32} className="text-slate-200" />
+              <p className="text-sm font-medium text-slate-400">
+                No payments found{statusFilter !== 'ALL' ? ` with status ${statusFilter.toLowerCase()}` : ''}.
+              </p>
+            </div>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border text-xs text-slate-500 uppercase tracking-wider bg-slate-50/50">
-                  <th className="px-5 py-2.5 text-left font-medium">ID</th>
-                  <th className="px-5 py-2.5 text-right font-medium">Amount</th>
-                  <th className="px-5 py-2.5 text-left font-medium">Currency</th>
-                  <th className="px-5 py-2.5 text-left font-medium">Status</th>
-                  <th className="px-5 py-2.5 text-right font-medium">Fraud</th>
-                  <th className="px-5 py-2.5 text-left font-medium">Description</th>
-                  <th className="px-5 py-2.5 text-left font-medium">Created</th>
+                <tr className="border-b border-border text-xs text-slate-400 uppercase tracking-widest bg-slate-50/60">
+                  <th className="px-6 py-3 text-left font-semibold">ID</th>
+                  <th className="px-6 py-3 text-right font-semibold">Amount</th>
+                  <th className="px-6 py-3 text-left font-semibold">Ccy</th>
+                  <th className="px-6 py-3 text-left font-semibold">Status</th>
+                  <th className="px-6 py-3 text-right font-semibold">Fraud</th>
+                  <th className="px-6 py-3 text-left font-semibold">Description</th>
+                  <th className="px-6 py-3 text-left font-semibold">Created</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
-                {payments.map((p) => (
+              <tbody>
+                {payments.map((p, i) => (
                   <tr
                     key={p.id}
                     onClick={() => navigate(`/payments/${p.id}`)}
-                    className="hover:bg-slate-50 cursor-pointer transition-colors"
+                    className={cn(
+                      'border-b border-border last:border-0 hover:bg-indigo-50/40 cursor-pointer transition-colors',
+                      i % 2 === 1 ? 'bg-slate-50/40' : '',
+                    )}
                   >
-                    <td className="px-5 py-3 tabular text-slate-500 text-xs">{truncateId(p.id)}</td>
-                    <td className="px-5 py-3 text-right font-medium text-slate-900 tabular">
+                    <td className="px-6 py-3.5 tabular text-slate-500 text-xs">{truncateId(p.id)}</td>
+                    <td className="px-6 py-3.5 text-right font-semibold text-slate-900 tabular">
                       {formatCurrency(p.amount, p.currency)}
                     </td>
-                    <td className="px-5 py-3 text-slate-500 text-xs">{p.currency}</td>
-                    <td className="px-5 py-3">
+                    <td className="px-6 py-3.5 text-slate-400 text-xs">{p.currency}</td>
+                    <td className="px-6 py-3.5">
                       <PaymentStatusBadge status={p.status} />
                     </td>
-                    <td className={`px-5 py-3 text-right tabular text-xs font-medium ${fraudScoreClass(p.fraudScore)}`}>
+                    <td className={`px-6 py-3.5 text-right tabular text-xs font-semibold ${fraudScoreColor(p.fraudScore)}`}>
                       {p.fraudScore}
                     </td>
-                    <td className="px-5 py-3 text-slate-600 text-xs max-w-[180px] truncate">
+                    <td className="px-6 py-3.5 text-slate-500 text-xs max-w-[180px] truncate">
                       {p.description ?? '—'}
                     </td>
-                    <td className="px-5 py-3 text-slate-500 text-xs">{formatDate(p.createdAt)}</td>
+                    <td className="px-6 py-3.5 text-slate-400 text-xs">{formatDate(p.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -178,7 +182,7 @@ export function PaymentsPage() {
 
           {/* Pagination */}
           {!loading && totalPages > 1 && (
-            <div className="px-5 py-3 border-t border-border flex items-center justify-between text-xs text-slate-500">
+            <div className="px-6 py-3 border-t border-border flex items-center justify-between text-xs text-slate-500">
               <span>
                 {totalElements.toLocaleString()} total · page {page + 1} of {totalPages}
               </span>
@@ -186,14 +190,14 @@ export function PaymentsPage() {
                 <button
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
                   disabled={page === 0}
-                  className="p-1.5 rounded hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="p-1.5 rounded-md hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   <ChevronLeft size={14} />
                 </button>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                   disabled={page >= totalPages - 1}
-                  className="p-1.5 rounded hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="p-1.5 rounded-md hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   <ChevronRight size={14} />
                 </button>
@@ -253,13 +257,13 @@ function NewPaymentModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-white rounded-lg shadow-xl border border-border w-full max-w-md p-6">
-        <h2 className="text-base font-semibold text-slate-900 mb-1">New Payment</h2>
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative bg-white rounded-xl shadow-2xl border border-border w-full max-w-md p-6">
+        <h2 className="text-base font-bold text-slate-900 mb-1">New Payment</h2>
         <p className="text-xs text-slate-500 mb-5">Simulate a payment through the API</p>
 
         {error && (
-          <div className="mb-4 rounded-md bg-red-50 border border-red-200 text-red-700 px-3 py-2 text-xs">
+          <div className="mb-4 rounded-lg bg-red-50 border border-red-200 text-red-700 px-3 py-2 text-xs">
             {error}
           </div>
         )}

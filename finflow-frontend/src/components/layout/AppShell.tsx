@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/authStore'
+import FinFlowLogo from '@/components/ui/FinFlowLogo'
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -38,18 +39,23 @@ export function AppShell() {
     <div className="flex h-screen bg-[#f8fafc]">
       {/* Sidebar */}
       <aside
-        className="w-56 flex-shrink-0 flex flex-col"
+        className="w-60 flex-shrink-0 flex flex-col"
         style={{ backgroundColor: '#0f1117' }}
       >
         {/* Logo */}
         <div className="px-5 py-5 border-b border-white/[0.06]">
-          <span className="text-white font-semibold text-base tracking-tight select-none">
-            Fin<span className="text-indigo-400">Flow</span>
-          </span>
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-indigo-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-indigo-500/30">
+              <FinFlowLogo size={15} className="text-white" />
+            </div>
+            <span className="text-white font-bold text-xl tracking-tight select-none">
+              Fin<span className="text-indigo-400">Flow</span>
+            </span>
+          </div>
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto">
+        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
           <p className="px-2 py-1.5 text-[10px] font-semibold text-slate-600 uppercase tracking-widest mb-1">
             Overview
           </p>
@@ -57,7 +63,7 @@ export function AppShell() {
             <SidebarLink key={to} to={to} label={label} Icon={Icon} />
           ))}
 
-          <p className="px-2 py-1.5 text-[10px] font-semibold text-slate-600 uppercase tracking-widest mt-3 mb-1">
+          <p className="px-2 py-1.5 text-[10px] font-semibold text-slate-600 uppercase tracking-widest mt-4 mb-1">
             Finance
           </p>
           {navItems.slice(2).map(({ to, label, icon: Icon }) => (
@@ -108,10 +114,10 @@ function SidebarLink({
       to={to}
       className={({ isActive }) =>
         cn(
-          'flex items-center gap-2.5 px-2 py-2 rounded-md text-[13px] font-medium transition-all duration-150 group',
+          'flex items-center gap-2.5 px-2 py-2 rounded-md text-[13px] font-medium transition-all duration-200 group',
           isActive
-            ? 'bg-indigo-500/10 text-indigo-300'
-            : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]',
+            ? 'bg-indigo-500/15 text-indigo-300'
+            : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.05]',
         )
       }
     >

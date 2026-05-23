@@ -1,8 +1,10 @@
 import axios from 'axios'
 import { useAuthStore } from '@/store/authStore'
 
+export const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:8080',
+  baseURL: API_BASE,
 })
 
 api.interceptors.request.use((config) => {
@@ -130,4 +132,96 @@ export async function createPayment(
     { headers: { 'Idempotency-Key': idempotencyKey } },
   )
   return data
+}
+
+export interface WebhookEvent {
+  id: string
+  merchantId: string
+  paymentId: string
+  eventType: string
+  status: 'PENDING' | 'DELIVERED' | 'FAILED' | 'DEAD_LETTER'
+  attempts: number
+  nextRetryAt: string | null
+  createdAt: string
+}
+
+export interface ApiKey {
+  id: string
+  prefix: string
+  active: boolean
+  lastUsedAt: string | null
+  createdAt: string
+}
+
+export interface ApiKeyCreated {
+  id: string
+  prefix: string
+  apiKey: string
+  createdAt: string
+}
+
+export async function listLedger(
+  page: number,
+  size: number,
+): Promise<SpringPage<LedgerEntry>> {
+  const { data } = await api.get<SpringPage<LedgerEntry>>('/api/v1/ledger', {
+    params: { page, size, sort: 'createdAt,desc' },
+  })
+  return data
+}
+
+export async function getLedgerBalance(): Promise<{ balanceCents: number; currency: string }> {
+  const { data } = await api.get<{ balanceCents: number; currency: string }>('/api/v1/ledger/balance')
+  return data
+}
+
+export async function listFraudAlerts(
+  page: number,
+  size: number,
+  minScore?: number,
+): Promise<SpringPage<Payment>> {
+  const params: Record<string, unknown> = { page, size }
+  if (minScore !== undefined) params.minScore = minScore
+  const { data } = await api.get<SpringPage<Payment>>('/api/v1/fraud/alerts', { params })
+  return data
+}
+
+export async function listWebhookEvents(
+  page: number,
+  size: number,
+): Promise<SpringPage<WebhookEvent>> {
+  const { data } = await api.get<SpringPage<WebhookEvent>>('/api/v1/webhooks/events', {
+    params: { page, size },
+  })
+  return data
+}
+
+export async function retryWebhookEvent(id: string): Promise<WebhookEvent> {
+  const { data } = await api.post<WebhookEvent>(`/api/v1/webhooks/events/${id}/retry`)
+  return data
+}
+
+export async function configWebhook(
+  webhookUrl: string,
+  webhookSecret: string,
+): Promise<{ webhookUrl: string; message: string }> {
+  const { data } = await api.post<{ webhookUrl: string; message: string }>(
+    '/api/v1/webhooks/config',
+    { webhookUrl, webhookSecret },
+  )
+  return data
+}
+
+export async function listApiKeys(): Promise<ApiKey[]> {
+  const { data } = await api.get<ApiKey[]>('/api/v1/keys')
+  return data
+}
+
+export async function createApiKey(): Promise<ApiKeyCreated> {
+  const { data } = await api.post<ApiKeyCreated>('/api/v1/keys')
+  return data
+}
+
+export async function deleteApiKey(id: string): Promise<void> {
+  await api.delete(`/api/v1/keys/${id}`)
 }

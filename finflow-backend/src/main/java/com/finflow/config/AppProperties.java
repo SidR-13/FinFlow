@@ -14,6 +14,7 @@ import java.util.List;
 public class AppProperties {
 
     private Jwt jwt = new Jwt();
+    private Cors cors = new Cors();
     private RateLimit rateLimit = new RateLimit();
     private Idempotency idempotency = new Idempotency();
     private Webhook webhook = new Webhook();
@@ -22,6 +23,11 @@ public class AppProperties {
     public static class Jwt {
         private String secret = "dev_secret_replace_in_production_must_be_256_bits_long";
         private long expirationMs = 86400000;
+    }
+
+    @Getter @Setter
+    public static class Cors {
+        private List<String> allowedOrigins = List.of("http://localhost:5173");
     }
 
     @Getter @Setter

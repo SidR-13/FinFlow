@@ -56,19 +56,29 @@
   }
 
   .page-title {
-    @apply text-xl font-semibold text-slate-900 tracking-tight;
+    @apply text-2xl font-bold text-slate-900 tracking-tight;
   }
 
   .page-subtitle {
-    @apply text-sm text-slate-500 mt-0.5;
+    @apply text-sm text-slate-500 mt-1;
   }
 
   /* Metric card number */
   .metric-value {
-    @apply text-3xl font-bold text-slate-900 tracking-tight tabular;
+    @apply text-4xl font-bold text-slate-900 tracking-tight tabular;
   }
 
   .metric-label {
-    @apply text-xs font-medium text-slate-500 uppercase tracking-wider;
+    @apply text-xs font-semibold text-slate-400 uppercase tracking-widest;
   }
+
+  /* Page fade-in */
+  .page-enter {
+    animation: page-fade 0.18s ease-out both;
+  }
+}
+
+@keyframes page-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
 }

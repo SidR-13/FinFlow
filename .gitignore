@@ -8,18 +8,18 @@ FINFLOW_CONTEXT.md
 
 # Backend
 finflow-backend/target/
-finflow-backend/application-local.yml
+finflow-backend/src/main/resources/application-local.yml
 finflow-backend/.idea/
 finflow-backend/*.iml
 finflow-backend/.mvn/wrapper/maven-wrapper.jar
 
 # Frontend
-frontend/node_modules/
-frontend/dist/
-frontend/.vscode/
-frontend/.env
-frontend/.env.*
-!frontend/.env.example
+finflow-frontend/node_modules/
+finflow-frontend/dist/
+finflow-frontend/.vscode/
+finflow-frontend/.env
+finflow-frontend/.env.*
+!finflow-frontend/.env.example
 
 # OS
 .DS_Store

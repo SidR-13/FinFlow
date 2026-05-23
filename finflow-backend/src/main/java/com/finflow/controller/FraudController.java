@@ -17,8 +17,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class FraudController {
 
-    private static final int ALERT_THRESHOLD = 50;
-
     private final PaymentService paymentService;
 
     @GetMapping("/alerts")
