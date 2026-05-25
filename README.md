@@ -1,0 +1,439 @@
+# FinFlow
+
+**A payment processing platform built on financial precision — idempotent APIs, double-entry ledger, and real-time fraud detection.**
+
+---
+
+## Overview
+
+FinFlow is a payment processing and ledger system that addresses the hard problems in financial infrastructure: preventing duplicate charges, maintaining accounting integrity under concurrent load, detecting fraud before money moves, and delivering webhook notifications reliably even when endpoints fail. It exposes a REST API that payment clients integrate against, and a dashboard that merchants use to monitor transactions, review fraud alerts, and manage API credentials.
+
+The central engineering challenge in any payment system is idempotency. Networks fail. Clients retry. Load balancers time out and retry again. Without careful design, a single user action can result in multiple charges. FinFlow's idempotency implementation uses a three-layer guard — Redis cache, in-flight SETNX lock, and database fallback — to ensure that a payment request carrying the same idempotency key always produces exactly one financial outcome, regardless of how many times it arrives at the server or across how many instances it hits.
+
+What separates FinFlow from a basic payment CRUD application is that every financial concept maps directly to a technical constraint. The double-entry ledger enforces balance through `PROPAGATION.MANDATORY` — ledger writes refuse to execute outside an existing transaction, making it structurally impossible to record money movement without a committed payment. The payment state machine lives on the enum itself, not scattered across service logic. The fraud pipeline runs synchronously before authorization, not asynchronously after the fact. These are deliberate design choices that reflect how production payment infrastructure is actually built.
+
+---
+
+## Architecture
+
+```
+Frontend (React 18 + TypeScript + Vite)
+        │
+        │  REST (JWT or X-API-Key)
+        ▼
+Backend (Spring Boot 3.5 / Java 21)
+  ├── JWT Auth Filter          (Bearer token — dashboard users)
+  ├── API Key Auth Filter      (X-API-Key header — merchant integrations)
+  ├── Rate Limit Service       (Redis token bucket — 100 req/min per key)
+  ├── Payment Service          (idempotency guard + state machine)
+  ├── Fraud Service            (rule-based scoring, runs pre-authorization)
+  ├── Ledger Service           (double-entry, PROPAGATION.MANDATORY)
+  ├── Webhook Service          (HMAC-SHA256 signatures + retry scheduler)
+  ├── Refund Service           (partial and full refunds with ledger entries)
+  └── SSE Metrics Stream       (live dashboard counters over Server-Sent Events)
+        │
+        ├── PostgreSQL 16      (ACID transactions, Flyway-managed schema)
+        └── Redis 7            (idempotency cache, in-flight locks, rate limiting)
+```
+
+---
+
+## Core Engineering Concepts
+
+### Idempotency
+
+Payment APIs must be safe to retry. A client that sends a request and receives a network timeout cannot know whether the server processed it — so it retries. Without idempotency, that retry becomes a duplicate charge.
+
+FinFlow implements a three-layer guard keyed on `idempotency:{merchantId}:{clientKey}` with a 24-hour TTL:
+
+**Layer 1 — Redis cache hit.** On every incoming payment request, the service checks Redis first. If the key exists and processing is complete, the cached response is returned immediately. No database access, no processing, no side effects.
+
+**Layer 2 — In-flight SETNX lock.** If the key is absent, the service atomically sets a processing lock using `SETNX` with a 30-second TTL before touching the database. A second concurrent request carrying the same key will find this lock and receive a 409 Conflict rather than racing into the payment logic. This prevents the window between cache miss and database commit from producing duplicates under concurrent load.
+
+**Layer 3 — Database fallback.** After acquiring the lock, the service queries the database for an existing payment with that idempotency key before writing. This handles the multi-node case where another instance already committed while the current instance was between the cache check and the DB write — a gap that exists even with Redis if the cache was cold or evicted.
+
+The combination means that under network retries, client-side race conditions, or multi-instance deployments, the same payment intent always maps to exactly one financial outcome.
+
+### Double-Entry Ledger
+
+Every movement of money in FinFlow creates exactly two ledger entries — a debit and a corresponding credit — atomically in the same database transaction. For a successful payment: `DEBIT RECEIVABLE` and `CREDIT REVENUE`. For a refund: `DEBIT REFUND` and `CREDIT RECEIVABLE`. The ledger never records partial state.
+
+Both `recordPaymentEntries()` and `recordRefundEntries()` in `LedgerService` are annotated `@Transactional(propagation = MANDATORY)`. This annotation means the methods will throw an exception if called outside an existing transaction. They cannot be called standalone — they must execute inside a payment or refund transaction that has already opened. The result is that ledger integrity is enforced at the code level, not by convention: it is structurally impossible for a ledger write to occur without a committed parent record.
+
+Failed payments never create ledger entries. Money appears in the ledger only when it actually moves.
+
+### Fraud Detection Pipeline
+
+Fraud scoring runs synchronously before the payment is authorized. By the time a payment status is set to `SUCCEEDED`, the fraud check has already completed and its outcome has been recorded.
+
+The rule engine evaluates each payment against a set of weighted rules:
+
+| Rule | Condition | Points |
+|---|---|---|
+| HIGH_AMOUNT | Amount ≥ $10,000 | +30 |
+| VERY_HIGH_AMOUNT | Amount ≥ $50,000 | +25 |
+| VELOCITY_EXCEEDED | > 5 payments in 60 seconds | +35 |
+| VELOCITY_VERY_HIGH | > 10 payments in 60 seconds | +20 |
+
+Scores are capped at 100. A score of 80 or above results in automatic rejection — the payment transitions directly to `FAILED` and no ledger entries are created. Scores between 1 and 79 allow the payment to proceed but flag it for merchant review. Velocity counts are tracked per merchant in Redis with a 60-second sliding window, ensuring the check is fast and does not require a database query per payment.
+
+### Webhook Reliability
+
+FinFlow delivers webhook events to merchant-configured endpoints with HMAC-SHA256 signatures on every payload. Merchants verify the `X-Finflow-Signature` header to confirm the payload originated from FinFlow and was not tampered with in transit.
+
+Delivery failures are retried on an exponential backoff schedule managed by a scheduled thread pool that runs independently of the HTTP request-handling threads:
+
+| Attempt | Delay |
+|---|---|
+| 1 | Immediate |
+| 2 | 1 minute |
+| 3 | 5 minutes |
+| 4 | 30 minutes |
+| 5 | 2 hours → DEAD_LETTER |
+
+The scheduler uses a dedicated 2-thread pool so that a slow or failing webhook endpoint cannot starve the main request-handling capacity. Events that exhaust all retry attempts are moved to `DEAD_LETTER` status, where they remain visible in the merchant dashboard for manual review. Merchants with no webhook URL configured have their events marked `DELIVERED` immediately to prevent unbounded queue growth.
+
+### Dual Authentication
+
+The platform supports two authentication methods serving different client types. JWT Bearer tokens are issued on login and used by the browser dashboard. API keys are issued programmatically and used by merchant server integrations via the `X-API-Key` header. Both methods go through separate Spring Security filter chains but produce the same `Authentication` principal type — a `UUID` merchant identifier — so all controllers work identically regardless of which auth method was used.
+
+API keys are formatted as `pk_live_{32 random characters}` (40 characters total). The first 16 characters are stored in plaintext as a lookup prefix. The full key is bcrypt-hashed and never stored in plaintext. On authentication, the prefix identifies 1–2 database candidates, which are then verified by bcrypt comparison. This design avoids full table scans while ensuring that a database compromise exposes no usable credentials.
+
+### Payment State Machine
+
+```
+PENDING → PROCESSING → SUCCEEDED ──→ REFUNDED
+                    ↘ FAILED       ↘ PARTIALLY_REFUNDED
+```
+
+State transition logic lives on the `PaymentStatus` enum itself via a `canTransitionTo()` method. Every transition is validated before it executes — invalid transitions throw `InvalidPaymentStateException` immediately. The state machine is not distributed across service methods; the enum owns the rules, and services enforce them. This makes it impossible to accidentally skip a state or apply a transition out of order without a runtime exception.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Language | Java 21 |
+| Framework | Spring Boot 3.5.14 |
+| Security | Spring Security — JWT + API Key dual-filter chain |
+| Database | PostgreSQL 16, Flyway migrations (V1–V9) |
+| Cache | Redis 7 — idempotency, in-flight locks, rate limiting |
+| ORM | Spring Data JPA + Hibernate 6 |
+| Frontend | React 18, TypeScript, Vite |
+| UI | Tailwind CSS, shadcn/ui |
+| Charts | Recharts |
+| State management | Zustand (persisted to localStorage) |
+| HTTP client | Axios with JWT interceptor and 401 auto-logout |
+| Build | Maven |
+| Infrastructure | Docker Compose |
+
+---
+
+## Features
+
+FinFlow provides idempotent payment processing with per-merchant API key authentication and Redis-backed rate limiting. A double-entry accounting ledger records every financial event atomically, with balance queries available in real time. Fraud detection scores each payment against velocity and amount rules before authorization, automatically rejecting high-risk transactions. Webhook delivery with HMAC-SHA256 signatures and exponential backoff retry ensures merchant integrations receive reliable event notifications even across endpoint failures. The merchant dashboard surfaces live metrics over Server-Sent Events, full payment history with pagination, fraud alert review, ledger drill-down by payment, webhook event status and manual retry, and API key management. Multi-currency support covers USD, EUR, and GBP. All amounts are stored as integer cents to eliminate floating-point rounding errors.
+
+---
+
+## API Reference
+
+All payment mutation endpoints require an `Idempotency-Key` header (client-generated UUID). Payment endpoints authenticate via `X-API-Key`. Dashboard endpoints authenticate via `Authorization: Bearer {jwt}`.
+
+### Authentication
+
+**Login**
+```
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "email": "demo@finflow.dev",
+  "password": "password123"
+}
+```
+```json
+{
+  "token": "eyJhbGci...",
+  "merchantId": "uuid",
+  "email": "demo@finflow.dev",
+  "name": "Demo Corp"
+}
+```
+
+### Payments
+
+**Create a payment**
+```
+POST /api/v1/payments
+X-API-Key: pk_live_...
+Idempotency-Key: 550e8400-e29b-41d4-a716-446655440000
+Content-Type: application/json
+
+{
+  "amount": 150000,
+  "currency": "USD",
+  "description": "Enterprise license Q3"
+}
+```
+```json
+{
+  "id": "uuid",
+  "amount": 150000,
+  "currency": "USD",
+  "status": "SUCCEEDED",
+  "fraudScore": 0,
+  "fraudFlags": [],
+  "createdAt": "2026-05-23T10:14:00Z"
+}
+```
+
+Amounts are in the smallest currency unit (cents). A duplicate request carrying the same `Idempotency-Key` returns the original response with HTTP 200 regardless of how many times it is replayed.
+
+**Get payment**
+```
+GET /api/v1/payments/{id}
+X-API-Key: pk_live_...
+```
+
+**List payments**
+```
+GET /api/v1/payments?page=0&size=20
+X-API-Key: pk_live_...
+```
+
+**Refund**
+```
+POST /api/v1/payments/{id}/refund
+X-API-Key: pk_live_...
+Idempotency-Key: unique-uuid
+
+{
+  "amount": 50000,
+  "reason": "Customer request"
+}
+```
+
+### Ledger
+
+**Get balance**
+```
+GET /api/v1/ledger/balance
+Authorization: Bearer {jwt}
+```
+```json
+{
+  "balanceCents": 5990699,
+  "currency": "USD"
+}
+```
+
+**Get entries for a payment**
+```
+GET /api/v1/ledger/{paymentId}
+Authorization: Bearer {jwt}
+```
+
+### Fraud
+
+**List fraud alerts**
+```
+GET /api/v1/fraud/alerts
+Authorization: Bearer {jwt}
+```
+
+**Get fraud analysis for a payment**
+```
+GET /api/v1/fraud/{paymentId}
+Authorization: Bearer {jwt}
+```
+
+### Webhooks
+
+**Configure webhook endpoint**
+```
+POST /api/v1/webhooks/config
+Authorization: Bearer {jwt}
+
+{
+  "url": "https://your-endpoint.com/webhook",
+  "secret": "your-signing-secret"
+}
+```
+
+**List webhook events**
+```
+GET /api/v1/webhooks/events
+Authorization: Bearer {jwt}
+```
+
+**Retry a dead-lettered event**
+```
+POST /api/v1/webhooks/events/{id}/retry
+Authorization: Bearer {jwt}
+```
+
+### API Keys
+
+**Generate API key**
+```
+POST /api/v1/keys
+Authorization: Bearer {jwt}
+```
+```json
+{
+  "prefix": "pk_live_b_RShWUC",
+  "apiKey": "pk_live_b_RShWUC4-jsHP...",
+  "active": true,
+  "createdAt": "2026-05-25T..."
+}
+```
+The full `apiKey` value is shown exactly once and is never stored. If lost, the key must be revoked and regenerated.
+
+**List API keys**
+```
+GET /api/v1/keys
+Authorization: Bearer {jwt}
+```
+
+**Revoke API key**
+```
+DELETE /api/v1/keys/{id}
+Authorization: Bearer {jwt}
+```
+
+---
+
+## Local Development
+
+### Prerequisites
+
+- Java 21
+- Node.js 18+
+- Docker Desktop
+
+### Setup
+
+**1. Clone the repository**
+```bash
+git clone https://github.com/SidR-13/FinFlow
+cd FinFlow
+```
+
+**2. Start infrastructure**
+```powershell
+docker-compose up -d
+```
+Starts PostgreSQL 16 on port 5432 and Redis 7 on port 6379 with health checks. If you have another project using these ports, stop its containers first.
+
+**3. Configure environment**
+```powershell
+cd finflow-backend/src/main/resources
+cp application-local.yml.example application-local.yml
+```
+Edit `application-local.yml` and supply values for `DB_PASSWORD` and `JWT_SECRET`. `JWT_SECRET` must be a base64-encoded string of at least 256 bits.
+
+**4. Run the backend**
+```powershell
+cd finflow-backend
+$env:SPRING_PROFILES_ACTIVE="local"
+.\mvnw spring-boot:run
+```
+Flyway runs automatically on startup, applying all migrations including seed data. Backend available at `http://localhost:8080`.
+
+**5. Run the frontend**
+```powershell
+cd finflow-frontend
+npm install
+npm run dev
+```
+Frontend available at `http://localhost:5173`.
+
+### Environment Variables
+
+| Variable | Description | Default |
+|---|---|---|
+| `DB_URL` | JDBC connection URL | — |
+| `DB_USERNAME` | Database user | — |
+| `DB_PASSWORD` | Database password | — |
+| `REDIS_HOST` | Redis host | `localhost` |
+| `REDIS_PORT` | Redis port | `6379` |
+| `REDIS_PASSWORD` | Redis password | empty |
+| `JWT_SECRET` | JWT signing secret (min 256-bit) | — |
+| `JWT_EXPIRATION_MS` | Token lifetime in milliseconds | `86400000` |
+| `CORS_ALLOWED_ORIGIN` | Allowed frontend origin | `http://localhost:5173` |
+
+---
+
+## Demo Accounts
+
+Two merchant accounts are seeded automatically by the V9 migration.
+
+| Account | Email | Password | Seed data |
+|---|---|---|---|
+| Demo Corp | demo@finflow.dev | password123 | 20 payments, 40 ledger entries, fraud alerts, webhook events, 1 API key |
+| Acme Payments | acme@finflow.dev | password123 | Empty account |
+
+Click either row on the login page to auto-fill credentials and submit.
+
+---
+
+## Screenshots
+
+### Login
+![Login](screenshots/login.png)
+
+### Dashboard
+![Dashboard Overview](screenshots/dashboard-top.png)
+![Dashboard — Fraud Alerts and Recent Payments](screenshots/dashboard-bottom.png)
+
+### Payments
+![Payments](screenshots/payments.png)
+
+### Payment Detail — Failed with Fraud Analysis
+![Payment Detail — Fraud](screenshots/payment-detail-1.png)
+
+### Payment Detail — Succeeded with Ledger Entries
+![Payment Detail — Ledger](screenshots/payment-detail-2.png)
+
+### Double-Entry Ledger
+![Ledger](screenshots/ledger.png)
+
+### Fraud Alerts
+![Fraud Alerts](screenshots/fraud-alerts.png)
+
+### Webhooks
+![Webhooks](screenshots/webhooks.png)
+
+### API Keys
+![API Keys](screenshots/api-keys.png)
+
+---
+
+## AI-Assisted Development
+
+FinFlow was designed and architected by me, with Claude (Anthropic) used as a development accelerator throughout the build.
+
+**What I designed and owned:** system architecture and all technical decisions, the three-layer idempotency implementation, double-entry ledger with `PROPAGATION.MANDATORY` transaction guarantees, dual authentication system design, fraud detection pipeline and scoring logic, webhook retry architecture and scheduler design, payment state machine implementation, database schema and all Flyway migrations.
+
+**What AI accelerated:** boilerplate code generation, framework-specific syntax and configuration, repetitive CRUD implementations, frontend component scaffolding.
+
+**What I caught and corrected during development:**
+
+`ResponseStatusException` was being intercepted by the `GlobalExceptionHandler` catch-all instead of passing through as intended — a Spring Boot 3 behaviour change from Boot 2; fixed by adding an explicit handler for `ResponseStatusException` that preserves the intended status code.
+
+PostgreSQL custom enum types were being rejected by Hibernate 6 during schema validation. Hibernate 6 changed how it resolves JDBC type mappings for enums. Fixed by adding `@JdbcType(PostgreSQLEnumJdbcType.class)` to every entity enum field — the annotation is required on each field individually.
+
+CORS origin was hardcoded to `localhost` in the initial `SecurityConfig`. Caught during a pre-deployment audit and externalized to a `CORS_ALLOWED_ORIGIN` environment variable via a dedicated `AppProperties.Cors` configuration class.
+
+The dashboard success rate metric was being computed as `metrics.successRate * 100`, treating an already-computed percentage as a ratio. The result was values like 7500% for a healthy merchant. Caught during smoke testing of the dashboard charts and corrected to compute the rate directly from payment counts.
+
+The idempotency implementation had a race condition between the Redis cache check and the database write under concurrent requests. Two requests arriving simultaneously could both miss the cache before either had written, resulting in both proceeding into payment processing. Addressed by adding a Redis `SETNX` in-flight lock as the second layer between cache check and database write.
+
+This mirrors how AI tooling is used in production engineering teams — accelerating implementation while the engineer owns architecture, correctness, and quality.
+
+---
+
+## License
+
+MIT License
