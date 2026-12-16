@@ -1,5 +1,6 @@
 package com.finflow;
 
+import com.finflow.support.ApiClient;
 import com.finflow.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 
@@ -30,5 +31,27 @@ class RefundRulesTest extends IntegrationTest {
 
         assertThat(api.refund(api.newMerchant(), payment, 5_000).status()).isEqualTo(404);
         assertThat(count("SELECT COUNT(*) FROM refunds WHERE payment_id = ?", payment)).isZero();
+    }
+
+    @Test
+    void thePaymentReportsWhatIsStillRefundable() {
+        var merchant = api.newMerchant();
+        UUID payment = api.pay(merchant, 2_500, UUID.randomUUID().toString()).id();
+        assertThat(refundable(merchant, payment)).isEqualTo(2_500);
+
+        api.refund(merchant, payment, 1_000);
+        assertThat(refundable(merchant, payment)).isEqualTo(1_500);
+
+        api.refund(merchant, payment, 1_500);
+        assertThat(refundable(merchant, payment)).isZero();
+
+        UUID blocked = api.pay(merchant, 5_000_000, UUID.randomUUID().toString()).id();
+        assertThat(refundable(merchant, blocked)).isZero();
+    }
+
+    private long refundable(ApiClient.Merchant merchant, UUID payment) {
+        var body = api.get("/api/v1/payments/" + payment, merchant.auth()).body();
+        assertThat(body.has("refundableAmount")).as("refundableAmount in the response").isTrue();
+        return body.get("refundableAmount").asLong();
     }
 }

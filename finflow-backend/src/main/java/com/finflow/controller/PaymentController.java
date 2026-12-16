@@ -44,7 +44,8 @@ public class PaymentController {
 
     @GetMapping("/{id}")
     public PaymentResponse get(@PathVariable UUID id, Authentication auth) {
-        return PaymentResponse.from(paymentService.getPayment(merchantId(auth), id));
+        var payment = paymentService.getPayment(merchantId(auth), id);
+        return PaymentResponse.from(payment, refundService.refundableAmount(payment));
     }
 
     @GetMapping

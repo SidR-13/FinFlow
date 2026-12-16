@@ -19,9 +19,15 @@ public record PaymentResponse(
         int fraudScore,
         List<String> fraudFlags,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        /** Amount minus refunds already made. Only on a single payment; absent in lists. */
+        Long refundableAmount
 ) {
     public static PaymentResponse from(Payment p) {
+        return from(p, null);
+    }
+
+    public static PaymentResponse from(Payment p, Long refundableAmount) {
         return new PaymentResponse(
                 p.getId(),
                 p.getMerchantId(),
@@ -34,7 +40,8 @@ public record PaymentResponse(
                 p.getFraudScore() != null ? p.getFraudScore() : 0,
                 p.getFraudFlags() != null ? p.getFraudFlags() : List.of(),
                 p.getCreatedAt(),
-                p.getUpdatedAt()
+                p.getUpdatedAt(),
+                refundableAmount
         );
     }
 }

@@ -179,7 +179,7 @@ async function balance(page: import('@playwright/test').Page) {
   return cents
 }
 
-test('06 partial refund, reload, ledger entries', async ({ page }, testInfo) => {
+test('06 partial refund, reload, ledger entries', async ({ page }) => {
   await demoLogin(page)
   const payment = await createPayment(page, '25', `e2e refund ${stamp()}`)
   await page.locator('tbody tr').first().click()
@@ -190,7 +190,7 @@ test('06 partial refund, reload, ledger entries', async ({ page }, testInfo) => 
   await page.getByLabel(/Refund Amount/).fill('10')
   await page.getByRole('button', { name: 'Confirm Refund' }).click()
   await expect(page.getByText('Partial Refund').first()).toBeVisible()
-  testInfo.annotations.push({ type: 'ledger rows before reload', description: String(await page.locator('tbody tr').count()) })
+  await expect(page.locator('tbody tr'), 'ledger is up to date without a reload').toHaveCount(4)
   await shot(page, '06a-refunded-before-reload')
   await page.reload()
   await settled(page)
@@ -198,7 +198,8 @@ test('06 partial refund, reload, ledger entries', async ({ page }, testInfo) => 
   await expect(page.locator('tbody tr').filter({ hasText: '$10.00' })).toHaveCount(2)
   await shot(page, '06b-refunded-after-reload')
   await page.getByRole('button', { name: 'Issue Refund' }).click()
-  testInfo.annotations.push({ type: 'refund dialog after $10 of $25', description: await page.getByText(/Maximum refundable/).innerText() })
+  await expect(page.getByText(/Maximum refundable/)).toHaveText('Maximum refundable: $15.00')
+  await expect(page.getByLabel(/Refund Amount/)).toHaveValue('15.00')
   await shot(page, '06c-refund-dialog-again')
 })
 

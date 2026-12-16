@@ -36,12 +36,12 @@ public class RefundService {
                 .orElseThrow(() -> new PaymentNotFoundException(paymentId));
 
         PaymentStatus current = payment.getStatus();
-        if (current != PaymentStatus.SUCCEEDED && current != PaymentStatus.PARTIALLY_REFUNDED) {
+        if (!isRefundable(current)) {
             throw new InvalidPaymentStateException(paymentId, current, PaymentStatus.REFUNDED);
         }
 
         // Guard: can't refund more than was originally charged
-        long alreadyRefunded = refundRepository.sumSucceededByPaymentId(paymentId, RefundStatus.SUCCEEDED);
+        long alreadyRefunded = refunded(paymentId);
         long available = payment.getAmount() - alreadyRefunded;
         if (amountCents > available) {
             throw new InsufficientRefundAmountException(paymentId, payment.getAmount(), alreadyRefunded, amountCents);
@@ -83,6 +83,20 @@ public class RefundService {
         enqueueWebhook(merchantId, paymentId, eventType, payment, amountCents);
 
         return refund;
+    }
+
+    /** For display. The limit itself is enforced by {@link #refund}, under the row lock. */
+    @Transactional(readOnly = true)
+    public long refundableAmount(Payment payment) {
+        return isRefundable(payment.getStatus()) ? payment.getAmount() - refunded(payment.getId()) : 0;
+    }
+
+    private static boolean isRefundable(PaymentStatus status) {
+        return status == PaymentStatus.SUCCEEDED || status == PaymentStatus.PARTIALLY_REFUNDED;
+    }
+
+    private long refunded(UUID paymentId) {
+        return refundRepository.sumSucceededByPaymentId(paymentId, RefundStatus.SUCCEEDED);
     }
 
     @Transactional(readOnly = true)

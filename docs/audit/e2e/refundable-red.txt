@@ -1,0 +1,6 @@
+# refundableAmount test before the fix
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 4.650 s <<< FAILURE! -- in com.finflow.RefundRulesTest
+[ERROR] com.finflow.RefundRulesTest.thePaymentReportsWhatIsStillRefundable -- Time elapsed: 0.093 s <<< FAILURE!
+[refundableAmount in the response] 
+[ERROR]   RefundRulesTest.thePaymentReportsWhatIsStillRefundable:40->refundable:54 [refundableAmount in the response] 
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0

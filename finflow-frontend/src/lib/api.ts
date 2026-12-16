@@ -61,6 +61,7 @@ export interface Payment {
   fraudFlags: string[]
   createdAt: string
   updatedAt: string
+  refundableAmount?: number // only on a single payment
 }
 
 export interface LedgerEntry {
