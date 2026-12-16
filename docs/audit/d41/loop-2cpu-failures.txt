@@ -1,0 +1,16 @@
+## 2cpu run 1
+[ERROR] com.finflow.IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome()[19] -- Time elapsed: 0.153 s <<< FAILURE!
+to contain only:
+  [201, 409]
+but could not find the following element(s):
+  [409]
+
+(actual list: 100 responses, all 201)
+## 2cpu run 2
+[ERROR] com.finflow.IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome()[7] -- Time elapsed: 0.220 s <<< FAILURE!
+to contain only:
+  [201, 409]
+but could not find the following element(s):
+  [409]
+
+(actual list: 100 responses, all 201)
