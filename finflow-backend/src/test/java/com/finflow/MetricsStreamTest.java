@@ -99,13 +99,13 @@ class MetricsStreamTest extends IntegrationTest {
     private void assertRejected(Map<String, String> headers) throws Exception {
         try (HttpClient http = HttpClient.newHttpClient()) {
             var response = http.send(stream(headers), HttpResponse.BodyHandlers.ofString());
-            assertThat(response.statusCode()).isIn(401, 403);
+            assertThat(response.statusCode()).isEqualTo(401);
             assertThat(response.body()).doesNotContain("totalVolumeCents");
         }
     }
 
     /** Signed with the test server's secret, like a real login token. */
-    private static String token(UUID merchantId, Duration validFor) {
+    static String token(UUID merchantId, Duration validFor) {
         return Jwts.builder()
                 .subject(merchantId.toString())
                 .expiration(Date.from(Instant.now().plus(validFor)))

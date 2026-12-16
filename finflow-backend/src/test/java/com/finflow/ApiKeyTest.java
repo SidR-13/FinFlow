@@ -4,6 +4,7 @@ import com.finflow.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -54,17 +55,22 @@ class ApiKeyTest extends IntegrationTest {
         assertThat(statusWithKey(key)).isEqualTo(401);
     }
 
+    /** 401, not 403: it tells a client to sign in again, and the frontend signs out on it. */
     @Test
-    void endpointsRejectMissingOrInvalidCredentials() {
+    void endpointsAnswer401ToMissingExpiredOrInvalidCredentials() {
+        var merchant = api.newMerchant();
+        var expired = Map.of("Authorization",
+                "Bearer " + MetricsStreamTest.token(merchant.id(), Duration.ofSeconds(-1)));
         List<String> paths = List.of("/api/v1/payments", "/api/v1/ledger", "/api/v1/ledger/balance",
                 "/api/v1/keys", "/api/v1/webhooks/events", "/api/v1/fraud/alerts", "/api/v1/metrics/overview");
         for (String path : paths) {
-            // Currently 403 without credentials and 401 for a bad API key.
-            assertThat(api.get(path, Map.of()).status()).as(path).isIn(401, 403);
-            assertThat(api.get(path, Map.of("Authorization", "Bearer not-a-token")).status()).as(path).isIn(401, 403);
+            assertThat(api.get(path, Map.of()).status()).as("no credentials: " + path).isEqualTo(401);
+            assertThat(api.get(path, expired).status()).as("expired token: " + path).isEqualTo(401);
+            assertThat(api.get(path, Map.of("Authorization", "Bearer not-a-token")).status()).as(path).isEqualTo(401);
             assertThat(api.get(path, Map.of("X-API-Key", "pk_live_not_a_real_key_at_all")).status()).as(path)
-                    .isIn(401, 403);
+                    .isEqualTo(401);
         }
-        assertThat(api.pay(Map.of(), 1_000, "k").status()).isIn(401, 403);
+        assertThat(api.pay(Map.of(), 1_000, "k").status()).isEqualTo(401);
+        assertThat(api.pay(expired, 1_000, "k").status()).isEqualTo(401);
     }
 }

@@ -36,6 +36,17 @@ test('01 login with demo button, sign out, signed-out redirect', async ({ watch,
     await expect(page, path).toHaveURL(/\/login$/)
   }
   await shot(page, '01b-signed-out-redirect')
+
+  // A session whose token the server no longer accepts is signed out by the first request.
+  watch.expectProblem(/^http 401: /)
+  watch.expectProblem(/^console\.error: .*status of 401/)
+  // Each refused request redirects, so a second one cancels the first redirect and its sibling request.
+  watch.expectProblem(/^requestfailed: GET \S+\/login net::ERR_ABORTED$/)
+  watch.expectProblem(/^requestfailed: GET \S+\/api\/v1\/payments\?\S+ net::ERR_ABORTED$/)
+  await page.evaluate(() => localStorage.setItem('finflow-auth', JSON.stringify(
+    { state: { token: 'no-longer-valid', merchantId: 'x', email: 'demo@finflow.dev', name: 'Demo Corp' }, version: 0 })))
+  await page.goto('/payments')
+  await expect(page).toHaveURL(/\/login$/)
 })
 
 async function saveWebhook(page: import('@playwright/test').Page, url: string) {
