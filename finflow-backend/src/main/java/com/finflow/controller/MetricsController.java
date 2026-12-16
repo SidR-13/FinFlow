@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 
 @RestController
@@ -34,12 +36,21 @@ public class MetricsController {
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream(Authentication auth) {
         UUID merchantId = merchantId(auth);
+        // The token was checked when the stream opened; nothing checks it again. Null for API keys.
+        Instant validUntil = auth.getDetails() instanceof Instant expiry ? expiry : null;
         SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
 
         Thread.ofVirtual().start(() -> {
             try {
                 for (int i = 0; i < SSE_MAX_PUSHES; i++) {
-                    Thread.sleep(SSE_INTERVAL_MS);
+                    long wait = SSE_INTERVAL_MS;
+                    if (validUntil != null) {
+                        wait = Math.min(wait, Duration.between(Instant.now(), validUntil).toMillis());
+                    }
+                    Thread.sleep(Math.max(wait, 0));
+                    if (validUntil != null && !Instant.now().isBefore(validUntil)) {
+                        break;
+                    }
                     emitter.send(SseEmitter.event()
                             .name("metrics")
                             .data(buildMetrics(merchantId), MediaType.APPLICATION_JSON));

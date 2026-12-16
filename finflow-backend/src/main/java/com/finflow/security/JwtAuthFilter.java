@@ -40,6 +40,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         merchantId, null,
                         List.of(new SimpleGrantedAuthority("ROLE_MERCHANT"))
                 );
+                // For responses that outlive the request: they must stop when the token does.
+                auth.setDetails(jwtProvider.extractExpiry(token));
                 SecurityContextHolder.getContext().setAuthentication(auth);
             }
         }

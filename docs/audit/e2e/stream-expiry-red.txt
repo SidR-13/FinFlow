@@ -1,0 +1,5 @@
+# MetricsStreamTest with the authentication tests, before the expiry fix
+[ERROR] Tests run: 4, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 45.95 s <<< FAILURE! -- in com.finflow.MetricsStreamTest
+[ERROR] com.finflow.MetricsStreamTest.theStreamEndsWhenItsTokenExpires -- Time elapsed: 20.12 s <<< ERROR!
+java.util.concurrent.TimeoutException
+[ERROR] Tests run: 4, Failures: 0, Errors: 1, Skipped: 0
