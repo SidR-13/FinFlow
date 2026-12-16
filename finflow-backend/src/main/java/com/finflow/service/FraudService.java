@@ -46,7 +46,10 @@ public class FraudService {
             flags.add("VERY_HIGH_AMOUNT");
         }
 
-        // Rule 2: velocity — too many payments in the last minute
+        // Rule 2: velocity — too many payments in the last minute.
+        // Without the lock, simultaneous payments would not see each other's uncommitted rows.
+        // Must be called inside the transaction that inserts the payment.
+        paymentRepository.lockMerchantForVelocity(merchantId);
         Instant windowStart = Instant.now().minusSeconds(VELOCITY_WINDOW_SECONDS);
         long recentCount = paymentRepository.countRecentByMerchant(merchantId, windowStart);
 

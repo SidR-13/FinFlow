@@ -1,0 +1,22 @@
+$ ./mvnw test -Dtest='FraudVelocityTest,RedisOutageTest'   # HEAD 8ae5b3f, 2 uncommitted source path(s)
+Two requests with Redis down took 139 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.871 s -- in com.finflow.RedisOutageTest
+[ERROR] Tests run: 7, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 1.221 s <<< FAILURE! -- in com.finflow.FraudVelocityTest
+Expected size: 5 but was: 7 in:
+Expected size: 10 but was: 12 in:
+Expected size: 10 but was: 11 in:
+Expected size: 10 but was: 13 in:
+Expected size: 10 but was: 15 in:
+[ERROR] Failures: 
+[ERROR]   FraudVelocityTest.simultaneousPaymentsCannotSlipPastTheRule:64 
+Expected size: 5 but was: 7 in:
+[ERROR]   FraudVelocityTest.simultaneousPaymentsCannotSlipPastTheRule:62 
+Expected size: 10 but was: 12 in:
+[ERROR]   FraudVelocityTest.simultaneousPaymentsCannotSlipPastTheRule:62 
+Expected size: 10 but was: 11 in:
+[ERROR]   FraudVelocityTest.simultaneousPaymentsCannotSlipPastTheRule:62 
+Expected size: 10 but was: 13 in:
+[ERROR]   FraudVelocityTest.simultaneousPaymentsCannotSlipPastTheRule:62 
+Expected size: 10 but was: 15 in:
+[ERROR] Tests run: 8, Failures: 5, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

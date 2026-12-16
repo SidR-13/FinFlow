@@ -29,6 +29,12 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
 
     Optional<Payment> findByMerchantIdAndIdempotencyKey(UUID merchantId, String idempotencyKey);
 
+    // Held until the transaction ends, so one merchant's payments are scored and inserted one at a time.
+    // The subquery is there because pg_advisory_xact_lock returns void, which Hibernate cannot map.
+    @Query(value = "SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtextextended(CAST(:merchantId AS text), 0))) AS l",
+            nativeQuery = true)
+    int lockMerchantForVelocity(@Param("merchantId") UUID merchantId);
+
     // Velocity check: how many payments has this merchant created in the last window?
     @Query("SELECT COUNT(p) FROM Payment p WHERE p.merchantId = :merchantId AND p.createdAt >= :since")
     long countRecentByMerchant(@Param("merchantId") UUID merchantId, @Param("since") Instant since);

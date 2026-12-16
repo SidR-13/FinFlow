@@ -1,0 +1,8 @@
+$ ./mvnw test -Dtest='FraudVelocityTest,RedisOutageTest,Idempotency*Test'   # HEAD 8ae5b3f, 4 uncommitted source path(s)
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.234 s -- in com.finflow.FraudVelocityTest
+Two requests with Redis down took 148 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.033 s -- in com.finflow.RedisOutageTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.017 s -- in com.finflow.IdempotencyConcurrencyTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.503 s -- in com.finflow.IdempotencyCommitTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

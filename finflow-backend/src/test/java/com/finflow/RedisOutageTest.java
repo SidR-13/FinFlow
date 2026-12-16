@@ -57,5 +57,13 @@ class RedisOutageTest extends PostgresTest {
         assertThat(responses).extracting(ApiClient.Response::id).containsOnly(responses.get(0).id());
         assertThat(paymentRows(merchant)).isEqualTo(3);
         assertThat(ledgerRows(merchant)).isEqualTo(6);
+
+        // The velocity rule reads PostgreSQL, so it still applies.
+        var burster = api.newMerchant();
+        for (int i = 0; i < 10; i++) {
+            api.pay(burster, 1_000_000, UUID.randomUUID().toString());
+        }
+        var eleventh = api.pay(burster, 1_000_000, UUID.randomUUID().toString());
+        assertThat(eleventh.body().get("status").asText()).isEqualTo("FAILED");
     }
 }
