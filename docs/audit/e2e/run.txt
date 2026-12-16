@@ -1,0 +1,15 @@
+# npm run e2e against ./dev.sh, Node v26.8.1, Playwright 1.66.0, commit before this one c9d2a62
+PASSED 01 login with demo button, sign out, signed-out redirect (2810 ms)
+PASSED 02 webhooks: save URL and secret, events list, retry (10695 ms)
+FAILED 03 dashboard: cards, charts, refresh, card links (8787 ms)
+   error: Error: chart marks | expect(received).toBeGreaterThan(expected)
+PASSED 04 payments: filters, paging, detail page, browser Back (3048 ms)
+PASSED 05 create a $25 payment (1734 ms)
+PASSED 06 partial refund, reload, ledger entries (4317 ms)
+   note: ledger rows before reload = 2
+   note: refund dialog after $10 of $25 = Maximum refundable: $25.00
+PASSED 07 ledger and balance (2712 ms)
+PASSED 08 API keys: generate, copy, dismiss, revoke (2977 ms)
+PASSED 09 a $50,000 payment fails and appears under Fraud Alerts (2907 ms)
+PASSED 10 the 429 message appears after about 3 seconds (6533 ms)
+   note: seconds until the message = 3.42

@@ -323,6 +323,8 @@ Authorization: Bearer {jwt}
 
 ## Local Development
 
+**Browser checks:** with the app running through `./dev.sh`, run `npm run e2e` in `finflow-frontend` (once first: `npx playwright install chromium`). It writes test data, so use it on local seeded data only. See [the decision record](docs/decisions/0008-playwright-browser-checks.md).
+
 ### Prerequisites
 
 - Java 21
