@@ -10,6 +10,7 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { cn } from '@/lib/utils'
+import { CHART_PAYMENTS, dailyVolume } from '@/lib/chart'
 import { formatCurrency, formatDateShort, truncateId } from '@/lib/formatters'
 import { getMetrics, listPayments, listFraudAlerts, API_BASE, type MetricsOverview, type Payment } from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
@@ -27,7 +28,7 @@ export function DashboardPage() {
     setLoading(true)
     setError(null)
     try {
-      const [m, p] = await Promise.all([getMetrics(), listPayments(0, 5)])
+      const [m, p] = await Promise.all([getMetrics(), listPayments(0, CHART_PAYMENTS)])
       setMetrics(m)
       setPayments(p.content)
     } catch {
@@ -157,7 +158,8 @@ export function DashboardPage() {
         {/* Revenue chart + Transaction breakdown */}
         <div className="grid grid-cols-5 gap-5">
           <div className="col-span-3 bg-white rounded-xl border border-border shadow-sm p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-4">Payment Volume</h2>
+            <h2 className="text-sm font-semibold text-slate-900">Payment Volume</h2>
+            <p className="text-xs text-slate-400 mb-4">Last {CHART_PAYMENTS} payments, by day, before refunds</p>
             <RevenueChart payments={payments} />
           </div>
           <div className="col-span-2 bg-white rounded-xl border border-border shadow-sm p-5">
@@ -218,7 +220,7 @@ export function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {payments.map((p, i) => (
+                {payments.slice(0, 5).map((p, i) => (
                   <tr
                     key={p.id}
                     onClick={() => navigate(`/payments/${p.id}`)}
@@ -290,30 +292,8 @@ function QuickStatsRow({ metrics }: { metrics: MetricsOverview }) {
 
 // ── Revenue Chart ──────────────────────────────────────────────────────────────
 
-interface ChartPoint {
-  date: string
-  amount: number
-}
-
 function RevenueChart({ payments }: { payments: Payment[] }) {
-  const data: ChartPoint[] = (() => {
-    try {
-      const byDate = new Map<string, number>()
-      for (const p of payments) {
-        if (p.status !== 'SUCCEEDED') continue
-        const date = p.createdAt.slice(0, 10)
-        byDate.set(date, (byDate.get(date) ?? 0) + p.amount)
-      }
-      return Array.from(byDate.entries())
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([date, cents]) => ({
-          date: new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-          amount: Math.round(cents / 100),
-        }))
-    } catch {
-      return []
-    }
-  })()
+  const data = dailyVolume(payments)
 
   if (data.length === 0) {
     return (
@@ -361,7 +341,7 @@ function RevenueChart({ payments }: { payments: Payment[] }) {
           stroke="#6366f1"
           strokeWidth={2}
           fill="url(#indigoGrad)"
-          dot={false}
+          dot={{ r: 3, fill: '#6366f1', strokeWidth: 0 }}
           activeDot={{ r: 4, fill: '#6366f1', strokeWidth: 0 }}
         />
       </AreaChart>

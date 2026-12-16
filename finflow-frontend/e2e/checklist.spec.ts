@@ -83,6 +83,12 @@ test('03 dashboard: cards, charts, refresh, card links', async ({ page }) => {
   await expect(card('Fraud Alerts')).toContainText(m.fraudAlerts.toLocaleString('en-US'))
   await expect(page.locator('.recharts-surface').first()).toBeVisible()
   expect.soft(await page.locator('.recharts-rectangle, .recharts-area-area, .recharts-line-curve, .recharts-sector').count(), 'chart marks').toBeGreaterThan(0)
+  // One dot per day, and the newest day is labelled like the newest payment in the table below it.
+  await expect(page.getByText('Last 100 payments, by day, before refunds')).toBeVisible()
+  const recent = page.locator('table').filter({ hasText: 'Currency' })
+  const newest = (await recent.locator('tbody tr').first().locator('td').last().innerText()).split(',')[0]
+  expect(await page.locator('.recharts-area-dot').count(), 'dots').toBeGreaterThan(0)
+  await expect(page.locator('.recharts-xAxis-tick-labels')).toContainText(newest)
   await shot(page, '03-dashboard')
 
   const refreshed = page.waitForResponse((r) => r.url().includes('/api/v1/metrics/overview'))

@@ -323,6 +323,10 @@ Authorization: Bearer {jwt}
 
 ## Local Development
 
+**Dashboard chart:** it is built in the browser from the newest 100 payments, so older days drop off. A daily total computed by the backend would be better: complete, cheaper to transfer, and it would have to say which time zone a day is in.
+
+**Frontend tests:** `npm test` in `finflow-frontend` (no app needed).
+
 **Browser checks:** with the app running through `./dev.sh`, run `npm run e2e` in `finflow-frontend` (once first: `npx playwright install chromium`). It writes test data, so use it on local seeded data only. See [the decision record](docs/decisions/0008-playwright-browser-checks.md).
 
 ### Prerequisites
