@@ -1,0 +1,8 @@
+$ git clone && cd finflow-backend && ./mvnw -Dmaven.repo.local=<empty> test   # commit dc4d8da
+14:36:59.499 [main] INFO tc.postgres:16-alpine -- Container postgres:16-alpine started in PT0.776733S
+14:36:59.708 [main] INFO tc.redis:7-alpine -- Container redis:7-alpine started in PT0.206003S
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.630 s -- in com.finflow.SmokeTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.finflow.FinflowBackendApplicationTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  16.791 s
