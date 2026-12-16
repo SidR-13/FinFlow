@@ -7,9 +7,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
 import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -21,6 +25,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * chosen payment deterministically.
  */
 class IdempotencyCommitTest extends IntegrationTest {
+
+    private static final long GATE = 4_242;
 
     @Autowired
     private StringRedisTemplate redis;
@@ -61,18 +67,31 @@ class IdempotencyCommitTest extends IntegrationTest {
     void duplicateArrivingDuringCommitIsToldTheRequestIsInFlight() throws Exception {
         var merchant = api.newMerchant();
         String key = UUID.randomUUID().toString();
-        onCommitOf(key, "PERFORM pg_sleep(2)");
+        onCommitOf(key, "PERFORM pg_advisory_xact_lock(" + GATE + ")");
 
-        var first = CompletableFuture.supplyAsync(() -> api.pay(merchant, 1_000, key));
-        awaitCommitInProgress();
-        ApiClient.Response duplicate = api.pay(merchant, 1_000, key);
+        CompletableFuture<ApiClient.Response> first;
+        // The test holds the gate, so the first request stays inside COMMIT until the duplicate
+        // has been answered. Nothing here depends on how fast the machine is.
+        try (Connection gate = DriverManager.getConnection(
+                POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+             Statement statement = gate.createStatement()) {
+            statement.execute("SELECT pg_advisory_lock(" + GATE + ")");
+            first = CompletableFuture.supplyAsync(() -> api.pay(merchant, 1_000, key));
+            awaitSessionWaiting("wait_event_type = 'Lock' AND wait_event = 'advisory'");
 
-        assertThat(duplicate.status()).isEqualTo(409);
-        assertThat(duplicate.headers().firstValue("Retry-After")).hasValue("1");
+            var duplicate = CompletableFuture.supplyAsync(() -> api.pay(merchant, 1_000, key))
+                    .get(10, TimeUnit.SECONDS);
+
+            assertThat(duplicate.status()).isEqualTo(409);
+            assertThat(duplicate.headers().firstValue("Retry-After")).hasValue("1");
+            assertThat(first).isNotDone();
+        } // closing the connection opens the gate
+
         assertThat(first.get().status()).isEqualTo(201);
         var later = api.pay(merchant, 1_000, key);
         assertThat(later.id()).isEqualTo(first.get().id());
         assertThat(paymentRows(merchant)).isEqualTo(1);
+        assertThat(ledgerRows(merchant)).isEqualTo(2);
     }
 
     @Test
@@ -125,8 +144,12 @@ class IdempotencyCommitTest extends IntegrationTest {
     }
 
     private void awaitCommitInProgress() throws InterruptedException {
+        awaitSessionWaiting("wait_event = 'PgSleep'");
+    }
+
+    private void awaitSessionWaiting(String condition) throws InterruptedException {
         long deadline = System.currentTimeMillis() + 5_000;
-        while (count("SELECT COUNT(*) FROM pg_stat_activity WHERE wait_event = 'PgSleep'") == 0) {
+        while (count("SELECT COUNT(*) FROM pg_stat_activity WHERE " + condition) == 0) {
             assertThat(System.currentTimeMillis()).as("commit never started").isLessThan(deadline);
             Thread.sleep(10);
         }

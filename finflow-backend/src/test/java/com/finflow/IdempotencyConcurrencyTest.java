@@ -7,6 +7,8 @@ import org.junit.jupiter.api.RepeatedTest;
 import java.util.UUID;
 
 import static com.finflow.support.ApiClient.concurrently;
+import static java.util.stream.Collectors.counting;
+import static java.util.stream.Collectors.groupingBy;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -23,7 +25,11 @@ class IdempotencyConcurrencyTest extends IntegrationTest {
         var responses = concurrently(100, () -> api.pay(merchant, 1_000, key));
         var retry = api.pay(merchant, 1_000, key);
 
-        assertThat(responses).extracting(ApiClient.Response::status).containsOnly(201, 409);
+        // How many duplicates see 409 depends on timing: if the first request finishes before they
+        // arrive, all are replays. IdempotencyCommitTest forces the 409.
+        System.out.println("statuses=" + responses.stream()
+                .collect(groupingBy(ApiClient.Response::status, counting())));
+        assertThat(responses).extracting(ApiClient.Response::status).contains(201).isSubsetOf(201, 409);
         assertThat(retry.status()).isEqualTo(201);
         assertThat(responses.stream().filter(r -> r.status() == 201).map(ApiClient.Response::id))
                 .containsOnly(retry.id());
