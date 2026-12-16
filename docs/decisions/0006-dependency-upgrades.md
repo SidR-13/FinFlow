@@ -45,7 +45,7 @@ later one.
 | form-data | 4.0.5 | 4.0.7 |
 | react-router / react-router-dom | 6.30.3 | 7.18.8 |
 
-React Router needed a major upgrade: the last finding is fixed only from 7.18.3. The app uses the declarative router and
+React Router needed a major upgrade ([0007](0007-react-router-7.md)): the last finding is fixed only from 7.18.3. The app uses the declarative router and
 had already set both version 7 future flags, so the only code change is removing them. Version 7 needs Node 20 or later.
 
 The frontend has no automated tests. Before and after, the check is `npm ci && npm run build`
