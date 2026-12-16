@@ -10,7 +10,7 @@ FinFlow is a payment processing and ledger system that addresses the hard proble
 
 The central engineering challenge in any payment system is idempotency. Networks fail. Clients retry. Load balancers time out and retry again. Without careful design, a single user action can result in multiple charges. FinFlow's idempotency implementation uses a three-layer guard — Redis cache, in-flight SETNX lock, and database fallback — to ensure that a payment request carrying the same idempotency key always produces exactly one financial outcome, regardless of how many times it arrives at the server or across how many instances it hits.
 
-What separates FinFlow from a basic payment CRUD application is that every financial concept maps directly to a technical constraint. The double-entry ledger enforces balance through `PROPAGATION.MANDATORY` — ledger writes refuse to execute outside an existing transaction, making it structurally impossible to record money movement without a committed payment. The payment state machine lives on the enum itself, not scattered across service logic. The fraud pipeline runs synchronously before authorization, not asynchronously after the fact. These are deliberate design choices that reflect how production payment infrastructure is actually built.
+What separates FinFlow from a basic payment CRUD application is that every financial concept maps directly to a technical constraint. The double-entry ledger enforces balance through `PROPAGATION.MANDATORY` — ledger writes refuse to execute outside an existing transaction, so a ledger write is always part of the caller's transaction and rolls back with it. The payment state machine lives on the enum itself, not scattered across service logic. The fraud pipeline runs synchronously before authorization, not asynchronously after the fact. These are deliberate design choices that reflect how production payment infrastructure is actually built.
 
 ---
 
@@ -24,7 +24,7 @@ Frontend (React 18 + TypeScript + Vite)
 Backend (Spring Boot 3.5 / Java 21)
   ├── JWT Auth Filter          (Bearer token — dashboard users)
   ├── API Key Auth Filter      (X-API-Key header — merchant integrations)
-  ├── Rate Limit Service       (Redis token bucket — 100 req/min per key)
+  ├── Rate Limit Service       (Redis fixed window — 100 req/min per merchant, API-key requests only)
   ├── Payment Service          (idempotency guard + state machine)
   ├── Fraud Service            (rule-based scoring, runs pre-authorization)
   ├── Ledger Service           (double-entry, PROPAGATION.MANDATORY)
@@ -48,15 +48,17 @@ FinFlow implements a three-layer guard keyed on `idempotency:{merchantId}:{clien
 
 **Layer 1 — Redis cache hit.** On every incoming payment request, the service checks Redis first. If the key exists and processing is complete, the cached response is returned immediately. No database access, no processing, no side effects.
 
-**Layer 2 — In-flight SETNX lock.** If the key is absent, the service atomically sets a processing lock using `SETNX` with a 30-second TTL before touching the database. A second concurrent request carrying the same key will find this lock and receive a 409 Conflict rather than racing into the payment logic. This prevents the window between cache miss and database commit from producing duplicates under concurrent load.
+**Layer 2 — In-flight lock.** If the key is absent, the service takes a lock with `SET NX` and a 30-second TTL. The lock holds a token unique to the request and is released by an atomic compare-and-delete, so a request that outlived the TTL cannot release the next holder's lock. A duplicate that arrives while the first request is still processing receives `409 Conflict` with `Retry-After: 1`.
 
-**Layer 3 — Database fallback.** After acquiring the lock, the service queries the database for an existing payment with that idempotency key before writing. This handles the multi-node case where another instance already committed while the current instance was between the cache check and the DB write — a gap that exists even with Redis if the cache was cold or evicted.
+**Layer 3 — Database.** After acquiring the lock, the service looks for an existing payment with that key before writing. A unique index on `(merchant_id, idempotency_key)` is the final guarantee: if two requests do reach the insert (lock expired, or Redis down), one commits and the other returns the committed payment. The cache is written and the lock released only after commit.
 
-The combination means that under network retries, client-side race conditions, or multi-instance deployments, the same payment intent always maps to exactly one financial outcome.
+**The guarantee:** after the first request completes, every retry returns the same outcome; a concurrent duplicate gets 409. A key reused with a different body returns the original payment. A request that failed and rolled back can be retried with the same key.
+
+**Redis outage (deliberate trade-off).** Payments continue from the database alone. Rate limiting **fails open**: while Redis is down, requests are not limited, in exchange for a cache outage not stopping payments. See [the decision record](docs/decisions/0002-redis-outage-behaviour.md).
 
 ### Double-Entry Ledger
 
-Every movement of money in FinFlow creates exactly two ledger entries — a debit and a corresponding credit — atomically in the same database transaction. For a successful payment: `DEBIT RECEIVABLE` and `CREDIT REVENUE`. For a refund: `DEBIT REFUND` and `CREDIT RECEIVABLE`. The ledger never records partial state.
+Every movement of money in FinFlow creates exactly two ledger entries — a debit and a corresponding credit — atomically in the same database transaction. For a successful payment: `DEBIT RECEIVABLE` and `CREDIT REVENUE`. For a refund: `DEBIT REFUND` and `CREDIT RECEIVABLE`. The balance is revenue minus refunds, and concurrent refunds of one payment are serialised so they cannot exceed the amount charged. The ledger never records partial state.
 
 Both `recordPaymentEntries()` and `recordRefundEntries()` in `LedgerService` are annotated `@Transactional(propagation = MANDATORY)`. This annotation means the methods will throw an exception if called outside an existing transaction. They cannot be called standalone — they must execute inside a payment or refund transaction that has already opened. The result is that ledger integrity is enforced at the code level, not by convention: it is structurally impossible for a ledger write to occur without a committed parent record.
 
@@ -95,7 +97,7 @@ Delivery failures are retried on an exponential backoff schedule managed by a sc
 | 4 | 30 minutes |
 | 5 | 2 hours → DEAD_LETTER |
 
-The scheduler uses a dedicated 2-thread pool so that a slow or failing webhook endpoint cannot starve the main request-handling capacity. Events that exhaust all retry attempts are moved to `DEAD_LETTER` status, where they remain visible in the merchant dashboard for manual review. Merchants with no webhook URL configured have their events marked `DELIVERED` immediately to prevent unbounded queue growth.
+A scheduled task delivers due events one after another, on threads separate from request handling. A slow endpoint therefore delays other deliveries, and running several instances can deliver an event more than once. Events that exhaust all attempts are moved to `DEAD_LETTER` status, where they remain visible in the merchant dashboard. Merchants with no webhook URL configured have their events marked `DELIVERED` immediately to prevent unbounded queue growth.
 
 ### Dual Authentication
 
@@ -121,7 +123,7 @@ State transition logic lives on the `PaymentStatus` enum itself via a `canTransi
 | Language | Java 21 |
 | Framework | Spring Boot 3.5.14 |
 | Security | Spring Security — JWT + API Key dual-filter chain |
-| Database | PostgreSQL 16, Flyway migrations (V1–V9) |
+| Database | PostgreSQL 16, Flyway migrations (V1, V8–V10) |
 | Cache | Redis 7 — idempotency, in-flight locks, rate limiting |
 | ORM | Spring Data JPA + Hibernate 6 |
 | Frontend | React 18, TypeScript, Vite |
@@ -192,7 +194,7 @@ Content-Type: application/json
 }
 ```
 
-Amounts are in the smallest currency unit (cents). A duplicate request carrying the same `Idempotency-Key` returns the original response with HTTP 200 regardless of how many times it is replayed.
+Amounts are in the smallest currency unit (cents). Once the first request has completed, repeating it with the same `Idempotency-Key` returns the same payment with HTTP 201. A duplicate sent while the first is still processing gets HTTP 409 with `Retry-After: 1`.
 
 **Get payment**
 ```
@@ -210,7 +212,6 @@ X-API-Key: pk_live_...
 ```
 POST /api/v1/payments/{id}/refund
 X-API-Key: pk_live_...
-Idempotency-Key: unique-uuid
 
 {
   "amount": 50000,

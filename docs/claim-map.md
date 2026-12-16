@@ -1,17 +1,17 @@
 # Claim map (Phase 0, commit 3e74f06)
 
 Paths are under `finflow-backend/src/main/java/com/finflow/`.
-Line numbers refer to commit `3e74f06`. C1 and C6 are updated after the first three fixes; the rest are Phase 0 status.
+Line numbers refer to commit `3e74f06`. Status is as of the end of Phase 2.
 
-| Claim | Status |
-|---|---|
-| C1 one financial outcome per idempotency key | **Test-backed** for one instance, including a Redis outage and lock expiry. Multiple instances, same key with a different body, and retry after failure are untested |
-| C2 failed payments never create ledger entries | **Held** in probes; not yet failure-injected |
-| C3 risky payments blocked before ledger or webhook | **Partly.** Narrow rules, sends a webhook, concurrency weakens velocity |
-| C4 signed, retried 1 min to 2 h, dead-lettered | **Partly.** The 2 h retry is never used (code reading) |
-| C5 bcrypt keys with 16-char prefix | **Held** for generated keys; seeded key does not work; "no usable credential" is too broad |
-| C6 no over-refund under concurrency | **Test-backed** (`RefundConcurrencyTest`) |
-| C7 balance matches the ledger after refunds | **Fails** (D4); fix is next |
+| Claim | Status | Tests |
+|---|---|---|
+| C1 one financial outcome per idempotency key | Held. A concurrent duplicate gets 409 | `Idempotency*Test`, `MultiInstanceIdempotencyTest` (two instances, one JVM), `RedisOutageTest`, `RedisHangTest` |
+| C2 failed payments never create ledger entries | Held | `LedgerIntegrityTest` |
+| C3 risky payments blocked before ledger or webhook | Held for the rules as written; velocity alone only flags | `Fraud*Test` |
+| C4 signed, retried 1 min to 2 h, dead-lettered | Held for one instance | `WebhookTest` |
+| C5 bcrypt keys with 16-character prefix | Held. Webhook secrets are stored in plaintext, so "no usable credential" covers API keys only | `ApiKeyTest`, `SeedDataTest` |
+| C6 no over-refund under concurrency | Held | `RefundConcurrencyTest`, `RefundRulesTest` |
+| C7 balance matches the ledger after refunds | Held, for a single currency | `RefundBalanceTest` |
 
 ## C1: Idempotency
 

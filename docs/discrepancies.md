@@ -2,16 +2,27 @@
 
 "Observed" means a probe reproduced it ([evidence](audit/phase0/)). "Code" means read in the source, not yet run.
 
-## Status after the first three fixes
+## Status after Phase 2
 
 | Finding | Status | Regression test |
 |---|---|---|
 | D1 over-refund | Fixed | `RefundConcurrencyTest` |
-| D2 key points at a rolled-back payment | Fixed | `IdempotencyCommitTest`, `IdempotencyConcurrencyTest` |
-| D3 404 for duplicates | Fixed; duplicates now get the payment or 409 | same |
-| D5 Redis outage | Fixed ([decision](decisions/0002-redis-outage-behaviour.md)) | `RedisOutageTest` |
-| D30, D35 | Fixed (`mvnw` executable; `dev.sh` stops only its own processes) | |
-| D34 | Tests now start their own PostgreSQL and Redis | |
+| D2, D3 idempotency commit race | Fixed; duplicates get the payment or 409 | `IdempotencyCommitTest`, `IdempotencyConcurrencyTest` |
+| D4 balance ignores refunds | Fixed | `RefundBalanceTest` |
+| D5 Redis outage | Fixed | `RedisOutageTest`, `RedisHangTest` |
+| D7 velocity race | Fixed | `FraudVelocityTest` |
+| D8 amount never rejects | Fixed; velocity alone still only flags | `FraudAmountTest`, `FraudThresholdConfigTest` |
+| D9 webhook for blocked payment | Fixed | `FraudWebhookTest`, `WebhookTest` |
+| D10 2 h retry unused | Fixed | `WebhookTest` |
+| D32 seeded API key | Fixed (`V10`) | `SeedDataTest` |
+| D37, D38 lock expiry and ownership | Fixed | `IdempotencyCommitTest` |
+| D39 hung Redis | Measured; timeout now 250 ms | `RedisHangTest` |
+| D30, D34, D35 | Fixed (`mvnw`, self-contained tests, `dev.sh`) | |
+| D6, D11, D12, D14, D16, D18 | README corrected; behaviour unchanged | |
+| D13 concurrent duplicate gets 409 | Accepted and documented | |
+| D20 same key, different body returns original | Documented and tested | `IdempotencyContractTest` |
+
+Still open: D15, D17, D19, D21 to D29, D31, D33, D36, D40 to D43, and the behaviour behind D11, D14 and D16.
 
 The tables below describe commit `3e74f06`, before the fixes.
 
@@ -81,5 +92,9 @@ The tables below describe commit `3e74f06`, before the fixes.
 | # | Finding | Status |
 |---|---|---|
 | D37 | A duplicate arriving after the 30 s lock expired got 500 | Fixed, `IdempotencyCommitTest` |
-| D38 | `releaseLock` does not check ownership, so a request whose lock expired can delete the next holder's lock. The unique index still prevents a second payment | Open (limitation) |
-| D39 | If Redis hangs rather than refuses connections, each command waits up to 2 s | Open (limitation), not tested |
+| D38 | `releaseLock` did not check ownership, so a request whose lock expired could delete the next holder's lock | Fixed, `IdempotencyCommitTest` |
+| D39 | With Redis hung, an API-key payment took about 10.1 s (five commands at 2 s each) | Fixed (250 ms timeout), `RedisHangTest` |
+| D40 | The balance adds amounts of all currencies together and labels the result USD | Open |
+| D41 | One test request once received no response for 60 s (`FraudThresholdConfigTest`, [run 21](audit/phase2/21-amount-threshold-green.txt)). No server error was logged; 24 reruns passed. Cause unknown | Open; the test client now dumps threads if it recurs |
+| D42 | The seeded demo API key now works, so a key published in the repo gives access to the demo merchant wherever the seed migrations run | Open; decide with D24 and D25 before deployment |
+| D43 | Velocity alone scores at most 55 and only flags; it rejects only together with a flagged amount | Open, needs a rule decision |
