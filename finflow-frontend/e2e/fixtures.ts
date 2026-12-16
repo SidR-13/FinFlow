@@ -4,15 +4,16 @@ import { fileURLToPath } from 'node:url'
 
 const shots = fileURLToPath(new URL('./screenshots/', import.meta.url))
 
+/** Signing out or reloading the page really does cancel the open metrics stream. */
+export const STREAM_CANCELLED = /^requestfailed: GET \S+\/api\/v1\/metrics\/stream net::ERR_ABORTED$/
+
 type Watch = { problems: string[]; expectProblem: (pattern: RegExp) => void }
 
 /** Records console errors, page errors, failed requests and HTTP errors; any not declared fails the test. */
 export const test = base.extend<{ watch: Watch }>({
   watch: [async ({ page }, use, testInfo) => {
     const problems: string[] = []
-    // The dashboard cancels its live-metrics stream when it unmounts (and once more because React's
-    // development mode mounts twice). Test 03 checks that the stream itself delivers.
-    const expected: RegExp[] = [/^requestfailed: GET \S+\/api\/v1\/metrics\/stream net::ERR_ABORTED$/]
+    const expected: RegExp[] = []
     page.on('console', (m) => {
       if (m.type() === 'error' || m.type() === 'warning') problems.push(`console.${m.type()}: ${m.text()}`)
     })
@@ -36,7 +37,7 @@ export async function settled(page: Page) {
 
 export async function shot(page: Page, name: string, mask: string[] = []) {
   await settled(page)
-  await page.waitForTimeout(1_000) // let chart and page transitions finish
+  await page.waitForTimeout(2_000) // the chart draws itself over 1.5 s
   await page.screenshot({ path: `${shots}${name}.png`, mask: mask.map((s) => page.locator(s)) })
 }
 

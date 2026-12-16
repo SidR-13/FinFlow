@@ -14,12 +14,12 @@ import java.net.http.HttpResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** A client that leaves the live-metrics stream must not make the server log security errors. */
+/** A client that leaves the live-metrics stream must not make the server log errors. */
 @ExtendWith(OutputCaptureExtension.class)
 class MetricsStreamTest extends IntegrationTest {
 
     @Test
-    void closingTheStreamLogsNoAccessDeniedError(CapturedOutput output) throws Exception {
+    void closingTheStreamLogsNoError(CapturedOutput output) throws Exception {
         var merchant = api.newMerchant();
         var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/metrics/stream"));
         merchant.auth().forEach(request::header);
@@ -35,6 +35,8 @@ class MetricsStreamTest extends IntegrationTest {
         // The server notices on a later push (every 5 s) and then finishes the async request.
         Thread.sleep(16_000);
 
-        assertThat(output).doesNotContain("AuthorizationDeniedException");
+        assertThat(output)
+                .doesNotContain("AuthorizationDeniedException")
+                .doesNotContain("Failure in @ExceptionHandler");
     }
 }

@@ -1,7 +1,7 @@
 import { createHmac, randomBytes } from 'node:crypto'
 import { execFileSync, spawn } from 'node:child_process'
 import { createServer, type Server } from 'node:http'
-import { test, expect, settled, shot, demoLogin, nav, onPage, createPayment } from './fixtures'
+import { test, expect, settled, shot, demoLogin, nav, onPage, createPayment, STREAM_CANCELLED } from './fixtures'
 
 const RECEIVER_PORT = 4599
 const SECRET = randomBytes(24).toString('hex')
@@ -24,7 +24,8 @@ test.afterAll(() => receiver.close())
 const usd = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100)
 const stamp = () => Date.now().toString(36)
 
-test('01 login with demo button, sign out, signed-out redirect', async ({ page }) => {
+test('01 login with demo button, sign out, signed-out redirect', async ({ watch, page }) => {
+  watch.expectProblem(STREAM_CANCELLED) // this test signs out
   await page.goto('/login')
   await shot(page, '01a-login')
   await demoLogin(page)
@@ -47,7 +48,8 @@ async function saveWebhook(page: import('@playwright/test').Page, url: string) {
 }
 
 // Runs before the other tests create payments, so that their events go to the local receiver.
-test('02 webhooks: save URL and secret, events list, retry', async ({ page }) => {
+test('02 webhooks: save URL and secret, events list, retry', async ({ watch, page }) => {
+  watch.expectProblem(STREAM_CANCELLED) // this test reloads
   test.setTimeout(90_000)
   await demoLogin(page)
   // Make a delivery of our own fail, so there is something to retry on every run.
@@ -194,7 +196,8 @@ async function balance(page: import('@playwright/test').Page) {
   return cents
 }
 
-test('06 partial refund, reload, ledger entries', async ({ page }) => {
+test('06 partial refund, reload, ledger entries', async ({ watch, page }) => {
+  watch.expectProblem(STREAM_CANCELLED) // this test reloads
   await demoLogin(page)
   const payment = await createPayment(page, '25', `e2e refund ${stamp()}`)
   await page.locator('tbody tr').first().click()
@@ -234,7 +237,8 @@ test('07 ledger and balance', async ({ page }) => {
   await shot(page, '07-ledger')
 })
 
-test('08 API keys: generate, copy, dismiss, revoke', async ({ page, context }) => {
+test('08 API keys: generate, copy, dismiss, revoke', async ({ watch, page, context }) => {
+  watch.expectProblem(STREAM_CANCELLED) // this test reloads
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await demoLogin(page)
   await nav(page, 'API Keys')

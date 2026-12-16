@@ -10,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import java.io.IOException;
 import java.util.UUID;
 
 @RestController
@@ -44,6 +45,8 @@ public class MetricsController {
                             .data(buildMetrics(merchantId), MediaType.APPLICATION_JSON));
                 }
                 emitter.complete();
+            } catch (IOException clientGone) {
+                // The normal end of a stream: the browser left. The container completes the request.
             } catch (Exception ex) {
                 emitter.completeWithError(ex);
             }

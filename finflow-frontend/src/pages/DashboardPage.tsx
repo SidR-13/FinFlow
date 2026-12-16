@@ -12,8 +12,8 @@ import {
 import { cn } from '@/lib/utils'
 import { CHART_PAYMENTS, dailyVolume } from '@/lib/chart'
 import { formatCurrency, formatDateShort, truncateId } from '@/lib/formatters'
-import { getMetrics, listPayments, listFraudAlerts, API_BASE, type MetricsOverview, type Payment } from '@/lib/api'
-import { useAuthStore } from '@/store/authStore'
+import { getMetrics, listPayments, listFraudAlerts, type MetricsOverview, type Payment } from '@/lib/api'
+import { useLiveMetrics } from '@/lib/useMetricsStream'
 import { PaymentStatusBadge } from '@/components/ui/badge'
 
 export function DashboardPage() {
@@ -52,36 +52,8 @@ export function DashboardPage() {
     loadFraud()
   }, [])
 
-  useEffect(() => {
-    const token = useAuthStore.getState().token
-    if (!token) return
-    const ctrl = new AbortController()
-    fetch(`${API_BASE}/api/v1/metrics/stream`, {
-      headers: { Authorization: `Bearer ${token}` },
-      signal: ctrl.signal,
-    }).then(async (res) => {
-      if (!res.ok || !res.body) return
-      const reader = res.body.getReader()
-      const decoder = new TextDecoder()
-      let buffer = ''
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        buffer += decoder.decode(value, { stream: true })
-        const lines = buffer.split('\n')
-        buffer = lines.pop() ?? ''
-        for (const line of lines) {
-          if (line.startsWith('data:')) {
-            try {
-              const m = JSON.parse(line.slice(5).trim()) as MetricsOverview
-              setMetrics(m)
-            } catch { /* ignore */ }
-          }
-        }
-      }
-    }).catch(() => { /* ignore abort */ })
-    return () => ctrl.abort()
-  }, [])
+  const live = useLiveMetrics((s) => s.metrics)
+  useEffect(() => { if (live) setMetrics(live) }, [live])
 
   return (
     <div className="page-enter">

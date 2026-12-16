@@ -1,3 +1,4 @@
+import { useMetricsStream } from '@/lib/useMetricsStream'
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -25,6 +26,7 @@ const navItems = [
 export function AppShell() {
   const { name, email, clearAuth } = useAuthStore()
   const navigate = useNavigate()
+  useMetricsStream()
 
   function handleLogout() {
     clearAuth()
