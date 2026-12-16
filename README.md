@@ -75,7 +75,7 @@ The rule engine evaluates each payment against a set of weighted rules:
 | VELOCITY_EXCEEDED | > 5 payments in 60 seconds | +35 |
 | VELOCITY_VERY_HIGH | > 10 payments in 60 seconds | +20 |
 
-Scores are capped at 100. A score of 80 or above results in automatic rejection — the payment transitions directly to `FAILED` and no ledger entries are created. Scores between 1 and 79 allow the payment to proceed but flag it for merchant review. Velocity counts are tracked per merchant in Redis with a 60-second sliding window, ensuring the check is fast and does not require a database query per payment.
+Scores are capped at 100. A score of 80 or above results in automatic rejection — the payment transitions directly to `FAILED` and no ledger entries are created. Scores between 1 and 79 allow the payment to proceed but flag it for merchant review. Velocity is counted per merchant over the last 60 seconds with a `COUNT` query on the payments table in PostgreSQL.
 
 ### Webhook Reliability
 
