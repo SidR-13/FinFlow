@@ -42,6 +42,14 @@ class DashboardMetricsTest extends IntegrationTest {
         assertThat(m.path("refundedCents").asLong(-1)).isEqualTo(3_500);
     }
 
+    /** A refund does not mean the attempt failed: 3 of the 4 attempts succeeded. */
+    @Test
+    void refundedPaymentsCountAsSuccessfulAttempts() {
+        var m = api.get("/api/v1/metrics/overview", merchant.auth()).body();
+
+        assertThat(m.get("successRate").asDouble()).isEqualTo(75.0);
+    }
+
     /** The "Successful" card links to this list, so the two must agree. */
     @Test
     void theStatusFilterAcceptsSeveralStatuses() {

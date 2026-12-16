@@ -1,0 +1,8 @@
+# DashboardMetricsTest success-rate test, before the fix
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 5.121 s <<< FAILURE! -- in com.finflow.DashboardMetricsTest
+[ERROR] com.finflow.DashboardMetricsTest.refundedPaymentsCountAsSuccessfulAttempts -- Time elapsed: 0.135 s <<< FAILURE!
+expected: 75.0
+ but was: 50.0
+expected: 75.0
+ but was: 50.0
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0

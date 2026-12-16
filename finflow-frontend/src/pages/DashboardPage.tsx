@@ -233,12 +233,8 @@ function QuickStatsRow({ metrics }: { metrics: MetricsOverview }) {
       ? ((metrics.fraudAlerts / metrics.totalPayments) * 100).toFixed(1)
       : '0.0'
 
-  const successRate = Math.min(
-    metrics.totalPayments > 0
-      ? (metrics.successfulPayments / metrics.totalPayments) * 100
-      : 0,
-    100,
-  ).toFixed(1)
+  // Defined on the server: refunded payments count as successful attempts.
+  const successRate = metrics.successRate.toFixed(1)
 
   const stats = [
     { label: 'Avg. Payment Value', value: formatCurrency(avgValue) },

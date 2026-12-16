@@ -101,6 +101,8 @@ test('03 dashboard: cards, charts, refresh, card links', async ({ page }) => {
   // "Refunded" appears as a figure and as a row of the breakdown, and nothing refunded is "Other".
   await expect(page.locator('main').getByText('Refunded', { exact: true })).toHaveCount(2)
   await expect(page.locator('main')).toContainText(usd(m.refundedCents))
+  await expect(page.getByText('Success Rate', { exact: true }).locator('..')).toContainText(`${m.successRate.toFixed(1)}%`)
+  expect(m.successRate).toBeCloseTo(((m.successfulPayments + m.refundedPayments) / m.totalPayments) * 100, 6)
   expect(m.totalPayments - m.successfulPayments - m.failedPayments - m.refundedPayments, 'pending or other').toBe(
     await page.evaluate(async () => Number(Array.from(document.querySelectorAll('main span'))
       .find((e) => e.textContent === 'Pending / Other')!.nextElementSibling!.firstElementChild!.textContent)))

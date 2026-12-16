@@ -74,11 +74,13 @@ public class MetricsController {
         long total         = paymentService.countAll(merchantId);
         long fraudAlerts   = paymentService.countFraudAlerts(merchantId, FRAUD_ALERT_THRESHOLD);
         long balance       = ledgerService.getBalanceForMerchant(merchantId);
-        double successRate = total > 0 ? (double) succeeded / total * 100.0 : 0.0;
+        long refunded      = paymentService.countByStatus(merchantId, PaymentStatus.REFUNDED);
+        // A refund does not mean the attempt failed, so refunded payments count towards success.
+        double successRate = total > 0 ? (double) (succeeded + refunded) / total * 100.0 : 0.0;
 
         return new MetricsOverviewResponse(totalVolume, succeeded, failed, total,
                                            successRate, fraudAlerts, balance,
-                                           paymentService.countByStatus(merchantId, PaymentStatus.REFUNDED),
+                                           refunded,
                                            paymentService.sumRefunded(merchantId));
     }
 
