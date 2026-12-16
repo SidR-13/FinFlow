@@ -23,9 +23,12 @@ Updated 2026-12-16. Branch `upgrade/evidence`, **not pushed**. The upgrade brief
 
 ## Latest results
 
-- Backend: 86 of 86 natively (`docs/audit/e2e/backend-tests.txt`). The 2-CPU loop and the fresh-clone check
-  (`docs/audit/deps/`) were run at 82 tests, before the dashboard, refund and stream fixes.
-- Frontend: `npm test` 4 of 4; browser checklist 10 of 10 (`docs/audit/e2e/run.txt`, decision 0008).
+At commit `635bb55`:
+
+- Backend: 90 of 90 in a fresh clone (`docs/audit/e2e/backend-tests.txt`) and in 3 of 3 runs on 2 CPUs
+  (`docs/audit/d41/loop-2cpu-full-3-final.txt`).
+- Idempotency tests on 2 CPUs: 20 of 20 runs (`docs/audit/d41/loop-2cpu-narrow-20-final.txt`).
+- Frontend: `npm test` 5 of 5; browser checklist 10 of 10 (`docs/audit/e2e/run.txt`, decision 0008).
 - Trivy HIGH and CRITICAL: Java 35 to 2 (both ignored until 2027-03-16), npm 12 to 0.
 
 ## Next steps
@@ -39,5 +42,7 @@ Updated 2026-12-16. Branch `upgrade/evidence`, **not pushed**. The upgrade brief
 ## Open items
 
 - The browser checklist is not part of CI.
-- The dashboard chart covers the newest 100 payments only and skips days without any.
+- The dashboard chart covers the newest 100 payments only.
+- An expired login gets `403`, and the frontend signs out only on `401`, so the user stays on a page of errors.
+- Revoking an API key does not close a metrics stream already open (decision 0009).
 - At the deployment checkpoint, propose options for `V9`, the demo accounts and the demo key.
