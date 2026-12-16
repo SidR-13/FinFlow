@@ -39,6 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
+      fail-fast: false # report every Node version, not only the first to fail
       matrix:
         node: ["20", "22", "26"] # 20 is the promised minimum; 26 is used in development
     steps:
