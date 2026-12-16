@@ -11,21 +11,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class IdempotencyContractTest extends IntegrationTest {
 
     @Test
-    void sameKeyWithADifferentBodyReturnsTheOriginalPaymentAndCreatesNothing() {
-        var merchant = api.newMerchant();
-        String key = UUID.randomUUID().toString();
-        var original = api.pay(merchant, 1_000, key);
-
-        var reused = api.pay(merchant, 999_999, key);
-
-        assertThat(reused.status()).isEqualTo(201);
-        assertThat(reused.id()).isEqualTo(original.id());
-        assertThat(reused.body().get("amount").asLong()).isEqualTo(1_000);
-        assertThat(paymentRows(merchant)).isEqualTo(1);
-        assertThat(ledgerRows(merchant)).isEqualTo(2);
-    }
-
-    @Test
     void retryingAPaymentBlockedByFraudReturnsTheSameFailure() {
         var merchant = api.newMerchant();
         String key = UUID.randomUUID().toString();

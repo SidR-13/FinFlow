@@ -1,0 +1,17 @@
+$ ./mvnw test -Dtest='IdempotencyBodyMismatchTest'   # HEAD a873f65, 2 uncommitted source path(s)
+[ERROR] Tests run: 3, Failures: 2, Errors: 1, Skipped: 0, Time elapsed: 4.558 s <<< FAILURE! -- in com.finflow.IdempotencyBodyMismatchTest
+expected: 422
+ but was: 201
+expected: 422
+ but was: 201
+[ERROR] Failures: 
+[ERROR]   IdempotencyBodyMismatchTest.anyChangedFieldIsRejectedWith422AndCreatesNothing:49 [{description=order 1, metadata={"order": 1}, amount=999, currency=USD}] 
+expected: 422
+ but was: 201
+[ERROR]   IdempotencyBodyMismatchTest.theCheckDoesNotDependOnTheRedisCache:65 
+expected: 422
+ but was: 201
+[ERROR] Errors: 
+[ERROR]   IdempotencyBodyMismatchTest.paymentsStoredBeforeTheFingerprintExistedStillReplay:73 » BadSqlGrammar PreparedStatementCallback; bad SQL grammar [UPDATE payments SET request_hash = NULL WHERE id = ?]
+[ERROR] Tests run: 3, Failures: 2, Errors: 1, Skipped: 0
+[INFO] BUILD FAILURE

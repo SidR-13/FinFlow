@@ -37,6 +37,19 @@ class FraudVelocityTest extends IntegrationTest {
     }
 
     @Test
+    void velocityAloneFlagsButDoesNotBlock() {
+        var merchant = api.newMerchant();
+        for (int i = 0; i < 12; i++) {
+            payNew(merchant, 1_000);
+        }
+
+        var next = payNew(merchant, 1_000);
+
+        assertThat(status(next)).isEqualTo("SUCCEEDED");
+        assertThat(next.body().get("fraudFlags").toString()).contains("VELOCITY_EXCEEDED", "VELOCITY_VERY_HIGH");
+    }
+
+    @Test
     void theSameCountSpreadOverALongerPeriodIsAllowed() {
         var merchant = api.newMerchant();
         for (int i = 0; i < 10; i++) {

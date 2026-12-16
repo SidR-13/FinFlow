@@ -7,6 +7,7 @@ import com.finflow.domain.enums.WebhookStatus;
 import com.finflow.domain.repository.PaymentRepository;
 import com.finflow.domain.repository.WebhookEventRepository;
 import com.finflow.exception.IdempotencyConflictException;
+import com.finflow.exception.IdempotencyKeyReusedException;
 import com.finflow.exception.InvalidPaymentStateException;
 import com.finflow.exception.PaymentNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -39,11 +40,13 @@ public class PaymentService {
      */
     public Payment createPayment(UUID merchantId, long amountCents, String currency,
                                  String idempotencyKey, String description, String metadata) {
+        String requestHash = RequestFingerprint.of(amountCents, currency, description, metadata);
+
         // 1. Fast path: Redis cache hit means this payment has already committed
         Optional<Payment> cached = idempotencyService.getStoredResponse(merchantId, idempotencyKey)
                 .flatMap(id -> paymentRepository.findByIdAndMerchantId(UUID.fromString(id), merchantId));
         if (cached.isPresent()) {
-            return cached.get();
+            return replayOf(cached.get(), requestHash, idempotencyKey);
         }
 
         // 2. Acquire in-flight lock to prevent concurrent duplicate requests
@@ -57,7 +60,7 @@ public class PaymentService {
                 payment = transactionTemplate.execute(tx ->
                         paymentRepository.findByMerchantIdAndIdempotencyKey(merchantId, idempotencyKey)
                                 .orElseGet(() -> process(merchantId, amountCents, currency,
-                                        idempotencyKey, description, metadata)));
+                                        idempotencyKey, description, metadata, requestHash)));
             } catch (DataIntegrityViolationException e) {
                 // The lock did not exclude a duplicate (it expired, for example) and the unique index
                 // did. Our transaction has rolled back, so return the payment that committed.
@@ -67,14 +70,22 @@ public class PaymentService {
 
             // 4. Committed, so it is now safe to publish
             idempotencyService.storeResponse(merchantId, idempotencyKey, payment.getId().toString());
-            return payment;
+            return replayOf(payment, requestHash, idempotencyKey);
         } finally {
             idempotencyService.releaseLock(merchantId, idempotencyKey, lockToken);
         }
     }
 
-    private Payment process(UUID merchantId, long amountCents, String currency,
-                            String idempotencyKey, String description, String metadata) {
+    /** An existing payment answers a request only if that request has the body that created it. */
+    private Payment replayOf(Payment payment, String requestHash, String idempotencyKey) {
+        if (payment.getRequestHash() != null && !payment.getRequestHash().equals(requestHash)) {
+            throw new IdempotencyKeyReusedException(idempotencyKey);
+        }
+        return payment;
+    }
+
+    private Payment process(UUID merchantId, long amountCents, String currency, String idempotencyKey,
+                            String description, String metadata, String requestHash) {
         // Fraud evaluation BEFORE any money movement
         FraudService.FraudResult fraud = fraudService.evaluate(merchantId, amountCents);
 
@@ -85,6 +96,7 @@ public class PaymentService {
                 .idempotencyKey(idempotencyKey)
                 .description(description)
                 .metadata(metadata)
+                .requestHash(requestHash)
                 .fraudScore(fraud.score())
                 .fraudFlags(fraud.flags())
                 .status(PaymentStatus.PENDING)

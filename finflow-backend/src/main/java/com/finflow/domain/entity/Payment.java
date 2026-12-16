@@ -46,6 +46,10 @@ public class Payment {
 
     private String description;
 
+    // Fingerprint of the creating request; null for rows older than this column.
+    @Column(name = "request_hash", length = 64)
+    private String requestHash;
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private String metadata;

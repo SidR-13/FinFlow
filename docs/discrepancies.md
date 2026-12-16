@@ -20,7 +20,7 @@
 | D30, D34, D35 | Fixed (`mvnw`, self-contained tests, `dev.sh`) | |
 | D6, D11, D12, D14, D16, D18 | README corrected; behaviour unchanged | |
 | D13 concurrent duplicate gets 409 | Accepted and documented | |
-| D20 same key, different body returns original | Documented and tested | `IdempotencyContractTest` |
+| D20 same key, different body | Fixed: 422 (`V11`) | `IdempotencyBodyMismatchTest` |
 
 Still open: D15, D17, D19, D21 to D29, D31, D33, D36, D40 to D43, and the behaviour behind D11, D14 and D16.
 
@@ -95,6 +95,7 @@ The tables below describe commit `3e74f06`, before the fixes.
 | D38 | `releaseLock` did not check ownership, so a request whose lock expired could delete the next holder's lock | Fixed, `IdempotencyCommitTest` |
 | D39 | With Redis hung, an API-key payment took about 10.1 s (five commands at 2 s each) | Fixed (250 ms timeout), `RedisHangTest` |
 | D40 | The balance adds amounts of all currencies together and labels the result USD | Open |
-| D41 | One test request once received no response for 60 s (`FraudThresholdConfigTest`, [run 21](audit/phase2/21-amount-threshold-green.txt)). No server error was logged; 24 reruns passed. Cause unknown | Open; the test client now dumps threads if it recurs |
-| D42 | The seeded demo API key now works, so a key published in the repo gives access to the demo merchant wherever the seed migrations run | Open; decide with D24 and D25 before deployment |
-| D43 | Velocity alone scores at most 55 and only flags; it rejects only together with a flagged amount | Open, needs a rule decision |
+| D41 | A test request once got no response for 60 s. Cause: VS Code held `127.0.0.1:52457`, macOS let the test server bind the wildcard address on the same port, and the request went to VS Code ([evidence](audit/d41/)) | Fixed: test servers bind to loopback |
+| D42 | The seeded demo API key now works, so a key published in the repo gives access to the demo merchant wherever the seed migrations run | Accepted only for a sandbox with fake data; decide with D24 and D25 before deployment |
+| D43 | Velocity alone scores at most 55 and only flags; it rejects only together with a flagged amount | Intended (owner decision); documented and tested |
+| D44 | Requests waiting on one merchant's velocity lock hold pool connections. With 10 waiting, another merchant's payment stalls until the lock frees, and fails with 500 after 30 s ([run](audit/d41/pool-starvation.txt)). Introduced by the D7 fix | Open, needs a decision |

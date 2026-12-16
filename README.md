@@ -52,7 +52,7 @@ FinFlow implements a three-layer guard keyed on `idempotency:{merchantId}:{clien
 
 **Layer 3 — Database.** After acquiring the lock, the service looks for an existing payment with that key before writing. A unique index on `(merchant_id, idempotency_key)` is the final guarantee: if two requests do reach the insert (lock expired, or Redis down), one commits and the other returns the committed payment. The cache is written and the lock released only after commit.
 
-**The guarantee:** after the first request completes, every retry returns the same outcome; a concurrent duplicate gets 409. A key reused with a different body returns the original payment. A request that failed and rolled back can be retried with the same key.
+**The guarantee:** after the first request completes, every retry returns the same outcome; a concurrent duplicate gets 409. A key reused with a different body (amount, currency, description or metadata, compared exactly as sent) is rejected with `422 IDEMPOTENCY_KEY_REUSED`. A request that failed and rolled back can be retried with the same key.
 
 **Redis outage (deliberate trade-off).** Payments continue from the database alone. Rate limiting **fails open**: while Redis is down, requests are not limited, in exchange for a cache outage not stopping payments. See [the decision record](docs/decisions/0002-redis-outage-behaviour.md).
 
@@ -123,7 +123,7 @@ State transition logic lives on the `PaymentStatus` enum itself via a `canTransi
 | Language | Java 21 |
 | Framework | Spring Boot 3.5.14 |
 | Security | Spring Security — JWT + API Key dual-filter chain |
-| Database | PostgreSQL 16, Flyway migrations (V1, V8–V10) |
+| Database | PostgreSQL 16, Flyway migrations (V1, V8–V11) |
 | Cache | Redis 7 — idempotency, in-flight locks, rate limiting |
 | ORM | Spring Data JPA + Hibernate 6 |
 | Frontend | React 18, TypeScript, Vite |
