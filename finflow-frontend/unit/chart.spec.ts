@@ -29,3 +29,14 @@ test('refunded payments stay in the volume; failed ones do not', () => {
   ])
   expect(days).toEqual([{ date: 'Dec 16', amount: 6 }])
 })
+
+/** The axis is time: a day without payments is a day with nothing on it, not a missing day. */
+test('empty days are filled, across a daylight saving change too', () => {
+  process.env.TZ = 'America/New_York' // clocks go back on 1 November 2026
+  const days = dailyVolume([payment('2026-10-19T12:00:00Z', 500), payment('2026-12-16T12:00:00Z', 700)])
+
+  expect(days).toHaveLength(59) // 13 in October, 30 in November, 16 in December
+  expect(days.slice(0, 2)).toEqual([{ date: 'Oct 19', amount: 5 }, { date: 'Oct 20', amount: 0 }])
+  expect(days[days.length - 1]).toEqual({ date: 'Dec 16', amount: 7 })
+  expect(new Set(days.map((d) => d.date)).size).toBe(59)
+})

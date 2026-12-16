@@ -323,7 +323,7 @@ Authorization: Bearer {jwt}
 
 ## Local Development
 
-**Dashboard chart:** it is built in the browser from the newest 100 payments, so older days drop off. A daily total computed by the backend would be better: complete, cheaper to transfer, and it would have to say which time zone a day is in.
+**Dashboard chart:** it is built in the browser from the newest 100 payments, so older days drop off, and when there are more than 100 the oldest day shown may be incomplete. Days without payments are shown as zero. A daily total computed by the backend would be better: complete, cheaper to transfer, and it would have to say which time zone a day is in.
 
 **Frontend tests:** `npm test` in `finflow-frontend` (no app needed).
 

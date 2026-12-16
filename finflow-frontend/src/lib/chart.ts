@@ -20,10 +20,18 @@ export function dailyVolume(payments: Payment[]): ChartPoint[] {
     const day = new Date(created.getFullYear(), created.getMonth(), created.getDate()).getTime()
     byDay.set(day, (byDay.get(day) ?? 0) + p.amount)
   }
-  return Array.from(byDay.entries())
-    .sort(([a], [b]) => a - b)
-    .map(([day, cents]) => ({
-      date: new Date(day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-      amount: Math.round(cents / 100),
-    }))
+  if (byDay.size === 0) return []
+
+  // Every calendar day from the first to the last, so that distance on the axis is time.
+  // setDate, not "+ 24 hours": a day with a clock change is 23 or 25 hours long.
+  const days = Array.from(byDay.keys())
+  const last = Math.max(...days)
+  const points: ChartPoint[] = []
+  for (const day = new Date(Math.min(...days)); day.getTime() <= last; day.setDate(day.getDate() + 1)) {
+    points.push({
+      date: day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      amount: Math.round((byDay.get(day.getTime()) ?? 0) / 100),
+    })
+  }
+  return points
 }

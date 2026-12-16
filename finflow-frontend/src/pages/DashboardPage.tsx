@@ -309,7 +309,10 @@ function RevenueChart({ payments }: { payments: Payment[] }) {
           stroke="#6366f1"
           strokeWidth={2}
           fill="url(#indigoGrad)"
-          dot={{ r: 3, fill: '#6366f1', strokeWidth: 0 }}
+          // Dots mark days that have payments; the line at zero shows the days that do not.
+          dot={({ key, cx, cy, payload }) => payload.amount > 0
+            ? <circle key={key} className="recharts-area-dot" cx={cx} cy={cy} r={3} fill="#6366f1" />
+            : <g key={key} />}
           activeDot={{ r: 4, fill: '#6366f1', strokeWidth: 0 }}
         />
       </AreaChart>
