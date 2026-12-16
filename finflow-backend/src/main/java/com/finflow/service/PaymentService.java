@@ -93,11 +93,9 @@ public class PaymentService {
 
         payment = transitionStatus(payment, PaymentStatus.PROCESSING);
 
-        // Auto-reject high fraud scores
+        // Auto-reject high fraud scores: no ledger entry and no webhook
         if (fraud.rejected()) {
-            payment = transitionStatus(payment, PaymentStatus.FAILED);
-            enqueueWebhook(merchantId, payment.getId(), "payment.failed", payment, null);
-            return payment;
+            return transitionStatus(payment, PaymentStatus.FAILED);
         }
 
         // PROCESSING -> SUCCEEDED + double-entry ledger (both in same transaction)

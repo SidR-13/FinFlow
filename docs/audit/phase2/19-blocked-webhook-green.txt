@@ -1,0 +1,5 @@
+$ ./mvnw test -Dtest='FraudWebhookTest,SmokeTest'   # HEAD 7e90443, 2 uncommitted source path(s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.261 s -- in com.finflow.FraudWebhookTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.210 s -- in com.finflow.SmokeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
