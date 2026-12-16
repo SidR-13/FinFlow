@@ -47,9 +47,8 @@ public class PaymentService {
         }
 
         // 2. Acquire in-flight lock to prevent concurrent duplicate requests
-        if (!idempotencyService.tryLock(merchantId, idempotencyKey)) {
-            throw new IdempotencyConflictException(idempotencyKey);
-        }
+        String lockToken = idempotencyService.tryLock(merchantId, idempotencyKey)
+                .orElseThrow(() -> new IdempotencyConflictException(idempotencyKey));
 
         try {
             // 3. Database check, then the payment itself. execute() returns after COMMIT.
@@ -70,7 +69,7 @@ public class PaymentService {
             idempotencyService.storeResponse(merchantId, idempotencyKey, payment.getId().toString());
             return payment;
         } finally {
-            idempotencyService.releaseLock(merchantId, idempotencyKey);
+            idempotencyService.releaseLock(merchantId, idempotencyKey, lockToken);
         }
     }
 

@@ -96,6 +96,23 @@ class IdempotencyCommitTest extends IntegrationTest {
     }
 
     @Test
+    void requestWhoseLockExpiredDoesNotReleaseTheNextHoldersLock() throws Exception {
+        var merchant = api.newMerchant();
+        String key = UUID.randomUUID().toString();
+        String lock = "lock:idempotency:" + merchant.id() + ":" + key;
+        onCommitOf(key, "PERFORM pg_sleep(2)");
+
+        var first = CompletableFuture.supplyAsync(() -> api.pay(merchant, 1_000, key));
+        awaitCommitInProgress();
+        assertThat(redis.expire(lock, Duration.ofMillis(1))).isTrue();
+        Thread.sleep(20);
+        assertThat(redis.opsForValue().setIfAbsent(lock, "second-holder", Duration.ofSeconds(30))).isTrue();
+
+        assertThat(first.get().status()).isEqualTo(201);
+        assertThat(redis.opsForValue().get(lock)).isEqualTo("second-holder");
+    }
+
+    @Test
     void cacheEntryPointingAtNoPaymentIsIgnored() {
         var merchant = api.newMerchant();
         String key = UUID.randomUUID().toString();

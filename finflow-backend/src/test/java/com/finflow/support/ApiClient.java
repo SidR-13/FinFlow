@@ -32,7 +32,7 @@ public class ApiClient {
         this.baseUrl = baseUrl;
     }
 
-    public record Response(int status, JsonNode body) {
+    public record Response(int status, JsonNode body, java.net.http.HttpHeaders headers) {
         public UUID id() {
             return UUID.fromString(body.get("id").asText());
         }
@@ -125,7 +125,7 @@ public class ApiClient {
     private Response send(HttpRequest.Builder builder) {
         try {
             HttpResponse<String> r = http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
-            return new Response(r.statusCode(), JSON.readTree(r.body().isEmpty() ? "null" : r.body()));
+            return new Response(r.statusCode(), JSON.readTree(r.body().isEmpty() ? "null" : r.body()), r.headers());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         } catch (InterruptedException e) {
