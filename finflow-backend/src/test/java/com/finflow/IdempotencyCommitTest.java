@@ -68,6 +68,7 @@ class IdempotencyCommitTest extends IntegrationTest {
         ApiClient.Response duplicate = api.pay(merchant, 1_000, key);
 
         assertThat(duplicate.status()).isEqualTo(409);
+        assertThat(duplicate.headers().firstValue("Retry-After")).hasValue("1");
         assertThat(first.get().status()).isEqualTo(201);
         var later = api.pay(merchant, 1_000, key);
         assertThat(later.id()).isEqualTo(first.get().id());

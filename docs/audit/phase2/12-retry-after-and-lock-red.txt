@@ -1,0 +1,15 @@
+$ ./mvnw test -Dtest='IdempotencyCommitTest'   # HEAD e0db382, 2 uncommitted source path(s)
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 11.01 s <<< FAILURE! -- in com.finflow.IdempotencyCommitTest
+Expecting Optional to contain:
+but was empty.
+expected: "second-holder"
+ but was: null
+[ERROR] Failures: 
+[ERROR]   IdempotencyCommitTest.duplicateArrivingDuringCommitIsToldTheRequestIsInFlight:71 
+Expecting Optional to contain:
+but was empty.
+[ERROR]   IdempotencyCommitTest.requestWhoseLockExpiredDoesNotReleaseTheNextHoldersLock:112 
+expected: "second-holder"
+ but was: null
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
