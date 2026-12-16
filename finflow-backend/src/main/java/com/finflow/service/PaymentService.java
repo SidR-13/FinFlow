@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -28,16 +29,20 @@ public class PaymentService {
     private final FraudService fraudService;
     private final LedgerService ledgerService;
     private final WebhookEventRepository webhookEventRepository;
+    private final TransactionTemplate transactionTemplate;
 
-    @Transactional
+    /**
+     * Deliberately not {@code @Transactional}: the idempotency key must be cached and unlocked only
+     * after the payment has committed. Otherwise a duplicate can see an id that is not visible yet,
+     * or an id whose transaction later rolls back.
+     */
     public Payment createPayment(UUID merchantId, long amountCents, String currency,
                                  String idempotencyKey, String description, String metadata) {
-        // 1. Fast path: Redis cache hit means this payment was already completed
-        Optional<String> cached = idempotencyService.getStoredResponse(merchantId, idempotencyKey);
+        // 1. Fast path: Redis cache hit means this payment has already committed
+        Optional<Payment> cached = idempotencyService.getStoredResponse(merchantId, idempotencyKey)
+                .flatMap(id -> paymentRepository.findByIdAndMerchantId(UUID.fromString(id), merchantId));
         if (cached.isPresent()) {
-            UUID existingId = UUID.fromString(cached.get());
-            return paymentRepository.findByIdAndMerchantId(existingId, merchantId)
-                    .orElseThrow(() -> new PaymentNotFoundException(existingId));
+            return cached.get();
         }
 
         // 2. Acquire in-flight lock to prevent concurrent duplicate requests
@@ -46,54 +51,52 @@ public class PaymentService {
         }
 
         try {
-            // 3. DB check — handles multi-node race where another instance already committed
-            Optional<Payment> existing = paymentRepository.findByMerchantIdAndIdempotencyKey(merchantId, idempotencyKey);
-            if (existing.isPresent()) {
-                idempotencyService.storeResponse(merchantId, idempotencyKey, existing.get().getId().toString());
-                return existing.get();
-            }
+            // 3. Database check, then the payment itself. execute() returns after COMMIT.
+            Payment payment = transactionTemplate.execute(tx ->
+                    paymentRepository.findByMerchantIdAndIdempotencyKey(merchantId, idempotencyKey)
+                            .orElseGet(() -> process(merchantId, amountCents, currency,
+                                    idempotencyKey, description, metadata)));
 
-            // 4. Fraud evaluation BEFORE any money movement
-            FraudService.FraudResult fraud = fraudService.evaluate(merchantId, amountCents);
-
-            // 5. Create payment in PENDING
-            Payment payment = Payment.builder()
-                    .merchantId(merchantId)
-                    .amount(amountCents)
-                    .currency(currency)
-                    .idempotencyKey(idempotencyKey)
-                    .description(description)
-                    .metadata(metadata)
-                    .fraudScore(fraud.score())
-                    .fraudFlags(fraud.flags())
-                    .status(PaymentStatus.PENDING)
-                    .build();
-            payment = paymentRepository.save(payment);
-
-            // 6. PENDING → PROCESSING
-            payment = transitionStatus(payment, PaymentStatus.PROCESSING);
-
-            // 7. Auto-reject high fraud scores
-            if (fraud.rejected()) {
-                payment = transitionStatus(payment, PaymentStatus.FAILED);
-                enqueueWebhook(merchantId, payment.getId(), "payment.failed", payment, null);
-                idempotencyService.storeResponse(merchantId, idempotencyKey, payment.getId().toString());
-                return payment;
-            }
-
-            // 8. PROCESSING → SUCCEEDED + double-entry ledger (both in same transaction)
-            payment = transitionStatus(payment, PaymentStatus.SUCCEEDED);
-            ledgerService.recordPayment(payment.getId(), amountCents, currency);
-
-            // 9. Enqueue webhook and cache idempotency response
-            enqueueWebhook(merchantId, payment.getId(), "payment.succeeded", payment, null);
+            // 4. Committed, so it is now safe to publish
             idempotencyService.storeResponse(merchantId, idempotencyKey, payment.getId().toString());
-
             return payment;
-
         } finally {
             idempotencyService.releaseLock(merchantId, idempotencyKey);
         }
+    }
+
+    private Payment process(UUID merchantId, long amountCents, String currency,
+                            String idempotencyKey, String description, String metadata) {
+        // Fraud evaluation BEFORE any money movement
+        FraudService.FraudResult fraud = fraudService.evaluate(merchantId, amountCents);
+
+        Payment payment = Payment.builder()
+                .merchantId(merchantId)
+                .amount(amountCents)
+                .currency(currency)
+                .idempotencyKey(idempotencyKey)
+                .description(description)
+                .metadata(metadata)
+                .fraudScore(fraud.score())
+                .fraudFlags(fraud.flags())
+                .status(PaymentStatus.PENDING)
+                .build();
+        payment = paymentRepository.save(payment);
+
+        payment = transitionStatus(payment, PaymentStatus.PROCESSING);
+
+        // Auto-reject high fraud scores
+        if (fraud.rejected()) {
+            payment = transitionStatus(payment, PaymentStatus.FAILED);
+            enqueueWebhook(merchantId, payment.getId(), "payment.failed", payment, null);
+            return payment;
+        }
+
+        // PROCESSING -> SUCCEEDED + double-entry ledger (both in same transaction)
+        payment = transitionStatus(payment, PaymentStatus.SUCCEEDED);
+        ledgerService.recordPayment(payment.getId(), amountCents, currency);
+        enqueueWebhook(merchantId, payment.getId(), "payment.succeeded", payment, null);
+        return payment;
     }
 
     @Transactional(readOnly = true)

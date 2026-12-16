@@ -1,0 +1,95 @@
+package com.finflow;
+
+import com.finflow.support.ApiClient;
+import com.finflow.support.IntegrationTest;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
+
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * C1: nothing about an idempotency key may become visible before the payment has committed.
+ *
+ * Both failure modes depend on what happens during COMMIT, so the tests use a deferred
+ * constraint trigger: PostgreSQL runs it inside COMMIT, where it can stall or fail one
+ * chosen payment deterministically.
+ */
+class IdempotencyCommitTest extends IntegrationTest {
+
+    @Autowired
+    private StringRedisTemplate redis;
+
+    @AfterEach
+    void removeTrigger() {
+        jdbc.execute("DROP TRIGGER IF EXISTS test_commit_hook ON payments");
+        jdbc.execute("DROP FUNCTION IF EXISTS test_commit_hook()");
+    }
+
+    private void onCommitOf(String idempotencyKey, String statement) {
+        jdbc.execute("CREATE FUNCTION test_commit_hook() RETURNS trigger LANGUAGE plpgsql AS "
+                + "$$ BEGIN " + statement + "; RETURN NULL; END $$");
+        jdbc.execute("CREATE CONSTRAINT TRIGGER test_commit_hook AFTER INSERT ON payments "
+                + "DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (NEW.idempotency_key = '"
+                + idempotencyKey + "') EXECUTE FUNCTION test_commit_hook()");
+    }
+
+    @Test
+    void retryAfterAFailedCommitCreatesThePayment() {
+        var merchant = api.newMerchant();
+        String key = UUID.randomUUID().toString();
+        onCommitOf(key, "RAISE EXCEPTION 'injected commit failure'");
+
+        assertThat(api.pay(merchant, 1_000, key).status()).isEqualTo(500);
+        assertThat(paymentRows(merchant)).isZero();
+        assertThat(ledgerRows(merchant)).isZero();
+        removeTrigger();
+
+        var retry = api.pay(merchant, 1_000, key);
+
+        assertThat(retry.status()).isEqualTo(201);
+        assertThat(paymentRows(merchant)).isEqualTo(1);
+        assertThat(ledgerRows(merchant)).isEqualTo(2);
+    }
+
+    @Test
+    void duplicateArrivingDuringCommitIsToldTheRequestIsInFlight() throws Exception {
+        var merchant = api.newMerchant();
+        String key = UUID.randomUUID().toString();
+        onCommitOf(key, "PERFORM pg_sleep(2)");
+
+        var first = CompletableFuture.supplyAsync(() -> api.pay(merchant, 1_000, key));
+        awaitCommitInProgress();
+        ApiClient.Response duplicate = api.pay(merchant, 1_000, key);
+
+        assertThat(duplicate.status()).isEqualTo(409);
+        assertThat(first.get().status()).isEqualTo(201);
+        var later = api.pay(merchant, 1_000, key);
+        assertThat(later.id()).isEqualTo(first.get().id());
+        assertThat(paymentRows(merchant)).isEqualTo(1);
+    }
+
+    @Test
+    void cacheEntryPointingAtNoPaymentIsIgnored() {
+        var merchant = api.newMerchant();
+        String key = UUID.randomUUID().toString();
+        redis.opsForValue().set("idempotency:" + merchant.id() + ":" + key, UUID.randomUUID().toString());
+
+        var response = api.pay(merchant, 1_000, key);
+
+        assertThat(response.status()).isEqualTo(201);
+        assertThat(paymentRows(merchant)).isEqualTo(1);
+    }
+
+    private void awaitCommitInProgress() throws InterruptedException {
+        long deadline = System.currentTimeMillis() + 5_000;
+        while (count("SELECT COUNT(*) FROM pg_stat_activity WHERE wait_event = 'PgSleep'") == 0) {
+            assertThat(System.currentTimeMillis()).as("commit never started").isLessThan(deadline);
+            Thread.sleep(10);
+        }
+    }
+}
