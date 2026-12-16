@@ -46,6 +46,10 @@ public class SecurityConfig {
                         // first one was authorized; the token filters do not run again, so checking it
                         // here only ever failed.
                         .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
+                        // The server's own dispatch to render an error. Blocking it turned a crash
+                        // during the credential check into 401. A direct request for /error is not
+                        // an error dispatch and still needs credentials.
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .anyRequest().authenticated()

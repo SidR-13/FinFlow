@@ -47,8 +47,10 @@ spring:
 server:
   port: 8080
   error:
-    include-message: always
-    include-binding-errors: always
+    # Only for errors raised outside the controllers (their messages come from GlobalExceptionHandler).
+    # Those can quote database internals, so they are not sent.
+    include-message: never
+    include-binding-errors: never
 
 app:
   jwt:
