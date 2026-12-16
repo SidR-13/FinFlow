@@ -1,0 +1,9 @@
+$ ./mvnw test -Dtest='RedisHangTest'   # HEAD ae45e99, 1 uncommitted source path(s)
+MEASURE Redis hung, API key: replay 10106 ms, new payment 10143 ms
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 24.62 s <<< FAILURE! -- in com.finflow.RedisHangTest
+Expecting actual:
+[ERROR] Failures: 
+[ERROR]   RedisHangTest.paymentsStayCorrectWhileRedisHangsAndRecoverAfterwards:64 
+Expecting actual:
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

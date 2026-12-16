@@ -33,7 +33,9 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
-      timeout: 2000ms
+      # Short on purpose: Redis is optional on the payment path, and a hung Redis costs one
+      # timeout per command (five per API-key payment). See docs/decisions/0002.
+      timeout: ${REDIS_TIMEOUT:250ms}
 
   jackson:
     default-property-inclusion: non_null
