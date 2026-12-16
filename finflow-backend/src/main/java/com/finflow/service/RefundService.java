@@ -31,7 +31,8 @@ public class RefundService {
 
     @Transactional
     public Refund refund(UUID merchantId, UUID paymentId, long amountCents, String reason) {
-        Payment payment = paymentRepository.findByIdAndMerchantId(paymentId, merchantId)
+        // Lock the payment row first, so that the refunded total read below cannot be stale.
+        Payment payment = paymentRepository.findForUpdate(paymentId, merchantId)
                 .orElseThrow(() -> new PaymentNotFoundException(paymentId));
 
         PaymentStatus current = payment.getStatus();

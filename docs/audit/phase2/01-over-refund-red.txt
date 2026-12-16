@@ -1,0 +1,29 @@
+$ ./mvnw test -Dtest='RefundConcurrencyTest'   # HEAD fd65161, 1 uncommitted source path(s)
+[ERROR] Tests run: 6, Failures: 6, Errors: 0, Skipped: 0, Time elapsed: 4.909 s <<< FAILURE! -- in com.finflow.RefundConcurrencyTest
+Expected size: 5 but was: 6 in:
+Expected size: 5 but was: 6 in:
+Expected size: 5 but was: 7 in:
+Expecting actual:
+but some elements were found more than once:
+Expecting actual:
+but some elements were found more than once:
+Expecting actual:
+but some elements were found more than once:
+[ERROR] Failures: 
+[ERROR]   RefundConcurrencyTest.concurrentFullRefundsRefundThePaymentExactlyOnce:24 
+Expecting actual:
+but some elements were found more than once:
+[ERROR]   RefundConcurrencyTest.concurrentFullRefundsRefundThePaymentExactlyOnce:24 
+Expecting actual:
+but some elements were found more than once:
+[ERROR]   RefundConcurrencyTest.concurrentFullRefundsRefundThePaymentExactlyOnce:24 
+Expecting actual:
+but some elements were found more than once:
+[ERROR]   RefundConcurrencyTest.concurrentPartialRefundsStopAtTheAmountCharged:35 
+Expected size: 5 but was: 6 in:
+[ERROR]   RefundConcurrencyTest.concurrentPartialRefundsStopAtTheAmountCharged:35 
+Expected size: 5 but was: 6 in:
+[ERROR]   RefundConcurrencyTest.concurrentPartialRefundsStopAtTheAmountCharged:35 
+Expected size: 5 but was: 7 in:
+[ERROR] Tests run: 6, Failures: 6, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
