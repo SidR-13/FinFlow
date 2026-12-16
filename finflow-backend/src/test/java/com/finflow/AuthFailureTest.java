@@ -24,7 +24,7 @@ class AuthFailureTest extends IntegrationTest {
         when(apiKeys.findByPrefixAndActive(anyString(), anyBoolean()))
                 .thenThrow(new DataAccessResourceFailureException("connection to db-internal-host refused"));
 
-        var response = api.get("/api/v1/payments", Map.of("X-API-Key", "pk_live_0123456789abcdef"));
+        var response = api.get("/api/v1/payments", Map.of("X-API-Key", "fake-key-for-tests"));
 
         assertThat(response.status()).isEqualTo(500);
         assertThat(String.valueOf(response.body())).doesNotContain("db-internal-host", "Exception");
