@@ -1,0 +1,10 @@
+$ ./mvnw test -Dtest='SeedDataTest'   # HEAD 6f6f58f, 1 uncommitted source path(s)
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 4.161 s <<< FAILURE! -- in com.finflow.SeedDataTest
+expected: 200
+ but was: 401
+[ERROR] Failures: 
+[ERROR]   SeedDataTest.seededApiKeyAuthenticatesAsTheDemoMerchant:42 
+expected: 200
+ but was: 401
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
