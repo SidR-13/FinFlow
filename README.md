@@ -321,6 +321,15 @@ Authorization: Bearer {jwt}
 
 ---
 
+## Known Limitations
+
+- **Live metrics cost per tab.** Every signed-in browser tab holds its own stream, on every page, and the server runs 9 database queries for it every 5 seconds. The load was not measured. See [the decision record](docs/decisions/0009-one-metrics-stream-per-signed-in-tab.md).
+- **Revoking an API key** does not close a metrics stream already opened with it; the stream ends within about 5 minutes.
+- **The in-flight payment limit is per instance**, not shared between instances. See [the decision record](docs/decisions/0005-per-merchant-in-flight-limit.md).
+- **The dashboard chart** is built from the newest 100 payments only.
+
+---
+
 ## Local Development
 
 **Dashboard chart:** it is built in the browser from the newest 100 payments, so older days drop off, and when there are more than 100 the oldest day shown may be incomplete. Days without payments are shown as zero. A daily total computed by the backend would be better: complete, cheaper to transfer, and it would have to say which time zone a day is in.
