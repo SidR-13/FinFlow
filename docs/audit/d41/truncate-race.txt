@@ -1,0 +1,22 @@
+# full suite, 2026-12-16: MultiInstanceIdempotencyTest context failed to start (6 errors of 92)
+Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'flywayInitializer' defined in class path resource [org/springframework/boot/autoconfigure/flyway/FlywayAutoConfiguration$
+  Detail: Process 91 waits for AccessExclusiveLock on relation 16394 of database 16384; blocked by process 86.
+Process 86 waits for AccessShareLock on relation 16527 of database 16384; blocked by process 91.
+Caused by: org.springframework.dao.PessimisticLockingFailureException: StatementCallback; SQL [TRUNCATE webhook_events, refunds, ledger_entries, payments, api_keys, merchants CASCADE]; ERROR: deadlock detected
+  Detail: Process 91 waits for AccessExclusiveLock on relation 16394 of database 16384; blocked by process 86.
+Process 86 waits for AccessShareLock on relation 16527 of database 16384; blocked by process 91.
+
+# temporary experiment: second instance working through 3000 due events, then the harness TRUNCATE
+RACE oids: merchants and webhook_events
+RACE round 1: truncate ok
+RACE round 2: truncate ok
+RACE round 3: truncate ok
+RACE round 4: PessimisticLockingFailureException (deadlock detected)
+RACE round 5: truncate ok
+RACE round 6: truncate ok
+RACE round 7: PessimisticLockingFailureException (deadlock detected)
+RACE round 8: truncate ok
+RACE round 9: truncate ok
+RACE round 10: PessimisticLockingFailureException (deadlock detected)
+RACE round 11: truncate ok
+RACE round 12: PessimisticLockingFailureException (deadlock detected)

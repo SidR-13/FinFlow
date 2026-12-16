@@ -6,6 +6,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.test.context.TestPropertySource;
@@ -28,13 +29,16 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 // Long lock wait, so the request held open by a test does not give up with 429.
 @TestPropertySource(properties = "app.payments.lock-wait=20s")
+// So that @BeforeAll runs after this test's own context has loaded and emptied the database. The second
+// instance polls webhooks as soon as it starts, which deadlocked with that TRUNCATE (docs/audit/d41).
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class MultiInstanceIdempotencyTest extends IntegrationTest {
 
     private static ConfigurableApplicationContext second;
     private static ApiClient secondApi;
 
     @BeforeAll
-    static void startSecondInstance() {
+    void startSecondInstance() {
         second = new SpringApplicationBuilder(FinflowBackendApplication.class).run(
                 "--server.port=0",
                 "--server.address=127.0.0.1",
@@ -50,7 +54,7 @@ class MultiInstanceIdempotencyTest extends IntegrationTest {
     }
 
     @AfterAll
-    static void stopSecondInstance() {
+    void stopSecondInstance() {
         second.close();
     }
 
