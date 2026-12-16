@@ -1,0 +1,13 @@
+# full suite, three runs, fresh clone of 8f2cc4e
+$ ./mvnw test   # run 1
+Two requests with Redis down took 141 ms
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+$ ./mvnw test   # run 2
+Two requests with Redis down took 135 ms
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+$ ./mvnw test   # run 3
+Two requests with Redis down took 127 ms
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

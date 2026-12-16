@@ -2,6 +2,19 @@
 
 "Observed" means a probe reproduced it ([evidence](audit/phase0/)). "Code" means read in the source, not yet run.
 
+## Status after the first three fixes
+
+| Finding | Status | Regression test |
+|---|---|---|
+| D1 over-refund | Fixed | `RefundConcurrencyTest` |
+| D2 key points at a rolled-back payment | Fixed | `IdempotencyCommitTest`, `IdempotencyConcurrencyTest` |
+| D3 404 for duplicates | Fixed; duplicates now get the payment or 409 | same |
+| D5 Redis outage | Fixed ([decision](decisions/0002-redis-outage-behaviour.md)) | `RedisOutageTest` |
+| D30, D35 | Fixed (`mvnw` executable; `dev.sh` stops only its own processes) | |
+| D34 | Tests now start their own PostgreSQL and Redis | |
+
+The tables below describe commit `3e74f06`, before the fixes.
+
 ## Critical: money or correctness
 
 | # | Finding | Basis |
@@ -62,3 +75,11 @@
 | D34 | The only test is `contextLoads`, and it needs Postgres and Redis already running | Observed (07, 08) |
 | D35 | Untracked local `dev.sh`: hard-codes port 8080, and `stop` kills whatever listens there | Code |
 | D36 | The brief cites a companion specification (section 4A) that was not found | Observed |
+
+## Found during Phase 2
+
+| # | Finding | Status |
+|---|---|---|
+| D37 | A duplicate arriving after the 30 s lock expired got 500 | Fixed, `IdempotencyCommitTest` |
+| D38 | `releaseLock` does not check ownership, so a request whose lock expired can delete the next holder's lock. The unique index still prevents a second payment | Open (limitation) |
+| D39 | If Redis hangs rather than refuses connections, each command waits up to 2 s | Open (limitation), not tested |

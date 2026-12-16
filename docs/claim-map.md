@@ -1,15 +1,17 @@
 # Claim map (Phase 0, commit 3e74f06)
 
 Paths are under `finflow-backend/src/main/java/com/finflow/`.
-Status comes from reading the code and from the probes in [audit/phase0](audit/phase0/). It is not yet test-backed.
+Line numbers refer to commit `3e74f06`. C1 and C6 are updated after the first three fixes; the rest are Phase 0 status.
 
 | Claim | Status |
 |---|---|
-| C1 one financial outcome per idempotency key | **Partly.** One row per key held; responses and Redis-outage behaviour do not |
+| C1 one financial outcome per idempotency key | **Test-backed** for one instance, including a Redis outage and lock expiry. Multiple instances, same key with a different body, and retry after failure are untested |
 | C2 failed payments never create ledger entries | **Held** in probes; not yet failure-injected |
 | C3 risky payments blocked before ledger or webhook | **Partly.** Narrow rules, sends a webhook, concurrency weakens velocity |
 | C4 signed, retried 1 min to 2 h, dead-lettered | **Partly.** The 2 h retry is never used (code reading) |
 | C5 bcrypt keys with 16-char prefix | **Held** for generated keys; seeded key does not work; "no usable credential" is too broad |
+| C6 no over-refund under concurrency | **Test-backed** (`RefundConcurrencyTest`) |
+| C7 balance matches the ledger after refunds | **Fails** (D4); fix is next |
 
 ## C1: Idempotency
 
@@ -20,6 +22,7 @@ Status comes from reading the code and from the probes in [audit/phase0](audit/p
 | Layer 1, Redis cache | `service/IdempotencyService.getStoredResponse` / `storeResponse` (24 h TTL, value is the payment id) |
 | Layer 2, lock | `IdempotencyService.tryLock` / `releaseLock` (30 s) |
 | Layer 3, database lookup | `PaymentRepository.findByMerchantIdAndIdempotencyKey` |
+| Commit ordering and conflict recovery | `PaymentService.createPayment` (cache and unlock after commit) |
 | Actual last line of defence | unique index `idx_payments_idempotency` in `db/migration/V1__init_schema.sql` |
 
 ## C2: Ledger
