@@ -1,0 +1,10 @@
+$ ./mvnw test -Dtest='IdempotencyCommitTest'   # HEAD 4259401, 1 uncommitted source path(s)
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 8.595 s <<< FAILURE! -- in com.finflow.IdempotencyCommitTest
+expected: 201
+ but was: 500
+[ERROR] Failures: 
+[ERROR]   IdempotencyCommitTest.duplicateArrivingAfterTheLockExpiredGetsTheOriginalPayment:91 
+expected: 201
+ but was: 500
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

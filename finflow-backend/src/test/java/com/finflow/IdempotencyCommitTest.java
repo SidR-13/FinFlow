@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
+import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -71,6 +72,26 @@ class IdempotencyCommitTest extends IntegrationTest {
         var later = api.pay(merchant, 1_000, key);
         assertThat(later.id()).isEqualTo(first.get().id());
         assertThat(paymentRows(merchant)).isEqualTo(1);
+    }
+
+    @Test
+    void duplicateArrivingAfterTheLockExpiredGetsTheOriginalPayment() throws Exception {
+        var merchant = api.newMerchant();
+        String key = UUID.randomUUID().toString();
+        onCommitOf(key, "PERFORM pg_sleep(2)");
+
+        var first = CompletableFuture.supplyAsync(() -> api.pay(merchant, 1_000, key));
+        awaitCommitInProgress();
+        // Let the 30-second lock expire now, while the first request is still committing.
+        String lock = "lock:idempotency:" + merchant.id() + ":" + key;
+        assertThat(redis.expire(lock, Duration.ofMillis(1))).isTrue();
+        Thread.sleep(20);
+        ApiClient.Response duplicate = api.pay(merchant, 1_000, key);
+
+        assertThat(duplicate.status()).isEqualTo(201);
+        assertThat(duplicate.id()).isEqualTo(first.get().id());
+        assertThat(paymentRows(merchant)).isEqualTo(1);
+        assertThat(ledgerRows(merchant)).isEqualTo(2);
     }
 
     @Test

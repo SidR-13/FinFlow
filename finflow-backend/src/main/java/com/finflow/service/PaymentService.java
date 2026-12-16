@@ -10,6 +10,7 @@ import com.finflow.exception.IdempotencyConflictException;
 import com.finflow.exception.InvalidPaymentStateException;
 import com.finflow.exception.PaymentNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -52,10 +53,18 @@ public class PaymentService {
 
         try {
             // 3. Database check, then the payment itself. execute() returns after COMMIT.
-            Payment payment = transactionTemplate.execute(tx ->
-                    paymentRepository.findByMerchantIdAndIdempotencyKey(merchantId, idempotencyKey)
-                            .orElseGet(() -> process(merchantId, amountCents, currency,
-                                    idempotencyKey, description, metadata)));
+            Payment payment;
+            try {
+                payment = transactionTemplate.execute(tx ->
+                        paymentRepository.findByMerchantIdAndIdempotencyKey(merchantId, idempotencyKey)
+                                .orElseGet(() -> process(merchantId, amountCents, currency,
+                                        idempotencyKey, description, metadata)));
+            } catch (DataIntegrityViolationException e) {
+                // The lock did not exclude a duplicate (it expired, for example) and the unique index
+                // did. Our transaction has rolled back, so return the payment that committed.
+                payment = paymentRepository.findByMerchantIdAndIdempotencyKey(merchantId, idempotencyKey)
+                        .orElseThrow(() -> e);
+            }
 
             // 4. Committed, so it is now safe to publish
             idempotencyService.storeResponse(merchantId, idempotencyKey, payment.getId().toString());

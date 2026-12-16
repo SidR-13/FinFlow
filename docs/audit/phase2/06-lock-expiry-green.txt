@@ -1,0 +1,5 @@
+$ ./mvnw test -Dtest='Idempotency*Test'   # HEAD 4259401, 2 uncommitted source path(s)
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.428 s -- in com.finflow.IdempotencyConcurrencyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.376 s -- in com.finflow.IdempotencyCommitTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
