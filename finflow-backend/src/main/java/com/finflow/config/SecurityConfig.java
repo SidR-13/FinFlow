@@ -1,5 +1,6 @@
 package com.finflow.config;
 
+import jakarta.servlet.DispatcherType;
 import com.finflow.config.AppProperties;
 import com.finflow.security.ApiKeyAuthFilter;
 import com.finflow.security.JwtAuthFilter;
@@ -39,6 +40,10 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // The second dispatch of an async request (the live-metrics stream finishing). The
+                        // first one was authorized; the token filters do not run again, so checking it
+                        // here only ever failed.
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .anyRequest().authenticated()
