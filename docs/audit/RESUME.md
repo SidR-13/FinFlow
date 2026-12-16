@@ -39,3 +39,4 @@ Updated 2026-12-16. Branch `upgrade/evidence`, **not pushed**. The upgrade brief
 
 - The signed-in frontend pages have not been exercised in a browser since the React Router 7 upgrade.
 - At the deployment checkpoint, propose options for `V9`, the demo accounts and the demo key.
+- Before pushing: the new commits carry a machine-generated author address. Rewriting it needs the owner's approval.
