@@ -18,7 +18,9 @@ import org.testcontainers.containers.PostgreSQLContainer;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "app.jwt.secret=test-only-secret-that-is-at-least-32-bytes-long",
-        "app.rate-limit.payments-per-minute=100000"
+        "app.rate-limit.payments-per-minute=100000",
+        // Tests call the webhook scheduler themselves, so keep the timer out of the way.
+        "app.webhook.scheduler-interval-ms=3600000"
 })
 @Import(PostgresTest.EmptyDatabase.class)
 public abstract class PostgresTest {
