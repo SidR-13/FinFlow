@@ -48,6 +48,13 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse("IDEMPOTENCY_CONFLICT", ex.getMessage()));
     }
 
+    @ExceptionHandler(MerchantBusyException.class)
+    ResponseEntity<ErrorResponse> handleMerchantBusy(MerchantBusyException ex) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, "1")
+                .body(new ErrorResponse("MERCHANT_BUSY", ex.getMessage()));
+    }
+
     @ExceptionHandler(IdempotencyKeyReusedException.class)
     ResponseEntity<ErrorResponse> handleIdempotencyKeyReused(IdempotencyKeyReusedException ex) {
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)

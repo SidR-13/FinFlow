@@ -29,6 +29,10 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
 
     Optional<Payment> findByMerchantIdAndIdempotencyKey(UUID merchantId, String idempotencyKey);
 
+    // Caps every later lock wait in this transaction (the "true" makes it local to the transaction).
+    @Query(value = "SELECT set_config('lock_timeout', :timeout, true)", nativeQuery = true)
+    String setLockTimeout(@Param("timeout") String timeout);
+
     // Held until the transaction ends, so one merchant's payments are scored and inserted one at a time.
     // The subquery is there because pg_advisory_xact_lock returns void, which Hibernate cannot map.
     @Query(value = "SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtextextended(CAST(:merchantId AS text), 0))) AS l",

@@ -83,6 +83,8 @@ Scores are capped at 100. A score of 80 or above rejects the payment: it becomes
 
 Both amount thresholds are configurable (`FRAUD_FLAG_AMOUNT_CENTS`, `FRAUD_REJECT_AMOUNT_CENTS`). Velocity is counted per merchant over the last 60 seconds with a `COUNT` query on the payments table in PostgreSQL.
 
+A lock serialises one merchant's payments so that simultaneous ones cannot slip past the rule. So that a stuck merchant cannot use up the connection pool, each instance lets a merchant have 3 payments in flight; a request that cannot get a slot within 2 s, or the lock within 3 s, gets `429 MERCHANT_BUSY` with `Retry-After: 1` and can be retried with the same key. See [the decision record](docs/decisions/0005-per-merchant-in-flight-limit.md).
+
 ---
 
 ### Webhook Reliability

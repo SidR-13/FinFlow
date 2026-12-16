@@ -1,0 +1,10 @@
+# MerchantFloodTest before the fix
+[ERROR] Tests run: 2, Failures: 0, Errors: 2, Skipped: 0, Time elapsed: 94.91 s <<< FAILURE! -- in com.finflow.MerchantFloodTest
+[ERROR] com.finflow.MerchantFloodTest.floodingOneMerchantDoesNotSlowAnotherDown -- Time elapsed: 30.69 s <<< ERROR!
+org.springframework.jdbc.CannotGetJdbcConnectionException: Failed to obtain JDBC Connection
+Caused by: java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30002ms (total=10, active=10, idle=0, waiting=0)
+[ERROR] com.finflow.MerchantFloodTest.aPaymentThatGaveUpSucceedsWhenRetriedWithTheSameKey -- Time elapsed: 60.17 s <<< ERROR!
+java.io.UncheckedIOException: java.net.http.HttpTimeoutException: request timed out
+Caused by: java.net.http.HttpTimeoutException: request timed out
+[ERROR]   MerchantFloodTest.aPaymentThatGaveUpSucceedsWhenRetriedWithTheSameKey:93 » UncheckedIO java.net.http.HttpTimeoutException: request timed out
+[ERROR] Tests run: 2, Failures: 0, Errors: 2, Skipped: 0

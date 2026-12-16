@@ -9,9 +9,11 @@ import com.finflow.domain.repository.WebhookEventRepository;
 import com.finflow.exception.IdempotencyConflictException;
 import com.finflow.exception.IdempotencyKeyReusedException;
 import com.finflow.exception.InvalidPaymentStateException;
+import com.finflow.exception.MerchantBusyException;
 import com.finflow.exception.PaymentNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -32,6 +34,7 @@ public class PaymentService {
     private final LedgerService ledgerService;
     private final WebhookEventRepository webhookEventRepository;
     private final TransactionTemplate transactionTemplate;
+    private final MerchantInFlightLimiter inFlightLimiter;
 
     /**
      * Deliberately not {@code @Transactional}: the idempotency key must be cached and unlocked only
@@ -57,15 +60,19 @@ public class PaymentService {
             // 3. Database check, then the payment itself. execute() returns after COMMIT.
             Payment payment;
             try {
-                payment = transactionTemplate.execute(tx ->
+                // The permit is taken first: the transaction is what takes a connection.
+                payment = inFlightLimiter.run(merchantId, () -> transactionTemplate.execute(tx ->
                         paymentRepository.findByMerchantIdAndIdempotencyKey(merchantId, idempotencyKey)
                                 .orElseGet(() -> process(merchantId, amountCents, currency,
-                                        idempotencyKey, description, metadata, requestHash)));
+                                        idempotencyKey, description, metadata, requestHash))));
             } catch (DataIntegrityViolationException e) {
                 // The lock did not exclude a duplicate (it expired, for example) and the unique index
                 // did. Our transaction has rolled back, so return the payment that committed.
                 payment = paymentRepository.findByMerchantIdAndIdempotencyKey(merchantId, idempotencyKey)
                         .orElseThrow(() -> e);
+            } catch (PessimisticLockingFailureException e) {
+                // lock_timeout on the velocity lock; the transaction has rolled back.
+                throw new MerchantBusyException(e);
             }
 
             // 4. Committed, so it is now safe to publish
