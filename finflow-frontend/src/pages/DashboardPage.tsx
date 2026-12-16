@@ -250,10 +250,9 @@ export function DashboardPage() {
 // ── Quick Stats Row ────────────────────────────────────────────────────────────
 
 function QuickStatsRow({ metrics }: { metrics: MetricsOverview }) {
-  const avgValue =
-    metrics.successfulPayments > 0
-      ? metrics.totalVolumeCents / metrics.successfulPayments
-      : 0
+  // Total volume is before refunds, so it averages over every payment that took money.
+  const charged = metrics.successfulPayments + metrics.refundedPayments
+  const avgValue = charged > 0 ? metrics.totalVolumeCents / charged : 0
 
   const fraudRate =
     metrics.totalPayments > 0
@@ -271,10 +270,11 @@ function QuickStatsRow({ metrics }: { metrics: MetricsOverview }) {
     { label: 'Avg. Payment Value', value: formatCurrency(avgValue) },
     { label: 'Fraud Rate', value: `${fraudRate}%` },
     { label: 'Success Rate', value: `${successRate}%` },
+    { label: 'Refunded', value: formatCurrency(metrics.refundedCents) },
   ]
 
   return (
-    <div className="grid grid-cols-3 gap-5">
+    <div className="grid grid-cols-4 gap-5">
       {stats.map(({ label, value }) => (
         <div
           key={label}
@@ -372,7 +372,8 @@ function RevenueChart({ payments }: { payments: Payment[] }) {
 // ── Transaction Breakdown ──────────────────────────────────────────────────────
 
 function TransactionBreakdown({ metrics }: { metrics: MetricsOverview }) {
-  const other = Math.max(0, metrics.totalPayments - metrics.successfulPayments - metrics.failedPayments)
+  const other = Math.max(0, metrics.totalPayments - metrics.successfulPayments
+    - metrics.failedPayments - metrics.refundedPayments)
   const total = metrics.totalPayments || 1
 
   const rows = [
@@ -391,6 +392,14 @@ function TransactionBreakdown({ metrics }: { metrics: MetricsOverview }) {
       bar: 'bg-red-500',
       text: 'text-red-700',
       bg: 'bg-red-50',
+    },
+    {
+      label: 'Refunded',
+      count: metrics.refundedPayments,
+      pct: (metrics.refundedPayments / total) * 100,
+      bar: 'bg-violet-500',
+      text: 'text-violet-700',
+      bg: 'bg-violet-50',
     },
     {
       label: 'Pending / Other',

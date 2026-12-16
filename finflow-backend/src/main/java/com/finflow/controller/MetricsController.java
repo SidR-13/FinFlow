@@ -53,8 +53,9 @@ public class MetricsController {
     }
 
     private MetricsOverviewResponse buildMetrics(UUID merchantId) {
-        long totalVolume   = paymentService.sumSucceededVolume(merchantId);
-        long succeeded     = paymentService.countByStatus(merchantId, PaymentStatus.SUCCEEDED);
+        long totalVolume   = paymentService.sumChargedVolume(merchantId);
+        long succeeded     = paymentService.countByStatus(merchantId, PaymentStatus.SUCCEEDED)
+                           + paymentService.countByStatus(merchantId, PaymentStatus.PARTIALLY_REFUNDED);
         long failed        = paymentService.countByStatus(merchantId, PaymentStatus.FAILED);
         long total         = paymentService.countAll(merchantId);
         long fraudAlerts   = paymentService.countFraudAlerts(merchantId, FRAUD_ALERT_THRESHOLD);
@@ -62,7 +63,9 @@ public class MetricsController {
         double successRate = total > 0 ? (double) succeeded / total * 100.0 : 0.0;
 
         return new MetricsOverviewResponse(totalVolume, succeeded, failed, total,
-                                           successRate, fraudAlerts, balance);
+                                           successRate, fraudAlerts, balance,
+                                           paymentService.countByStatus(merchantId, PaymentStatus.REFUNDED),
+                                           paymentService.sumRefunded(merchantId));
     }
 
     private UUID merchantId(Authentication auth) {

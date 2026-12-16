@@ -1,0 +1,13 @@
+# DashboardMetricsTest before the fix
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 4.612 s <<< FAILURE! -- in com.finflow.DashboardMetricsTest
+[ERROR] com.finflow.DashboardMetricsTest.theStatusFilterAcceptsSeveralStatuses -- Time elapsed: 0.693 s <<< FAILURE!
+expected: 200
+ but was: 500
+[ERROR] com.finflow.DashboardMetricsTest.refundsDoNotReduceTotalVolumeOrDisappearIntoOther -- Time elapsed: 0.149 s <<< FAILURE!
+expected: 6000L
+ but was: 1000L
+expected: 6000L
+ but was: 1000L
+expected: 200
+ but was: 500
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0

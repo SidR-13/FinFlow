@@ -90,14 +90,22 @@ test('03 dashboard: cards, charts, refresh, card links', async ({ page }) => {
   expect((await refreshed).status()).toBe(200)
   await settled(page)
 
-  for (const [label, url, badge] of [['Successful', /status=SUCCEEDED/, 'Succeeded'], ['Failed', /status=FAILED/, 'Failed']] as const) {
+  // "Refunded" appears as a figure and as a row of the breakdown, and nothing refunded is "Other".
+  await expect(page.locator('main').getByText('Refunded', { exact: true })).toHaveCount(2)
+  await expect(page.locator('main')).toContainText(usd(m.refundedCents))
+  expect(m.totalPayments - m.successfulPayments - m.failedPayments - m.refundedPayments, 'pending or other').toBe(
+    await page.evaluate(async () => Number(Array.from(document.querySelectorAll('main span'))
+      .find((e) => e.textContent === 'Pending / Other')!.nextElementSibling!.firstElementChild!.textContent)))
+
+  // Partially refunded payments count as successful, so that list shows both.
+  for (const [label, url, badges] of [['Successful', /status=SUCCEEDED/, ['Succeeded', 'Partial Refund']], ['Failed', /status=FAILED/, ['Failed']]] as const) {
     await nav(page, 'Dashboard')
     await settled(page)
     await card(label).click()
     await expect(page).toHaveURL(url)
     await onPage(page, 'Payments')
     await settled(page)
-    for (const text of await page.locator('tbody tr td:nth-child(4)').allInnerTexts()) expect(text).toBe(badge)
+    for (const text of await page.locator('tbody tr td:nth-child(4)').allInnerTexts()) expect(badges).toContain(text)
   }
   await nav(page, 'Dashboard')
   await settled(page)
@@ -131,7 +139,8 @@ test('04 payments: filters, paging, detail page, browser Back', async ({ page })
       await expect(page.getByText(`No payments found with status ${tab.toLowerCase()}.`)).toBeVisible()
     } else {
       await expect(page.locator('tbody tr')).toHaveCount(content.length)
-      if (tab !== 'All') for (const text of await page.locator('tbody tr td:nth-child(4)').allInnerTexts()) expect(text).toBe(tab)
+      const allowed = tab === 'Succeeded' ? ['Succeeded', 'Partial Refund'] : [tab]
+      if (tab !== 'All') for (const text of await page.locator('tbody tr td:nth-child(4)').allInnerTexts()) expect(allowed).toContain(text)
     }
   }
   const pager = page.getByText(/page \d+ of \d+/)

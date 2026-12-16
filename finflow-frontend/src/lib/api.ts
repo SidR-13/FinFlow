@@ -38,6 +38,8 @@ export interface MetricsOverview {
   successRate: number
   fraudAlerts: number
   balanceCents: number
+  refundedPayments: number
+  refundedCents: number
 }
 
 export type PaymentStatus =
@@ -97,7 +99,8 @@ export async function listPayments(
   status?: PaymentStatus,
 ): Promise<SpringPage<Payment>> {
   const params: Record<string, unknown> = { page, size, sort: 'createdAt,desc' }
-  if (status) params.status = status
+  // "Succeeded" includes partially refunded payments, as the dashboard counts them.
+  if (status) params.status = status === 'SUCCEEDED' ? 'SUCCEEDED,PARTIALLY_REFUNDED' : status
   const { data } = await api.get<SpringPage<Payment>>('/api/v1/payments', { params })
   return data
 }

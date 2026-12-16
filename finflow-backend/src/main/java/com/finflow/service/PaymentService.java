@@ -3,6 +3,7 @@ package com.finflow.service;
 import com.finflow.domain.entity.Payment;
 import com.finflow.domain.entity.WebhookEvent;
 import com.finflow.domain.enums.PaymentStatus;
+import com.finflow.domain.enums.RefundStatus;
 import com.finflow.domain.enums.WebhookStatus;
 import com.finflow.domain.repository.PaymentRepository;
 import com.finflow.domain.repository.WebhookEventRepository;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -131,9 +133,9 @@ public class PaymentService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Payment> listPayments(UUID merchantId, PaymentStatus status, Pageable pageable) {
-        if (status != null) {
-            return paymentRepository.findByMerchantIdAndStatus(merchantId, status, pageable);
+    public Page<Payment> listPayments(UUID merchantId, List<PaymentStatus> statuses, Pageable pageable) {
+        if (statuses != null && !statuses.isEmpty()) {
+            return paymentRepository.findByMerchantIdAndStatusIn(merchantId, statuses, pageable);
         }
         return paymentRepository.findByMerchantId(merchantId, pageable);
     }
@@ -144,8 +146,15 @@ public class PaymentService {
     }
 
     @Transactional(readOnly = true)
-    public long sumSucceededVolume(UUID merchantId) {
-        return paymentRepository.sumSucceededAmountByMerchant(merchantId, PaymentStatus.SUCCEEDED);
+    public long sumChargedVolume(UUID merchantId) {
+        // Every payment that took money, whether or not some of it was returned later.
+        return paymentRepository.sumAmountByMerchantAndStatusIn(merchantId,
+                List.of(PaymentStatus.SUCCEEDED, PaymentStatus.PARTIALLY_REFUNDED, PaymentStatus.REFUNDED));
+    }
+
+    @Transactional(readOnly = true)
+    public long sumRefunded(UUID merchantId) {
+        return paymentRepository.sumRefundedByMerchant(merchantId, RefundStatus.SUCCEEDED);
     }
 
     @Transactional(readOnly = true)
