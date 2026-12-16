@@ -1,1 +1,13 @@
 # One CVE id per line, each with a comment saying why it is accepted and when to revisit.
+
+# Spring MVC 6.2.19. Open-source fix is only in Spring Framework 7.0.9 (Spring Boot 4); the 6.2.20 fix is
+# for commercial support. See docs/decisions/0006. Re-check by the expiry date.
+
+# CVE-2026-47884 needs XsltView. This application has only @RestController classes and no views.
+# https://spring.io/security/cve-2026-47884
+CVE-2026-47884 exp:2027-03-16
+
+# CVE-2026-47890 needs view fragments sent over server-sent events. The one SSE endpoint (MetricsController)
+# sends serialised objects, not rendered views.
+# https://spring.io/security/cve-2026-47890
+CVE-2026-47890 exp:2027-03-16
