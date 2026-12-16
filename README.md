@@ -1,5 +1,7 @@
 # FinFlow
 
+[![CI](https://github.com/SidR-13/FinFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/SidR-13/FinFlow/actions/workflows/ci.yml)
+
 **A payment processing platform built on financial precision — idempotent APIs, double-entry ledger, and real-time fraud detection.**
 
 ---
