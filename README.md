@@ -324,6 +324,7 @@ Authorization: Bearer {jwt}
 ## Known Limitations
 
 - **Live metrics cost per tab.** Every signed-in browser tab holds its own stream, on every page, and the server runs 9 database queries for it every 5 seconds. The load was not measured. See [the decision record](docs/decisions/0009-one-metrics-stream-per-signed-in-tab.md).
+- **An idle dashboard** does not sign you out: a 401 on the live stream only stops the stream, and you are signed out at your next action.
 - **Revoking an API key** does not close a metrics stream already opened with it; the stream ends within about 5 minutes.
 - **The in-flight payment limit is per instance**, not shared between instances. See [the decision record](docs/decisions/0005-per-merchant-in-flight-limit.md).
 - **The dashboard chart** is built from the newest 100 payments only.
