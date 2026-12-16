@@ -1,0 +1,10 @@
+# Read automatically by gitleaks, locally and in CI.
+[extend]
+useDefault = true
+
+# The example response for "Generate API key" in the README. It is not a real key.
+# Only this exact value. Do not add a `paths` entry: gitleaks then skips the whole file, even with condition = "AND".
+[[allowlists]]
+description = "README example API response"
+regexTarget = "secret"
+regexes = ['''^pk_live_b_RShWUC4\-jsHP\.\.\.$''']
