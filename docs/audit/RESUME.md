@@ -21,10 +21,11 @@ Updated 2026-12-16. Branch `upgrade/evidence`, **not pushed**. The upgrade brief
 | 2 guarantees | C1 to C7 tested; `422` for a reused key with a different body; per-merchant in-flight limit (decision 0005) |
 | 3 CI | Workflow, gitleaks, Trivy, badge, dependency upgrades (decisions 0004, 0006, 0007). **Never run on GitHub** |
 
-## Latest results (`docs/audit/deps/`)
+## Latest results
 
-- Full suite: 82 of 82 natively, from a fresh clone, and in 10 of 10 runs on 2 CPUs (`loop-2cpu-final-10.txt`).
-- An earlier 5-run loop had 1 failure in the two-instance test, since fixed (`loop-2cpu-final-5.txt`).
+- Backend: 86 of 86 natively (`docs/audit/e2e/backend-tests.txt`). The 2-CPU loop and the fresh-clone check
+  (`docs/audit/deps/`) were run at 82 tests, before the dashboard, refund and stream fixes.
+- Frontend: `npm test` 4 of 4; browser checklist 10 of 10 (`docs/audit/e2e/run.txt`, decision 0008).
 - Trivy HIGH and CRITICAL: Java 35 to 2 (both ignored until 2027-03-16), npm 12 to 0.
 
 ## Next steps
@@ -37,7 +38,6 @@ Updated 2026-12-16. Branch `upgrade/evidence`, **not pushed**. The upgrade brief
 
 ## Open items
 
-- The owner is clicking through the signed-in frontend pages; not exercised in a browser since the React Router 7 upgrade.
+- The browser checklist is not part of CI.
+- The dashboard chart covers the newest 100 payments only and skips days without any.
 - At the deployment checkpoint, propose options for `V9`, the demo accounts and the demo key.
-- The local commits were rewritten before the first push (author identity, and old notes scrubbed). The final tree did
-  not change. The pre-rewrite commits are on the local branch `backup/evidence-before-rewrite`, which must not be pushed.

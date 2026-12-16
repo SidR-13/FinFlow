@@ -1,15 +1,15 @@
-# npm run e2e against ./dev.sh, Node v26.8.1, Playwright 1.66.0, commit before this one c9d2a62
-PASSED 01 login with demo button, sign out, signed-out redirect (2810 ms)
-PASSED 02 webhooks: save URL and secret, events list, retry (10695 ms)
-FAILED 03 dashboard: cards, charts, refresh, card links (8787 ms)
-   error: Error: chart marks | expect(received).toBeGreaterThan(expected)
-PASSED 04 payments: filters, paging, detail page, browser Back (3048 ms)
-PASSED 05 create a $25 payment (1734 ms)
-PASSED 06 partial refund, reload, ledger entries (4317 ms)
-   note: ledger rows before reload = 2
-   note: refund dialog after $10 of $25 = Maximum refundable: $25.00
-PASSED 07 ledger and balance (2712 ms)
-PASSED 08 API keys: generate, copy, dismiss, revoke (2977 ms)
-PASSED 09 a $50,000 payment fails and appears under Fraud Alerts (2907 ms)
-PASSED 10 the 429 message appears after about 3 seconds (6533 ms)
-   note: seconds until the message = 3.42
+# npm run e2e after the fixes, Node v26.8.1, commit 088a3fa
+✓   1 e2e/checklist.spec.ts:27:1 › 01 login with demo button, sign out, signed-out redirect (5.3s)
+✓   2 e2e/checklist.spec.ts:51:1 › 02 webhooks: save URL and secret, events list, retry (18.1s)
+✓   3 e2e/checklist.spec.ts:77:1 › 03 dashboard: cards, charts, refresh, card links (7.8s)
+✓   4 e2e/checklist.spec.ts:136:1 › 04 payments: filters, paging, detail page, browser Back (5.0s)
+✓   5 e2e/checklist.spec.ts:177:1 › 05 create a $25 payment (2.7s)
+✓   6 e2e/checklist.spec.ts:199:1 › 06 partial refund, reload, ledger entries (7.4s)
+✓   7 e2e/checklist.spec.ts:224:1 › 07 ledger and balance (3.8s)
+✓   8 e2e/checklist.spec.ts:240:1 › 08 API keys: generate, copy, dismiss, revoke (5.1s)
+✓   9 e2e/checklist.spec.ts:272:1 › 09 a $50,000 payment fails and appears under Fraud Alerts (4.9s)
+✓  10 e2e/checklist.spec.ts:293:1 › 10 the 429 message appears after about 3 seconds (8.6s)
+10 passed (1.2m)
+
+# reconnect probe (stream answered and closed at once by a stubbed route)
+streams opened in 12 s: 3
