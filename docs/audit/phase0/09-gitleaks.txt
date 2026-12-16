@@ -1,0 +1,16 @@
+$ docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:latest git /repo --redact -v
+Finding:     "apiKey": "REDACTED"
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     4.263465
+File:        README.md
+Line:        286
+Commit:      3e74f06e45ddc5c55b452b91256d72546913bb2d
+Date:        2026-05-25T06:55:03Z
+Fingerprint: 3e74f06e45ddc5c55b452b91256d72546913bb2d:README.md:generic-api-key:286
+Link:        https://github.com/SidR-13/FinFlow/blob/3e74f06e45ddc5c55b452b91256d72546913bb2d/README.md?plain=1#L286
+
+7:30PM INF 13 commits scanned.
+7:30PM INF scanned ~462478 bytes (462.48 KB) in 62.4ms
+7:30PM WRN leaks found: 1
+exit=1

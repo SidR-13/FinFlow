@@ -1,0 +1,3 @@
+$ ./mvnw -version
+(eval):10: permission denied: ./mvnw
+exit=126

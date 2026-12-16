@@ -1,0 +1,9 @@
+$ sh mvnw test   (Postgres + Redis stopped)
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 1.737 s <<< FAILURE! -- in com.finflow.FinflowBackendApplicationTests
+[ERROR] com.finflow.FinflowBackendApplicationTests.contextLoads -- Time elapsed: 0.007 s <<< ERROR!
+[ERROR] Errors: 
+[ERROR]   FinflowBackendApplicationTests.contextLoads » IllegalState Failed to load ApplicationContext for [WebMergedContextConfiguration@38d525aa testClass = com.finflow.FinflowBackendApplicationTests ...] [truncated]
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0
+[INFO] BUILD FAILURE
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.5:test (default-test) on project finflow-backend: 
+[ERROR] 

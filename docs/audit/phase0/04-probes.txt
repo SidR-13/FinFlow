@@ -1,0 +1,49 @@
+
+== P1 seeded demo login and seeded API key
+login 200
+seeded key pk_live_demo_testkey_0001 -> (401, {'error': 'Invalid API key'})
+stored prefix: pk_live_demo|12
+
+== P2 auth and input errors
+no auth -> 403
+bad bearer -> 403
+missing Idempotency-Key -> (500, {'error': 'INTERNAL_ERROR', 'message': 'An unexpected error occurred'})
+malformed JSON -> (500, {'error': 'INTERNAL_ERROR', 'message': 'An unexpected error occurred'})
+
+== P3 replay: same key, then same key with a different amount
+201 842895b2-3b0e-4134-89b8-afee0fa03e37 {'status': 'SUCCEEDED', 'amount': 1000, 'fraudScore': 0, 'fraudFlags': []}
+201 842895b2-3b0e-4134-89b8-afee0fa03e37 {'status': 'SUCCEEDED', 'amount': 1000, 'fraudScore': 0, 'fraudFlags': []}
+201 842895b2-3b0e-4134-89b8-afee0fa03e37 {'status': 'SUCCEEDED', 'amount': 1000, 'fraudScore': 0, 'fraudFlags': []}
+
+== P4 100 concurrent requests, one key
+status counts: {404: 3, 201: 91, 409: 6}
+payment rows: 1 ledger rows: 2
+
+== P5 amount-only fraud: $1,000,000 single payment
+201 {'status': 'SUCCEEDED', 'amount': 100000000, 'fraudScore': 55, 'fraudFlags': ['HIGH_AMOUNT', 'VERY_HIGH_AMOUNT']}
+
+== P6 velocity then very high amount (sequential)
+201 {'status': 'FAILED', 'amount': 6000000, 'fraudScore': 90, 'fraudFlags': ['HIGH_AMOUNT', 'VERY_HIGH_AMOUNT', 'VELOCITY_EXCEEDED']}
+ledger rows for it: 0
+webhook rows for it: payment.failed|PENDING
+redis velocity keys: none
+
+== P7 velocity under concurrency: 30 simultaneous $60,000 payments, distinct keys
+outcomes: {(201, 'FAILED'): 23, (201, 'SUCCEEDED'): 7}
+
+== P8 balance after a full refund
+balance before {'balanceCents': 5000, 'currency': 'USD'}
+refund 200
+balance after {'balanceCents': 5000, 'currency': 'USD'}
+
+== P9 20 concurrent full refunds of one 5000-cent payment
+trial 0 statuses {200: 7, 422: 13} refunded cents 35000
+trial 1 statuses {200: 7, 422: 13} refunded cents 35000
+trial 2 statuses {200: 8, 422: 12} refunded cents 40000
+
+== P10 ledger balance check across all payments
+payments with debits<>credits: 0
+
+== P11 Redis stopped
+new-key -> 500 {'error': 'INTERNAL_ERROR', 'message': 'An unexpected error occurred'} 2.0s
+before-outage -> 500 {'error': 'INTERNAL_ERROR', 'message': 'An unexpected error occurred'} 2.0s
