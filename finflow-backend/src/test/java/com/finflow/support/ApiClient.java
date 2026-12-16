@@ -122,7 +122,7 @@ public class ApiClient {
         return builder;
     }
 
-    private Response send(HttpRequest.Builder builder) {
+    public Response send(HttpRequest.Builder builder) {
         try {
             HttpResponse<String> r = http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
             return new Response(r.statusCode(), JSON.readTree(r.body().isEmpty() ? "null" : r.body()), r.headers());
