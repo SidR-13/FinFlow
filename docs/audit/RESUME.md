@@ -37,11 +37,15 @@ At commit `155d6c5`:
 2. Phase 3 checkpoint.
 3. Phase 4: must include two application containers behind a proxy and the cost of the advisory lock.
 
+## Next branch
+
+1. **Webhooks can be delivered twice when two instances run.** `WebhookRetryScheduler` reads due events without
+   claiming them, so both instances can send the same one. From reading the code, not tested. Start with a failing
+   test with two instances. Not to be fixed in pull request 1.
+
 ## Open items
 
 - The browser checklist is not part of CI.
 - The dashboard chart covers the newest 100 payments only.
-- From reading the code, not tested: the webhook scheduler does not claim events, so two instances could deliver
-  the same event twice. Settle this in Phase 4.
 - Revoking an API key does not close a metrics stream already open (decision 0009).
 - At the deployment checkpoint, propose options for `V9`, the demo accounts and the demo key.
