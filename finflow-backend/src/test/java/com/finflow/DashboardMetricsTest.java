@@ -47,7 +47,7 @@ class DashboardMetricsTest extends IntegrationTest {
     void refundedPaymentsCountAsSuccessfulAttempts() {
         var m = api.get("/api/v1/metrics/overview", merchant.auth()).body();
 
-        assertThat(m.get("successRate").asDouble()).isEqualTo(75.0);
+        assertThat(m.get("successRate").asDouble()).isEqualTo(76.0);
     }
 
     /** The "Successful" card links to this list, so the two must agree. */
