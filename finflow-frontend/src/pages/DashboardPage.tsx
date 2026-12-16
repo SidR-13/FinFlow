@@ -239,19 +239,22 @@ function QuickStatsRow({ metrics }: { metrics: MetricsOverview }) {
   const stats = [
     { label: 'Avg. Payment Value', value: formatCurrency(avgValue) },
     { label: 'Fraud Rate', value: `${fraudRate}%` },
-    { label: 'Success Rate', value: `${successRate}%` },
+    { label: 'Success Rate', value: `${successRate}%`, note: 'Includes refunded payments' },
     { label: 'Refunded', value: formatCurrency(metrics.refundedCents) },
   ]
 
   return (
     <div className="grid grid-cols-4 gap-5">
-      {stats.map(({ label, value }) => (
+      {stats.map(({ label, value, note }) => (
         <div
           key={label}
-          className="bg-white rounded-xl border border-border shadow-sm px-5 py-4 flex items-center justify-between"
+          className="bg-white rounded-xl border border-border shadow-sm px-5 py-4 flex flex-col justify-center"
         >
-          <span className="text-xs text-slate-400 font-medium">{label}</span>
-          <span className="text-sm font-bold text-slate-800 tabular">{value}</span>
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-slate-400 font-medium">{label}</span>
+            <span className="text-sm font-bold text-slate-800 tabular">{value}</span>
+          </div>
+          {note && <p className="mt-1 text-[11px] text-slate-400">{note}</p>}
         </div>
       ))}
     </div>

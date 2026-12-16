@@ -113,6 +113,7 @@ test('03 dashboard: cards, charts, refresh, card links', async ({ page }) => {
   await expect(page.locator('main').getByText('Refunded', { exact: true })).toHaveCount(2)
   await expect(page.locator('main')).toContainText(usd(m.refundedCents))
   await expect(page.getByText('Success Rate', { exact: true }).locator('..')).toContainText(`${m.successRate.toFixed(1)}%`)
+  await expect(page.getByText('Success Rate', { exact: true }).locator('../..')).toContainText('Includes refunded payments')
   expect(m.successRate).toBeCloseTo(((m.successfulPayments + m.refundedPayments) / m.totalPayments) * 100, 6)
   expect(m.totalPayments - m.successfulPayments - m.failedPayments - m.refundedPayments, 'pending or other').toBe(
     await page.evaluate(async () => Number(Array.from(document.querySelectorAll('main span'))
