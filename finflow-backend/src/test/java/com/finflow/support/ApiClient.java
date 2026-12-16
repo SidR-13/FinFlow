@@ -127,6 +127,21 @@ public class ApiClient {
             HttpResponse<String> r = http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
             return new Response(r.statusCode(), JSON.readTree(r.body().isEmpty() ? "null" : r.body()), r.headers());
         } catch (IOException e) {
+            if (e instanceof java.net.http.HttpTimeoutException) {
+                System.out.println("DIAG timeout " + builder.build().uri());
+                Thread.getAllStackTraces().forEach((t, s) -> {
+                    if (t.getName().startsWith("http-nio") || t.getName().startsWith("finflow")) {
+                        System.out.println("DIAG thread " + t.getName() + " " + t.getState());
+                        java.util.Arrays.stream(s).limit(40).forEach(f -> System.out.println("DIAG    " + f));
+                    }
+                });
+                try {
+                    var p = new ProcessBuilder("lsof", "-nP", "-iTCP:" + builder.build().uri().getPort())
+                            .inheritIO().redirectOutput(ProcessBuilder.Redirect.PIPE).start();
+                    new String(p.getInputStream().readAllBytes()).lines().forEach(l -> System.out.println("DIAG " + l));
+                } catch (IOException ignored) {
+                }
+            }
             throw new UncheckedIOException(e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

@@ -64,18 +64,22 @@ Failed payments never create ledger entries. Money appears in the ledger only wh
 
 ### Fraud Detection Pipeline
 
-Fraud scoring runs synchronously before the payment is authorized. By the time a payment status is set to `SUCCEEDED`, the fraud check has already completed and its outcome has been recorded.
+**This is a rule-based demo, not a real fraud model.** It has a few fixed rules and no learning, device, geography or history signals.
 
-The rule engine evaluates each payment against a set of weighted rules:
+Fraud scoring runs synchronously before the payment is authorized. The rule engine evaluates each payment against these weighted rules:
 
 | Rule | Condition | Points |
 |---|---|---|
-| HIGH_AMOUNT | Amount ≥ $10,000 | +30 |
-| VERY_HIGH_AMOUNT | Amount ≥ $50,000 | +25 |
-| VELOCITY_EXCEEDED | > 5 payments in 60 seconds | +35 |
-| VELOCITY_VERY_HIGH | > 10 payments in 60 seconds | +20 |
+| HIGH_AMOUNT | Amount ≥ flag threshold ($10,000) | +30 |
+| VERY_HIGH_AMOUNT | Amount ≥ reject threshold ($50,000) | +25, and the score is raised to at least 80 |
+| VELOCITY_EXCEEDED | 5 or more payments by the merchant in the last 60 seconds | +35 |
+| VELOCITY_VERY_HIGH | 10 or more in the last 60 seconds | +20 |
 
-Scores are capped at 100. A score of 80 or above results in automatic rejection — the payment transitions directly to `FAILED` and no ledger entries are created. Scores between 1 and 79 allow the payment to proceed but flag it for merchant review. Velocity is counted per merchant over the last 60 seconds with a `COUNT` query on the payments table in PostgreSQL.
+Scores are capped at 100. A score of 80 or above rejects the payment: it becomes `FAILED`, no ledger entries are created and no webhook is sent. So any payment at or above the reject threshold is blocked on amount alone, while velocity alone (at most 55) only flags.
+
+Both amount thresholds are configurable (`FRAUD_FLAG_AMOUNT_CENTS`, `FRAUD_REJECT_AMOUNT_CENTS`). Velocity is counted per merchant over the last 60 seconds with a `COUNT` query on the payments table in PostgreSQL.
+
+---
 
 ### Webhook Reliability
 

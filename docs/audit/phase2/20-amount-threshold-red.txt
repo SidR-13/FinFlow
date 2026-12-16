@@ -1,0 +1,17 @@
+$ ./mvnw test -Dtest='Fraud*Test'   # HEAD e35d666, 2 uncommitted source path(s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.209 s -- in com.finflow.FraudWebhookTest
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.409 s <<< FAILURE! -- in com.finflow.FraudThresholdConfigTest
+expected: "["HIGH_AMOUNT"]"
+ but was: "[]"
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.307 s <<< FAILURE! -- in com.finflow.FraudAmountTest
+expected: "FAILED"
+ but was: "SUCCEEDED"
+[ERROR] Failures: 
+[ERROR]   FraudAmountTest.exactlyTheRejectThresholdIsBlockedWithNoLedgerEntryOrWebhook:45 
+expected: "FAILED"
+ but was: "SUCCEEDED"
+[ERROR]   FraudThresholdConfigTest.configuredThresholdsReplaceTheDefaults:23 
+expected: "["HIGH_AMOUNT"]"
+ but was: "[]"
+[ERROR] Tests run: 6, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

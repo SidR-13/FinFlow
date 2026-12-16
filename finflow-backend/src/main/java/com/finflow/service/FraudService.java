@@ -1,5 +1,6 @@
 package com.finflow.service;
 
+import com.finflow.config.AppProperties;
 import com.finflow.domain.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,8 +15,6 @@ import java.util.UUID;
 public class FraudService {
 
     // Thresholds
-    private static final long HIGH_AMOUNT_CENTS = 1_000_000L;   // $10,000.00
-    private static final long VERY_HIGH_AMOUNT_CENTS = 5_000_000L; // $50,000.00
     private static final int VELOCITY_WINDOW_SECONDS = 60;
     private static final long VELOCITY_THRESHOLD = 5;
     private static final long VELOCITY_HIGH_THRESHOLD = 10;
@@ -28,6 +27,7 @@ public class FraudService {
     private static final int AUTO_REJECT_THRESHOLD = 80;
 
     private final PaymentRepository paymentRepository;
+    private final AppProperties props;
 
     public record FraudResult(int score, List<String> flags, boolean rejected) {}
 
@@ -36,11 +36,12 @@ public class FraudService {
         int score = 0;
 
         // Rule 1: high-value transaction
-        if (amountCents >= HIGH_AMOUNT_CENTS) {
+        if (amountCents >= props.getFraud().getFlagAmountCents()) {
             score += SCORE_HIGH_AMOUNT;
             flags.add("HIGH_AMOUNT");
         }
-        if (amountCents >= VERY_HIGH_AMOUNT_CENTS) {
+        boolean overRejectAmount = amountCents >= props.getFraud().getRejectAmountCents();
+        if (overRejectAmount) {
             score += SCORE_VERY_HIGH_AMOUNT;
             flags.add("VERY_HIGH_AMOUNT");
         }
@@ -58,6 +59,10 @@ public class FraudService {
             flags.add("VELOCITY_EXCEEDED");
         }
 
+        // The amount alone is enough to reject; keep "score >= 80 means rejected" true.
+        if (overRejectAmount) {
+            score = Math.max(score, AUTO_REJECT_THRESHOLD);
+        }
         score = Math.min(score, 100);
         return new FraudResult(score, flags, score >= AUTO_REJECT_THRESHOLD);
     }
