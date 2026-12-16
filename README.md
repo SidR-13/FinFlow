@@ -318,7 +318,7 @@ Authorization: Bearer {jwt}
 ### Prerequisites
 
 - Java 21
-- Node.js 18+
+- Node.js 20+
 - Docker Desktop
 
 ### Setup

@@ -33,3 +33,21 @@ Spring Security 7) for two findings that do not apply here, so it is left for se
 
 The four version overrides are now ours to maintain. Each should be removed once the parent manages that version or a
 later one.
+
+## npm
+
+12 high findings (`docs/audit/deps/npm-trivy-before.txt`), after: 0 (`npm-trivy-after.txt`).
+
+| Package | Before | After |
+|---|---|---|
+| axios | 1.16.1 | 1.22.0 |
+| follow-redirects | 1.16.0 | 1.16.3 |
+| form-data | 4.0.5 | 4.0.7 |
+| react-router / react-router-dom | 6.30.3 | 7.18.8 |
+
+React Router needed a major upgrade: the last finding is fixed only from 7.18.3. The app uses the declarative router and
+had already set both version 7 future flags, so the only code change is removing them. Version 7 needs Node 20 or later.
+
+The frontend has no automated tests. Before and after, the check is `npm ci && npm run build`
+(`npm-build-before.txt`, `npm-build-after.txt`), and after it, signed-out routes in headless Chrome. **The signed-in
+pages have not been exercised in a browser.**

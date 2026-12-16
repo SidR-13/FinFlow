@@ -1,0 +1,3 @@
+# npm ci && npm run build before the npm upgrade (the frontend has no tests)
+✓ 2358 modules transformed.
+✓ built in 1.22s
