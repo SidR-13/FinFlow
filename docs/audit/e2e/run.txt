@@ -1,15 +1,15 @@
-# npm run e2e, Node v26.8.1, commit bdace80
-✓   1 e2e/checklist.spec.ts:27:1 › 01 login with demo button, sign out, signed-out redirect (4.9s)
-✓   2 e2e/checklist.spec.ts:62:1 › 02 webhooks: save URL and secret, events list, retry (11.9s)
-✓   3 e2e/checklist.spec.ts:88:1 › 03 dashboard: cards, charts, refresh, card links (7.8s)
-✓   4 e2e/checklist.spec.ts:150:1 › 04 payments: filters, paging, detail page, browser Back (5.1s)
-✓   5 e2e/checklist.spec.ts:191:1 › 05 create a $25 payment (2.8s)
-✓   6 e2e/checklist.spec.ts:213:1 › 06 partial refund, reload, ledger entries (7.4s)
-✓   7 e2e/checklist.spec.ts:238:1 › 07 ledger and balance (3.8s)
-✓   8 e2e/checklist.spec.ts:254:1 › 08 API keys: generate, copy, dismiss, revoke (5.0s)
-✓   9 e2e/checklist.spec.ts:286:1 › 09 a $50,000 payment fails and appears under Fraud Alerts (5.0s)
-✓  10 e2e/checklist.spec.ts:307:1 › 10 the 429 message appears after about 3 seconds (8.5s)
-10 passed (1.0m)
+# npm run e2e, Node v26.8.1, commit e844e33
+✓   1 e2e/checklist.spec.ts:27:1 › 01 login with demo button, sign out, signed-out redirect (7.0s)
+✓   2 e2e/checklist.spec.ts:72:1 › 02 webhooks: save URL and secret, events list, retry (16.0s)
+✓   3 e2e/checklist.spec.ts:98:1 › 03 dashboard: cards, charts, refresh, card links (7.8s)
+✓   4 e2e/checklist.spec.ts:160:1 › 04 payments: filters, paging, detail page, browser Back (5.1s)
+✓   5 e2e/checklist.spec.ts:201:1 › 05 create a $25 payment (2.8s)
+✓   6 e2e/checklist.spec.ts:223:1 › 06 partial refund, reload, ledger entries (7.5s)
+✓   7 e2e/checklist.spec.ts:248:1 › 07 ledger and balance (3.8s)
+✓   8 e2e/checklist.spec.ts:264:1 › 08 API keys: generate, copy, dismiss, revoke (5.1s)
+✓   9 e2e/checklist.spec.ts:296:1 › 09 a $50,000 payment fails and appears under Fraud Alerts (5.0s)
+✓  10 e2e/checklist.spec.ts:317:1 › 10 the 429 message appears after about 3 seconds (8.6s)
+10 passed (1.2m)
 
 # reconnect probe (stream answered and closed at once by a stubbed route)
 streams opened in 12 s: 3

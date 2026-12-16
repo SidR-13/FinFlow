@@ -23,12 +23,12 @@ Updated 2026-12-16. Branch `upgrade/evidence`, pushed, pull request 1 open again
 
 ## Latest results
 
-At commit `635bb55`:
+At commit `155d6c5`:
 
-- Backend: 90 of 90 in a fresh clone (`docs/audit/e2e/backend-tests.txt`) and in 3 of 3 runs on 2 CPUs
-  (`docs/audit/d41/loop-2cpu-full-3-final.txt`).
-- Idempotency tests on 2 CPUs: 20 of 20 runs (`docs/audit/d41/loop-2cpu-narrow-20-final.txt`).
-- Frontend: `npm test` 5 of 5; browser checklist 10 of 10 (`docs/audit/e2e/run.txt`, decision 0008).
+- Backend: 92 of 92 natively (`docs/audit/e2e/backend-tests.txt`) and in 3 of 3 runs on 2 CPUs
+  (`docs/audit/d41/loop-2cpu-full-3-final2.txt`).
+- Frontend: `npm test` 8 of 8; browser checklist 10 of 10 (`docs/audit/e2e/run.txt`, decision 0008).
+- A test-harness deadlock that failed one full run is fixed (`docs/audit/d41/truncate-race.txt`).
 - Trivy HIGH and CRITICAL: Java 35 to 2 (both ignored until 2027-03-16), npm 12 to 0.
 
 ## Next steps
@@ -41,6 +41,7 @@ At commit `635bb55`:
 
 - The browser checklist is not part of CI.
 - The dashboard chart covers the newest 100 payments only.
-- CI cancels the other Node versions when one fails (matrix `fail-fast`).
+- From reading the code, not tested: the webhook scheduler does not claim events, so two instances could deliver
+  the same event twice. Settle this in Phase 4.
 - Revoking an API key does not close a metrics stream already open (decision 0009).
 - At the deployment checkpoint, propose options for `V9`, the demo accounts and the demo key.
