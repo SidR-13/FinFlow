@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { useAuthStore } from '@/store/authStore'
+import { endsSession } from './session'
 
 export const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
@@ -18,7 +19,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    if (endsSession(error.response?.status, error.config?.url)) {
       useAuthStore.getState().clearAuth()
       window.location.href = '/login'
     }

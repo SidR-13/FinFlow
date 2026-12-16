@@ -28,6 +28,16 @@ test('01 login with demo button, sign out, signed-out redirect', async ({ watch,
   watch.expectProblem(STREAM_CANCELLED) // this test signs out
   await page.goto('/login')
   await shot(page, '01a-login')
+
+  // A wrong password says so and stays put: no sign-out redirect, which would reload the page.
+  watch.expectProblem(/^http 401: POST \S+\/api\/auth\/login$/)
+  watch.expectProblem(/^console\.error: .*status of 401/)
+  await page.getByLabel('Email').fill('demo@finflow.dev')
+  await page.getByLabel('Password').fill('not-the-password')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.waitForTimeout(1_500) // long enough for a redirect to have happened
+  await expect(page.getByText('Invalid credentials')).toBeVisible()
+  await expect(page.getByLabel('Email')).toHaveValue('demo@finflow.dev')
   await demoLogin(page)
   await page.getByTitle('Sign out').click()
   await expect(page).toHaveURL(/\/login$/)

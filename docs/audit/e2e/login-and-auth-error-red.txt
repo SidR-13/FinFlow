@@ -1,0 +1,22 @@
+
+# wrong password: unit test
+  ✘  3 unit/session.spec.ts:8:1 › a refused login does not: there is no session yet, and the error must stay on screen (1ms)
+  ✓  6 unit/chart.spec.ts:22:1 › refunded payments stay in the volume; failed ones do not (0ms)
+    Expected: false
+    Received: true
+  1 failed
+  7 passed (356ms)
+# wrong password: browser check
+  ✘  1 e2e/checklist.spec.ts:27:1 › 01 login with demo button, sign out, signed-out redirect (9.0s)
+    Error: expect(locator).toBeVisible() failed
+    Expected: visible
+    Error: element(s) not found
+  1 failed
+# server error during key lookup
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 4.490 s <<< FAILURE! -- in com.finflow.AuthFailureTest
+expected: 500
+ but was: 401
+expected: 500
+ but was: 401
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
