@@ -19,7 +19,7 @@ Updated 2026-12-16. Branch `upgrade/evidence`, **not pushed**. The upgrade brief
 | 0 audit | `docs/claim-map.md`, `docs/discrepancies.md` |
 | 1 harness | Testcontainers, random ports |
 | 2 guarantees | C1 to C7 tested; `422` for a reused key with a different body; per-merchant in-flight limit (decision 0005) |
-| 3 CI | Workflow, gitleaks, Trivy, badge, dependency upgrades (decisions 0004, 0006). **Never run on GitHub** |
+| 3 CI | Workflow, gitleaks, Trivy, badge, dependency upgrades (decisions 0004, 0006, 0007). **Never run on GitHub** |
 
 ## Latest results (`docs/audit/deps/`)
 
@@ -37,6 +37,7 @@ Updated 2026-12-16. Branch `upgrade/evidence`, **not pushed**. The upgrade brief
 
 ## Open items
 
-- The signed-in frontend pages have not been exercised in a browser since the React Router 7 upgrade.
+- The owner is clicking through the signed-in frontend pages; not exercised in a browser since the React Router 7 upgrade.
 - At the deployment checkpoint, propose options for `V9`, the demo accounts and the demo key.
-- Before pushing: the new commits carry a machine-generated author address. Rewriting it needs the owner's approval.
+- The local commits were rewritten before the first push (author identity, and old notes scrubbed). The final tree did
+  not change. The pre-rewrite commits are on the local branch `backup/evidence-before-rewrite`, which must not be pushed.

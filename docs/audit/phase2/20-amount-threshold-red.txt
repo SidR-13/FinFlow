@@ -1,4 +1,4 @@
-$ ./mvnw test -Dtest='Fraud*Test'   # HEAD e35d666, 2 uncommitted source path(s)
+$ ./mvnw test -Dtest='Fraud*Test'   # HEAD 0efbac2, 2 uncommitted source path(s)
 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.209 s -- in com.finflow.FraudWebhookTest
 [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.409 s <<< FAILURE! -- in com.finflow.FraudThresholdConfigTest
 expected: "["HIGH_AMOUNT"]"

@@ -1,4 +1,4 @@
-$ docs/audit/phase2/mutations.sh   # fresh clone of bb6e4c2
+$ docs/audit/phase2/mutations.sh   # fresh clone of 79831a1
 caught    ledger writes no longer require a transaction  (LedgerIntegrityTest failed)
 caught    API key hash not checked  (ApiKeyTest failed)
 caught    rate limit never applies  (RateLimitTest failed)

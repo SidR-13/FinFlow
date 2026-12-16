@@ -1,4 +1,4 @@
-$ ./mvnw test -Dtest='RedisOutageTest'   # HEAD 663f8b8, 3 uncommitted source path(s)
+$ ./mvnw test -Dtest='RedisOutageTest'   # HEAD c6c7c39, 3 uncommitted source path(s)
 Two requests with Redis down took 20267 ms
 [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 24.71 s <<< FAILURE! -- in com.finflow.RedisOutageTest
 Expecting actual:

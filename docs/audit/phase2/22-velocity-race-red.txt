@@ -1,4 +1,4 @@
-$ ./mvnw test -Dtest='FraudVelocityTest,RedisOutageTest'   # HEAD 8ae5b3f, 2 uncommitted source path(s)
+$ ./mvnw test -Dtest='FraudVelocityTest,RedisOutageTest'   # HEAD 7fa0984, 2 uncommitted source path(s)
 Two requests with Redis down took 139 ms
 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.871 s -- in com.finflow.RedisOutageTest
 [ERROR] Tests run: 7, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 1.221 s <<< FAILURE! -- in com.finflow.FraudVelocityTest

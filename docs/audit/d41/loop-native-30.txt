@@ -1,4 +1,4 @@
-# 30 runs, mode=native, commit 1b2d992, logs in a temporary directory
+# 30 runs, mode=native, commit 36889aa, logs in a temporary directory
 run 1 exit=0 28s  Tests run: 78, Failures: 0, Errors: 0, Skipped: 0 timeouts=0
 run 2 exit=0 30s  Tests run: 78, Failures: 0, Errors: 0, Skipped: 0 timeouts=0
 run 3 exit=0 26s  Tests run: 78, Failures: 0, Errors: 0, Skipped: 0 timeouts=0

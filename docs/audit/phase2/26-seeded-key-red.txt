@@ -1,4 +1,4 @@
-$ ./mvnw test -Dtest='SeedDataTest'   # HEAD 6f6f58f, 1 uncommitted source path(s)
+$ ./mvnw test -Dtest='SeedDataTest'   # HEAD 7ad2128, 1 uncommitted source path(s)
 [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 4.161 s <<< FAILURE! -- in com.finflow.SeedDataTest
 expected: 200
  but was: 401

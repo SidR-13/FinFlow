@@ -1,4 +1,4 @@
-# 30 runs, mode=2cpu, commit 1b2d992, logs in a temporary directory
+# 30 runs, mode=2cpu, commit 36889aa, logs in a temporary directory
 run 1 exit=1 44s CPUS=2 Tests run: 78, Failures: 1, Errors: 0, Skipped: 0 timeouts=0
 run 2 exit=1 34s CPUS=2 Tests run: 78, Failures: 1, Errors: 0, Skipped: 0 timeouts=0
 run 3 exit=0 35s CPUS=2 Tests run: 78, Failures: 0, Errors: 0, Skipped: 0 timeouts=0

@@ -1,4 +1,4 @@
-$ cp docs/audit/d41/PoolStarvationExperiment.java finflow-backend/src/test/java/com/finflow/ && ./mvnw test -Dtest=PoolStarvationExperiment   # 2c77d49, pool size 10
+$ cp docs/audit/d41/PoolStarvationExperiment.java finflow-backend/src/test/java/com/finflow/ && ./mvnw test -Dtest=PoolStarvationExperiment   # 0d2ca19, pool size 10
 MEASURE waiters_for_A=0 blocked_in_db=0 lock_held=5s -> merchant_B status=201 in 202 ms; merchant_A statuses={}
 MEASURE waiters_for_A=9 blocked_in_db=9 lock_held=5s -> merchant_B status=201 in 42 ms; merchant_A statuses={201=9}
 MEASURE waiters_for_A=10 blocked_in_db=10 lock_held=5s -> merchant_B status=201 in 4026 ms; merchant_A statuses={201=10}

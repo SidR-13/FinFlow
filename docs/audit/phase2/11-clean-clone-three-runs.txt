@@ -1,4 +1,4 @@
-# full suite, three runs, fresh clone of 8f2cc4e
+# full suite, three runs, fresh clone of 7827e70
 $ ./mvnw test   # run 1
 Two requests with Redis down took 141 ms
 [INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0

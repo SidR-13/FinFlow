@@ -1,4 +1,4 @@
-# 20 runs, mode=2cpu, commit 7890604, tests=IdempotencyConcurrencyTest,IdempotencyCommitTest#duplicateArrivingDuringCommit*,MultiInstanceIdempotencyTest, logs in a temporary directory
+# 20 runs, mode=2cpu, commit 793b48d, tests=IdempotencyConcurrencyTest,IdempotencyCommitTest#duplicateArrivingDuringCommit*,MultiInstanceIdempotencyTest, logs in a temporary directory
 run 1 exit=0 19s CPUS=2 Tests run: 26, Failures: 0, Errors: 0, Skipped: 0 timeouts=0
 run 2 exit=0 15s CPUS=2 Tests run: 26, Failures: 0, Errors: 0, Skipped: 0 timeouts=0
 run 3 exit=0 16s CPUS=2 Tests run: 26, Failures: 0, Errors: 0, Skipped: 0 timeouts=0

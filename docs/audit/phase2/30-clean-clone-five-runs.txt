@@ -1,4 +1,4 @@
-# full suite, five runs, fresh clone of a8d5e4b, empty Maven repository on the first
+# full suite, five runs, fresh clone of 1cc2951, empty Maven repository on the first
 $ ./mvnw test   # run 1
 Two requests with Redis down took 127 ms
 MEASURE Redis hung, API key: replay 1348 ms, new payment 1373 ms

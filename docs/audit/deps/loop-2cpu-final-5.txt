@@ -1,4 +1,4 @@
-# 5 runs, mode=2cpu, commit 4af4aa3, tests=all, logs in a temporary directory
+# 5 runs, mode=2cpu, commit e4b61ee, tests=all, logs in a temporary directory
 run 1 exit=0 50s CPUS=2 Tests run: 81, Failures: 0, Errors: 0, Skipped: 0 timeouts=0
 run 2 exit=0 46s CPUS=2 Tests run: 81, Failures: 0, Errors: 0, Skipped: 0 timeouts=0
 run 3 exit=0 43s CPUS=2 Tests run: 81, Failures: 0, Errors: 0, Skipped: 0 timeouts=0
