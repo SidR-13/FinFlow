@@ -200,6 +200,14 @@ Content-Type: application/json
 
 Amounts are in the smallest currency unit (cents). Once the first request has completed, repeating it with the same `Idempotency-Key` returns the same payment with HTTP 201. A duplicate sent while the first is still processing gets HTTP 409 with `Retry-After: 1`.
 
+**`429 MERCHANT_BUSY`** (with `Retry-After: 1`) means too many of your payments were already in progress. No payment was created; send the request again with the same `Idempotency-Key`.
+
+```json
+{ "error": "MERCHANT_BUSY", "message": "Too many payments in progress for this merchant. Retry with the same idempotency key." }
+```
+
+**Limitation: this limit is per application instance.** Each instance allows 3 payments per merchant in flight, so with N instances a merchant can have 3×N. It protects each instance's own connection pool; it is not a global quota. With a pool of 10, four merchants stuck at the same moment can still exhaust one instance's pool.
+
 **Get payment**
 ```
 GET /api/v1/payments/{id}
