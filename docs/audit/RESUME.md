@@ -1,13 +1,13 @@
 # Where the work stands
 
-Updated 2026-12-16. Branch `upgrade/evidence`, **not pushed**. The upgrade brief is kept locally and is not committed
+Updated 2026-12-16. Branch `upgrade/evidence`, pushed, pull request 1 open against `master` and not merged. The upgrade brief is kept locally and is not committed
 (it is listed in `.git/info/exclude`).
 
 ## Working rules
 
 - Never weaken a test. Never invent numbers; save the output of every run.
 - One bug per commit, failing test first.
-- **Do not push until told to.** Then push `upgrade/evidence` and open a pull request to `master`, the default branch.
+- Push only `upgrade/evidence`, never the backup branch, and do not merge without being told to.
 - Do not touch `V9__reseed_data.sql` before the deployment checkpoint.
 - The demo API key is acceptable only for a sandbox with seeded fake data.
 - Checkpoints: after Phase 3 is green, and again before deployment.
@@ -19,7 +19,7 @@ Updated 2026-12-16. Branch `upgrade/evidence`, **not pushed**. The upgrade brief
 | 0 audit | `docs/claim-map.md`, `docs/discrepancies.md` |
 | 1 harness | Testcontainers, random ports |
 | 2 guarantees | C1 to C7 tested; `422` for a reused key with a different body; per-merchant in-flight limit (decision 0005) |
-| 3 CI | Workflow, gitleaks, Trivy, badge, dependency upgrades (decisions 0004, 0006, 0007). **Never run on GitHub** |
+| 3 CI | Workflow, gitleaks, Trivy, badge, dependency upgrades (decisions 0004, 0006, 0007). Green on GitHub; a deliberately broken test turned it red, and was reverted |
 
 ## Latest results
 
@@ -33,16 +33,14 @@ At commit `635bb55`:
 
 ## Next steps
 
-1. Owner reviews the pre-push scan and says "go".
-2. Push `upgrade/evidence`, open the pull request, confirm CI is green.
-3. Break a test on purpose, confirm CI goes red, revert.
-4. Stop for the Phase 3 checkpoint.
-5. Phase 4: must include two application containers behind a proxy and the cost of the advisory lock.
+1. Owner reviews and merges the pull request.
+2. Phase 3 checkpoint.
+3. Phase 4: must include two application containers behind a proxy and the cost of the advisory lock.
 
 ## Open items
 
 - The browser checklist is not part of CI.
 - The dashboard chart covers the newest 100 payments only.
-- An expired login gets `403`, and the frontend signs out only on `401`, so the user stays on a page of errors.
+- CI cancels the other Node versions when one fails (matrix `fail-fast`).
 - Revoking an API key does not close a metrics stream already open (decision 0009).
 - At the deployment checkpoint, propose options for `V9`, the demo accounts and the demo key.
