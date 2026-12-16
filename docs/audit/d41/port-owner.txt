@@ -1,0 +1,5 @@
+$ lsof -nP -iTCP:52457 -sTCP:LISTEN ; ps -o pid,lstart,comm
+COMMAND PID TYPE NAME
+Code\x20H 1843 IPv4 127.0.0.1:52457
+ 1843 Mon Dec 14 15:28:37 2026     Code Helper (Plugin)
+hung run: 2026-12-16 14:52:19 "Tomcat started on port 52457" (FraudThresholdConfigTest)

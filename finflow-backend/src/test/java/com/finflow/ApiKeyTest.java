@@ -47,7 +47,7 @@ class ApiKeyTest extends IntegrationTest {
         var id = jdbc.queryForObject("SELECT id::text FROM api_keys WHERE merchant_id = ?", String.class,
                 merchant.id());
         var request = java.net.http.HttpRequest.newBuilder(
-                java.net.URI.create("http://localhost:" + port + "/api/v1/keys/" + id)).DELETE();
+                java.net.URI.create("http://127.0.0.1:" + port + "/api/v1/keys/" + id)).DELETE();
         merchant.auth().forEach(request::header);
 
         assertThat(api.send(request).status()).isEqualTo(204);

@@ -27,6 +27,7 @@ class MultiInstanceIdempotencyTest extends IntegrationTest {
     static void startSecondInstance() {
         second = new SpringApplicationBuilder(FinflowBackendApplication.class).run(
                 "--server.port=0",
+                "--server.address=127.0.0.1",
                 "--spring.datasource.url=" + POSTGRES.getJdbcUrl(),
                 "--spring.datasource.username=" + POSTGRES.getUsername(),
                 "--spring.datasource.password=" + POSTGRES.getPassword(),
@@ -34,7 +35,7 @@ class MultiInstanceIdempotencyTest extends IntegrationTest {
                 "--spring.data.redis.port=" + REDIS.getMappedPort(6379),
                 "--app.jwt.secret=test-only-secret-that-is-at-least-32-bytes-long",
                 "--app.webhook.scheduler-interval-ms=3600000");
-        secondApi = new ApiClient("http://localhost:"
+        secondApi = new ApiClient("http://127.0.0.1:"
                 + second.getEnvironment().getProperty("local.server.port"));
     }
 

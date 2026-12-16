@@ -17,6 +17,9 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * Redis is left to the subclass, so that outage tests can use their own.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        // Loopback only. macOS lets a wildcard listener share a port that another program holds on
+        // 127.0.0.1, which then receives the test's requests (docs/audit/d41).
+        "server.address=127.0.0.1",
         "app.jwt.secret=test-only-secret-that-is-at-least-32-bytes-long",
         "app.rate-limit.payments-per-minute=100000",
         // Tests call the webhook scheduler themselves, so keep the timer out of the way.
@@ -59,7 +62,7 @@ public abstract class PostgresTest {
 
     @BeforeEach
     void createApiClient() {
-        api = new ApiClient("http://localhost:" + port);
+        api = new ApiClient("http://127.0.0.1:" + port);
     }
 
     protected long count(String sql, Object... args) {

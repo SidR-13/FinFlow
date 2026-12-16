@@ -130,7 +130,7 @@ public class ApiClient {
             if (e instanceof java.net.http.HttpTimeoutException) {
                 System.out.println("DIAG timeout " + builder.build().uri());
                 Thread.getAllStackTraces().forEach((t, s) -> {
-                    if (t.getName().startsWith("http-nio") || t.getName().startsWith("finflow")) {
+                    {
                         System.out.println("DIAG thread " + t.getName() + " " + t.getState());
                         java.util.Arrays.stream(s).limit(40).forEach(f -> System.out.println("DIAG    " + f));
                     }

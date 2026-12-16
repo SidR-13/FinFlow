@@ -17,6 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** The demo credentials that the migrations seed must work. Uses its own, unemptied database. */
 @Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "server.address=127.0.0.1",
         "app.jwt.secret=test-only-secret-that-is-at-least-32-bytes-long",
         "app.webhook.scheduler-interval-ms=3600000"
 })
@@ -35,7 +36,7 @@ class SeedDataTest {
 
     @Test
     void seededApiKeyAuthenticatesAsTheDemoMerchant() {
-        var api = new ApiClient("http://localhost:" + port);
+        var api = new ApiClient("http://127.0.0.1:" + port);
 
         var response = api.get("/api/v1/payments", Map.of("X-API-Key", "pk_live_demo_testkey_0001"));
 
