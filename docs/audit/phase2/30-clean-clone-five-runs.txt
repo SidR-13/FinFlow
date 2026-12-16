@@ -1,0 +1,51 @@
+# full suite, five runs, fresh clone of a8d5e4b, empty Maven repository on the first
+$ ./mvnw test   # run 1
+Two requests with Redis down took 127 ms
+MEASURE Redis hung, API key: replay 1348 ms, new payment 1373 ms
+[INFO] Tests run: 75, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  39.100 s
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.635 s -- in com.finflow.WebhookTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.449 s -- in com.finflow.SeedDataTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.336 s -- in com.finflow.FraudThresholdConfigTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.587 s -- in com.finflow.RefundConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.080 s -- in com.finflow.RedisOutageTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.093 s -- in com.finflow.FraudWebhookTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.833 s -- in com.finflow.FraudVelocityTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.184 s -- in com.finflow.SmokeTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.461 s -- in com.finflow.IdempotencyCommitTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.259 s -- in com.finflow.LedgerIntegrityTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.664 s -- in com.finflow.MultiInstanceIdempotencyTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.263 s -- in com.finflow.RefundBalanceTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.662 s -- in com.finflow.IdempotencyConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.finflow.FinflowBackendApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.385 s -- in com.finflow.RedisHangTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.259 s -- in com.finflow.IdempotencyContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.789 s -- in com.finflow.RateLimitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.211 s -- in com.finflow.RefundRulesTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.541 s -- in com.finflow.ApiKeyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.263 s -- in com.finflow.FraudAmountTest
+$ ./mvnw test   # run 2
+MEASURE Redis hung, API key: replay 1347 ms, new payment 1367 ms
+Two requests with Redis down took 125 ms
+[INFO] Tests run: 75, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  24.698 s
+$ ./mvnw test   # run 3
+Two requests with Redis down took 130 ms
+MEASURE Redis hung, API key: replay 1345 ms, new payment 1386 ms
+[INFO] Tests run: 75, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  24.621 s
+$ ./mvnw test   # run 4
+MEASURE Redis hung, API key: replay 1351 ms, new payment 1376 ms
+Two requests with Redis down took 123 ms
+[INFO] Tests run: 75, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  24.659 s
+$ ./mvnw test   # run 5
+MEASURE Redis hung, API key: replay 1359 ms, new payment 1383 ms
+Two requests with Redis down took 128 ms
+[INFO] Tests run: 75, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  24.646 s
