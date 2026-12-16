@@ -352,7 +352,7 @@ function RevenueChart({ payments }: { payments: Payment[] }) {
             fontSize: '12px',
             boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
           }}
-          formatter={(value: number) => [`$${value.toLocaleString()}`, 'Volume']}
+          formatter={(value) => [`$${Number(value ?? 0).toLocaleString()}`, 'Volume']}
           cursor={{ stroke: '#6366f1', strokeWidth: 1, strokeDasharray: '4 2' }}
         />
         <Area
