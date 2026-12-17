@@ -21,6 +21,7 @@ public class AppProperties {
     private Webhook webhook = new Webhook();
     private Fraud fraud = new Fraud();
     private Payments payments = new Payments();
+    private ApiKey apiKey = new ApiKey();
 
     @Getter @Setter
     public static class Payments {
@@ -30,6 +31,16 @@ public class AppProperties {
         private Duration permitWait = Duration.ofSeconds(2);
         /** PostgreSQL lock_timeout for the payment transaction. Below the connection timeout. */
         private Duration lockWait = Duration.ofSeconds(3);
+    }
+
+    @Getter @Setter
+    public static class ApiKey {
+        /**
+         * How long a successful bcrypt check of an API key is remembered, per instance. Zero turns it off.
+         * Revocation does not wait for it: the key is read from the database on every request.
+         */
+        private Duration verifiedCacheTtl = Duration.ofMinutes(10);
+        private int verifiedCacheMaxEntries = 10_000;
     }
 
     @Getter @Setter

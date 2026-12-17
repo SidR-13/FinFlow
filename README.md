@@ -107,7 +107,7 @@ A scheduled task delivers due events one after another, on threads separate from
 
 The platform supports two authentication methods serving different client types. JWT Bearer tokens are issued on login and used by the browser dashboard. API keys are issued programmatically and used by merchant server integrations via the `X-API-Key` header. Both methods go through separate Spring Security filter chains but produce the same `Authentication` principal type — a `UUID` merchant identifier — so all controllers work identically regardless of which auth method was used.
 
-API keys are formatted as `pk_live_{32 random characters}` (40 characters total). The first 16 characters are stored in plaintext as a lookup prefix. The full key is bcrypt-hashed and never stored in plaintext. On authentication, the prefix identifies 1–2 database candidates, which are then verified by bcrypt comparison. This design avoids full table scans while ensuring that a database compromise exposes no usable credentials.
+API keys are formatted as `pk_live_{32 random characters}` (40 characters total). The first 16 characters are stored in plaintext as a lookup prefix. The full key is bcrypt-hashed and never stored in plaintext. On authentication, the prefix identifies 1–2 database candidates, which are then verified by bcrypt comparison. A successful comparison is remembered in memory for 10 minutes, so that bcrypt (about 50 ms) is not repeated on every request; the key is still read from the database each time, so a revoked key is rejected at once ([decision record](docs/decisions/0012-api-key-verification-cost.md)). This design avoids full table scans while ensuring that a database compromise exposes no usable credentials.
 
 ### Payment State Machine
 

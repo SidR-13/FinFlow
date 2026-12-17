@@ -11,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -28,7 +27,7 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
     private static final int PREFIX_LENGTH = 16;
 
     private final ApiKeyRepository apiKeyRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final VerifiedKeyCache verifiedKeys;
     private final RateLimitService rateLimitService;
 
     @Override
@@ -45,7 +44,7 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
         List<ApiKey> candidates = apiKeyRepository.findByPrefixAndActive(prefix, true);
 
         ApiKey matched = candidates.stream()
-                .filter(k -> passwordEncoder.matches(rawKey, k.getKeyHash()))
+                .filter(k -> verifiedKeys.matches(rawKey, k.getKeyHash()))
                 .findFirst()
                 .orElse(null);
 
