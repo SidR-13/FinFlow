@@ -45,8 +45,12 @@ only when told to.
 1. Done 2026-12-17: webhook events are claimed before they are sent (decision 0010). Both cases failed first
    (`docs/audit/phase4/webhook-double-delivery-before.txt`). After the fix, 95 backend tests passed, and the new class
    passed 5 more runs. **Waiting at the checkpoint.**
-2. To do: k6 load test; two containers behind a proxy; cost of the lock, the in-flight limit and the metrics stream;
-   failure experiments (checkpoint); Maven caching in CI.
+2. Done 2026-12-17: webhook calls limited to 5 s in total (the old read timeout restarted on every read), event id
+   header tested, README webhook example fixed. 97 backend tests passed.
+3. Done 2026-12-17: k6 load test, 72 runs, results in `bench/results/2026-12-17-laptop/` (laptop results).
+   Decision 0011. **Waiting at the checkpoint before the two-container run.**
+4. To do: two containers behind a proxy; cost of the lock, the in-flight limit and the metrics stream; failure
+   experiments (checkpoint); Maven caching in CI.
 
 ## Open items
 
