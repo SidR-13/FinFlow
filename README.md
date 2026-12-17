@@ -101,7 +101,7 @@ Delivery failures are retried on an exponential backoff schedule managed by a sc
 | 4 | 30 minutes |
 | 5 | 2 hours → DEAD_LETTER |
 
-A scheduled task delivers due events one after another, on threads separate from request handling. A slow endpoint therefore delays other deliveries, and running several instances can deliver an event more than once. Events that exhaust all attempts are moved to `DEAD_LETTER` status, where they remain visible in the merchant dashboard. Merchants with no webhook URL configured have their events marked `DELIVERED` immediately to prevent unbounded queue growth.
+A scheduled task delivers due events one after another, on threads separate from request handling. A slow endpoint therefore delays other deliveries. Each event is claimed before it is sent, so instances do not send it at the same time ([decision record](docs/decisions/0010-claim-webhook-events.md)). Delivery is still at least once: if an instance dies before saving the outcome the event is sent again, so receivers should ignore a repeated `X-FinFlow-Delivery` id. Events that exhaust all attempts are moved to `DEAD_LETTER` status, where they remain visible in the merchant dashboard. Merchants with no webhook URL configured have their events marked `DELIVERED` immediately to prevent unbounded queue growth.
 
 ### Dual Authentication
 

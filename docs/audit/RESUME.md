@@ -37,11 +37,16 @@ At commit `155d6c5`:
 2. Phase 3 checkpoint.
 3. Phase 4: must include two application containers behind a proxy and the cost of the advisory lock.
 
-## Next branch
+## Phase 4 (branch `phase4/load-and-webhooks`, local, not pushed)
 
-1. **Webhooks can be delivered twice when two instances run.** `WebhookRetryScheduler` reads due events without
-   claiming them, so both instances can send the same one. From reading the code, not tested. Start with a failing
-   test with two instances. Not to be fixed in pull request 1.
+Started on top of `upgrade/evidence` because pull request 1 was still open. Push with `scripts/prepush-scan.sh --push`,
+only when told to.
+
+1. Done 2026-12-17: webhook events are claimed before they are sent (decision 0010). Both cases failed first
+   (`docs/audit/phase4/webhook-double-delivery-before.txt`). After the fix, 95 backend tests passed, and the new class
+   passed 5 more runs. **Waiting at the checkpoint.**
+2. To do: k6 load test; two containers behind a proxy; cost of the lock, the in-flight limit and the metrics stream;
+   failure experiments (checkpoint); Maven caching in CI.
 
 ## Open items
 

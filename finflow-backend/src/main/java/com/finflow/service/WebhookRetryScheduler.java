@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -36,16 +37,30 @@ public class WebhookRetryScheduler {
 
         log.debug("Webhook scheduler: {} event(s) due for delivery", due.size());
 
-        for (WebhookEvent event : due) {
+        for (WebhookEvent candidate : due) {
+            UUID id = candidate.getId();
+            // Claimed one at a time, just before sending, so a lease covers a single delivery.
+            if (webhookEventRepository.claimDue(id, Instant.now(), WebhookService.CLAIM_LEASE_SECONDS) == 0) {
+                continue; // another instance has it, or has dealt with it since the query above
+            }
             try {
-                boolean delivered = webhookService.deliver(event);
-                if (!delivered) {
-                    scheduleRetry(event);
-                }
-            } catch (Exception ex) {
-                log.error("Unexpected error processing webhook event {}: {}", event.getId(), ex.getMessage());
+                webhookEventRepository.findById(id).ifPresent(this::attempt);
+            } finally {
+                // After the outcome is saved, so nobody else can see the event as still due.
+                webhookEventRepository.release(id);
+            }
+        }
+    }
+
+    private void attempt(WebhookEvent event) {
+        try {
+            boolean delivered = webhookService.deliver(event);
+            if (!delivered) {
                 scheduleRetry(event);
             }
+        } catch (Exception ex) {
+            log.error("Unexpected error processing webhook event {}: {}", event.getId(), ex.getMessage());
+            scheduleRetry(event);
         }
     }
 
