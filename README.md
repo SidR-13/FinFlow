@@ -101,7 +101,7 @@ Delivery failures are retried on an exponential backoff schedule managed by a sc
 | 4 | 30 minutes |
 | 5 | 2 hours → DEAD_LETTER |
 
-A scheduled task delivers due events one after another, on threads separate from request handling. A slow endpoint therefore delays other deliveries. Each event is claimed before it is sent, so instances do not send it at the same time ([decision record](docs/decisions/0010-claim-webhook-events.md)). Delivery is still at least once: if an instance dies before saving the outcome the event is sent again, so receivers should ignore a repeated `X-FinFlow-Delivery` id. Events that exhaust all attempts are moved to `DEAD_LETTER` status, where they remain visible in the merchant dashboard. Merchants with no webhook URL configured have their events marked `DELIVERED` immediately to prevent unbounded queue growth.
+A scheduled task delivers due events one after another, on threads separate from request handling. A slow endpoint therefore delays other deliveries. Each event is claimed before it is sent, so instances do not send it at the same time ([decision record](docs/decisions/0010-claim-webhook-events.md)). **Delivery is at least once, not exactly once:** an instance that dies before saving the outcome leaves the event to be sent again. Every attempt for one event, including a manual retry, carries the same event ID in the `X-FinFlow-Delivery` header, so receivers should ignore an ID they have already processed. An attempt that gets no answer within 5 s counts as failed. Events that exhaust all attempts are moved to `DEAD_LETTER` status, where they remain visible in the merchant dashboard. Merchants with no webhook URL configured have their events marked `DELIVERED` immediately to prevent unbounded queue growth.
 
 ### Dual Authentication
 
@@ -273,8 +273,8 @@ POST /api/v1/webhooks/config
 Authorization: Bearer {jwt}
 
 {
-  "url": "https://your-endpoint.com/webhook",
-  "secret": "your-signing-secret"
+  "webhookUrl": "https://your-endpoint.com/webhook",
+  "webhookSecret": "your-signing-secret"
 }
 ```
 

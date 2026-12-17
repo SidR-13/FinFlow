@@ -27,15 +27,21 @@ second `UPDATE` of the same row wait for the first and then re-check its conditi
 - The scheduler claims one event at a time, just before sending it.
 - A manual retry of a claimed event sends nothing and returns the event as it is.
 - `deliver` no longer runs in a transaction.
+- The HTTP timeout covers the whole call. The earlier 5 s read timeout restarted on every read; an endpoint answering
+  a line a second held a call for 20 s (`docs/audit/phase4/webhook-slow-endpoint-before.txt`). This meant moving from
+  `HttpURLConnection` to the JDK `HttpClient`.
+- `X-FinFlow-Delivery` is the event's database id. It is the same on every attempt, including manual retries, and
+  differs between events, so receivers can use it to ignore repeats.
 
 ## Trade-offs and limits
 
 - **Delivery is at least once, not exactly once.** An instance that dies after the endpoint received the event and
   before the outcome was saved leaves the event due; it is sent again after the lease. Receivers should ignore a
   repeated `X-FinFlow-Delivery` id.
-- A call that outlasts the 60 s lease could be sent again by another instance, and the first sender would then clear
-  the second's claim. The 5 s connect and read timeouts make this unlikely, but the read timeout applies to each read,
-  not to the whole call. Not tested.
+- A whole call to the endpoint is limited to 5 s, a twelfth of the lease, so a live sender finishes well before its
+  claim lapses. A change to either number must keep that order. A sender paused for close to a minute (a very long
+  garbage collection, a suspended machine) could still be overtaken.
+- The claim is not tied to its owner: a sender that had been overtaken would clear the newer claim.
 - A dead instance's claimed event is delayed by up to 60 s.
 - Instances still running the old code ignore claims, so duplicates remain possible while old and new run together.
 - Delivery within one instance is still one event after another.

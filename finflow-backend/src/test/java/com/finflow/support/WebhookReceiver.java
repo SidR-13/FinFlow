@@ -14,7 +14,7 @@ import java.util.concurrent.Executors;
 /** A merchant's webhook endpoint: records what it receives and answers with a chosen status. */
 public class WebhookReceiver implements AutoCloseable {
 
-    public record Delivery(byte[] body, String signature, String event) {
+    public record Delivery(byte[] body, String signature, String event, String id) {
         public String text() {
             return new String(body, StandardCharsets.UTF_8);
         }
@@ -35,7 +35,8 @@ public class WebhookReceiver implements AutoCloseable {
         server.createContext("/hook", exchange -> {
             deliveries.add(new Delivery(exchange.getRequestBody().readAllBytes(),
                     exchange.getRequestHeaders().getFirst("X-FinFlow-Signature"),
-                    exchange.getRequestHeaders().getFirst("X-FinFlow-Event")));
+                    exchange.getRequestHeaders().getFirst("X-FinFlow-Event"),
+                    exchange.getRequestHeaders().getFirst("X-FinFlow-Delivery")));
             try {
                 gate.await();
             } catch (InterruptedException e) {

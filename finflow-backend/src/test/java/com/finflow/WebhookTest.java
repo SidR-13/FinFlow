@@ -10,7 +10,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.net.InetAddress;
+import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
@@ -96,6 +99,64 @@ class WebhookTest extends IntegrationTest {
         assertThat(events).hasSize(1);
         assertThat(events.get(0).get("status").asText()).isEqualTo("DEAD_LETTER");
         assertThat(events.get(0).get("attempts").asInt()).isEqualTo(5);
+    }
+
+    @Test
+    void everyAttemptForAnEventCarriesTheSameIdAndEventsDiffer() {
+        var merchant = merchantWithWebhook();
+        receiver.respondWith(500);
+        var payment = api.pay(merchant, 1_000, UUID.randomUUID().toString());
+        String eventId = jdbc.queryForObject("SELECT id::text FROM webhook_events WHERE payment_id = ?",
+                String.class, payment.id());
+
+        scheduler.processDueEvents();
+        jdbc.update("UPDATE webhook_events SET next_retry_at = NOW() WHERE payment_id = ?", payment.id());
+        scheduler.processDueEvents();
+        receiver.respondWith(200);
+        api.post("/api/v1/webhooks/events/" + eventId + "/retry", merchant.auth(), Map.of());
+
+        assertThat(receiver.deliveries()).extracting(WebhookReceiver.Delivery::id)
+                .containsExactly(eventId, eventId, eventId);
+
+        api.pay(merchant, 1_000, UUID.randomUUID().toString());
+        scheduler.processDueEvents();
+
+        assertThat(receiver.deliveries().get(3).id()).isNotBlank().isNotEqualTo(eventId);
+    }
+
+    /** Each read gets data well inside the read timeout, but the answer never finishes arriving. */
+    @Test
+    void anEndpointThatAnswersSlowlyIsAbandonedWellBeforeTheClaimLapses() throws Exception {
+        var merchant = api.newMerchant();
+        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+            var trickle = new Thread(() -> {
+                try (var socket = server.accept()) {
+                    var out = socket.getOutputStream();
+                    out.write("HTTP/1.1 200 OK\r\n".getBytes(StandardCharsets.US_ASCII));
+                    for (int i = 0; i < 20; i++) {
+                        out.write(("X-Slow-" + i + ": 1\r\n").getBytes(StandardCharsets.US_ASCII));
+                        out.flush();
+                        Thread.sleep(1_000);
+                    }
+                    out.write("Content-Length: 0\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
+                } catch (Exception e) {
+                    // The sender hung up, which is what the test wants.
+                }
+            });
+            trickle.setDaemon(true);
+            trickle.start();
+            api.post("/api/v1/webhooks/config", merchant.auth(), Map.of(
+                    "webhookUrl", "http://127.0.0.1:" + server.getLocalPort() + "/hook",
+                    "webhookSecret", SECRET));
+            var payment = api.pay(merchant, 1_000, UUID.randomUUID().toString());
+
+            long start = System.nanoTime();
+            scheduler.processDueEvents();
+            Duration took = Duration.ofNanos(System.nanoTime() - start);
+
+            assertThat(took).isLessThan(Duration.ofSeconds(8));
+            assertThat(status(payment.id())).isEqualTo("FAILED");
+        }
     }
 
     @Test

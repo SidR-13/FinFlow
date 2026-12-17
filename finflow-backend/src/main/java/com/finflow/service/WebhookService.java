@@ -6,13 +6,15 @@ import com.finflow.domain.enums.WebhookStatus;
 import com.finflow.domain.repository.MerchantRepository;
 import com.finflow.domain.repository.WebhookEventRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.HexFormat;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,8 +23,10 @@ import java.util.UUID;
 @Slf4j
 public class WebhookService {
 
-    private static final int TIMEOUT_MS = 5_000;
-    // How long a claim lasts if its owner dies. Well above the connect and read timeouts together.
+    // Limit on a whole call: connecting, sending and waiting for the answer. It must stay well below
+    // CLAIM_LEASE_SECONDS, or a second sender could take over an event that is still being sent.
+    static final Duration CALL_TIMEOUT = Duration.ofSeconds(5);
+    // How long a claim lasts if its owner dies.
     static final int CLAIM_LEASE_SECONDS = 60;
     private static final String HMAC_ALGORITHM = "HmacSHA256";
 
@@ -35,9 +39,13 @@ public class WebhookService {
         this.webhookEventRepository = webhookEventRepository;
         this.merchantRepository = merchantRepository;
 
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(TIMEOUT_MS);
-        factory.setReadTimeout(TIMEOUT_MS);
+        // The JDK client, because its timeout covers the whole call. HttpURLConnection's read timeout
+        // starts again on every read, so a slowly answering endpoint had no overall limit.
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(CALL_TIMEOUT)
+                .build());
+        factory.setReadTimeout(CALL_TIMEOUT);
         this.restClient = RestClient.builder().requestFactory(factory).build();
     }
 
