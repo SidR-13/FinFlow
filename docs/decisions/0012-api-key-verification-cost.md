@@ -48,4 +48,12 @@ Option (a): `VerifiedKeyCache`. Settings: `app.api-key.verified-cache-ttl` (10 m
 
 - Each request still reads the key from the database and updates its `last_used_at`; these now matter more.
 - A cold instance pays bcrypt once per key, so the first requests after a restart are slow.
-- The measured effect is in the before and after results (below once run).
+- The measured effect is in `bench/results/2026-12-17-after/README.md` (laptop results, 3 runs each):
+
+| 20 merchants, API key | Completed /s | p50 | p99 |
+|---|---|---|---|
+| 100 a second, before | 100 | 72 ms | 92 ms |
+| 100 a second, after | 100 | 5.7 ms | 9.1 ms |
+| 200 a second, before (saturated) | 133 | 3.0 s | 3.9 s |
+| 200 a second, after | 200 | 4.9 ms | 9.8 ms |
+| 800 a second, after (not saturated) | 800 | 10.5 ms | 31.5 ms |
