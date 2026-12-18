@@ -10,7 +10,7 @@
 
 FinFlow is a payment processing and ledger system that addresses the hard problems in financial infrastructure: preventing duplicate charges, maintaining accounting integrity under concurrent load, detecting fraud before money moves, and delivering webhook notifications reliably even when endpoints fail. It exposes a REST API that payment clients integrate against, and a dashboard that merchants use to monitor transactions, review fraud alerts, and manage API credentials.
 
-The central engineering challenge in any payment system is idempotency. Networks fail. Clients retry. Load balancers time out and retry again. Without careful design, a single user action can result in multiple charges. FinFlow's idempotency implementation uses a three-layer guard — Redis cache, in-flight SETNX lock, and database fallback — to ensure that a payment request carrying the same idempotency key always produces exactly one financial outcome, regardless of how many times it arrives at the server or across how many instances it hits.
+The central engineering challenge in any payment system is idempotency. Networks fail. Clients retry. Load balancers time out and retry again. Without careful design, a single user action can result in multiple charges. FinFlow's idempotency implementation uses a three-layer guard — Redis cache, in-flight SETNX lock, and database fallback — to ensure that a payment request carrying the same idempotency key always produces exactly one financial outcome, regardless of how many times it arrives at the server. It was tested with simultaneous duplicate requests against one running application, and with two application instances sharing one database in the webhook tests; it has not been run as two deployed containers behind a proxy.
 
 What separates FinFlow from a basic payment CRUD application is that every financial concept maps directly to a technical constraint. The double-entry ledger enforces balance through `PROPAGATION.MANDATORY` — ledger writes refuse to execute outside an existing transaction, so a ledger write is always part of the caller's transaction and rolls back with it. The payment state machine lives on the enum itself, not scattered across service logic. The fraud pipeline runs synchronously before authorization, not asynchronously after the fact. These are deliberate design choices that reflect how production payment infrastructure is actually built.
 
@@ -101,13 +101,13 @@ Delivery failures are retried on an exponential backoff schedule managed by a sc
 | 4 | 30 minutes |
 | 5 | 2 hours → DEAD_LETTER |
 
-A scheduled task delivers due events one after another, on threads separate from request handling. A slow endpoint therefore delays other deliveries, and running several instances can deliver an event more than once. Events that exhaust all attempts are moved to `DEAD_LETTER` status, where they remain visible in the merchant dashboard. Merchants with no webhook URL configured have their events marked `DELIVERED` immediately to prevent unbounded queue growth.
+A scheduled task delivers due events one after another, on threads separate from request handling. A slow endpoint therefore delays other deliveries. Each event is claimed before it is sent, so instances do not send it at the same time ([decision record](docs/decisions/0010-claim-webhook-events.md)). **Delivery is at least once, not exactly once:** an instance that dies before saving the outcome leaves the event to be sent again. Every attempt for one event, including a manual retry, carries the same event ID in the `X-FinFlow-Delivery` header, so receivers should ignore an ID they have already processed. An attempt that gets no answer within 5 s counts as failed. Events that exhaust all attempts are moved to `DEAD_LETTER` status, where they remain visible in the merchant dashboard. Merchants with no webhook URL configured have their events marked `DELIVERED` immediately to prevent unbounded queue growth.
 
 ### Dual Authentication
 
 The platform supports two authentication methods serving different client types. JWT Bearer tokens are issued on login and used by the browser dashboard. API keys are issued programmatically and used by merchant server integrations via the `X-API-Key` header. Both methods go through separate Spring Security filter chains but produce the same `Authentication` principal type — a `UUID` merchant identifier — so all controllers work identically regardless of which auth method was used.
 
-API keys are formatted as `pk_live_{32 random characters}` (40 characters total). The first 16 characters are stored in plaintext as a lookup prefix. The full key is bcrypt-hashed and never stored in plaintext. On authentication, the prefix identifies 1–2 database candidates, which are then verified by bcrypt comparison. This design avoids full table scans while ensuring that a database compromise exposes no usable credentials.
+API keys are formatted as `pk_live_{32 random characters}` (40 characters total). The first 16 characters are stored in plaintext as a lookup prefix. The full key is bcrypt-hashed and never stored in plaintext. On authentication, the prefix identifies 1–2 database candidates, which are then verified by bcrypt comparison. A successful comparison is remembered in memory for 10 minutes, so that bcrypt (about 50 ms) is not repeated on every request; the key is still read from the database each time, so a revoked key is rejected at once ([decision record](docs/decisions/0012-api-key-verification-cost.md)). This design avoids full table scans while ensuring that a database compromise exposes no usable credentials.
 
 ### Payment State Machine
 
@@ -273,8 +273,8 @@ POST /api/v1/webhooks/config
 Authorization: Bearer {jwt}
 
 {
-  "url": "https://your-endpoint.com/webhook",
-  "secret": "your-signing-secret"
+  "webhookUrl": "https://your-endpoint.com/webhook",
+  "webhookSecret": "your-signing-secret"
 }
 ```
 
@@ -321,6 +321,46 @@ Authorization: Bearer {jwt}
 
 ---
 
+## Load Test Results
+
+**These are laptop results, not production numbers.** k6, the application, PostgreSQL and Redis shared one Apple M5 laptop (10 CPUs, 16 GiB), so each run is limited by the machine as well as by FinFlow. Read the two columns against each other, not as capacity. Method, environment, every run and the raw files are in [bench/results](bench/results); the harness is [bench/run.py](bench/run.py) with [bench/load.js](bench/load.js), chosen in [decision 0011](docs/decisions/0011-load-testing-with-k6.md). Each case ran 3 times (median, with min–max in brackets); no run was dropped.
+
+**What changed:** profiling showed that checking the API key with bcrypt (about 50 ms of CPU each time) used 98.6% of the CPU samples at 50 requests a second. A successful check is now remembered for 10 minutes ([decision 0012](docs/decisions/0012-api-key-verification-cost.md)); the key and its `active` flag are still read from the database on every request, so revoking a key takes effect at once.
+
+Creating payments with API keys, 45 s measured after a 15 s warm-up:
+
+| Case | Asked /s | Before: completed /s, p50, p99 | After: completed /s, p50, p99 |
+|---|---|---|---|
+| 20 merchants, 20 distinct keys | 100 | 100, 72 ms, 92 ms (89–796) | 100, 5.7 ms, 9.1 ms |
+| 20 merchants, 20 distinct keys | 200 | **saturated**: 133, 3.0 s, 3.9 s | 200, 4.9 ms, 9.8 ms |
+| 20 merchants, 20 distinct keys | 400 | not run | 400, 5.9 ms, 12.4 ms |
+| 20 merchants, 20 distinct keys | 800 | not run | 800 (799–800), 10.5 ms, 31.5 ms (24–290) |
+| 1 merchant, 1 key | 200 | **saturated**: 126, 3.3 s, 3.5 s | 200, 6.6 ms, 13.1 ms |
+| 1 merchant, 1 key | 400 | not run | **saturated**: 351 (345–371), 3.8 s, 7.2 s |
+| 50 merchants, 50 distinct keys | 400 | not run | 400, 5.7 ms, 12.2 ms |
+
+"Saturated" marks where the setup could no longer keep up with the rate asked for. It is where this laptop stopped, not a throughput target. "Before" at 100 a second has a p99 range of 89–796 ms because one of three runs was slow (see below).
+
+**Cold path.** Every key is checked with bcrypt once, so the first request with each key after a start (or after 10 minutes unused) still costs about 50 ms more. The runs above used 20, 1 and 50 distinct keys, and a 15 s warm-up at the same rate used each key before measuring began, so the cold cost is not in these numbers.
+
+**Integrity** over all runs, checked after each run with the committed query [bench/integrity.sql](bench/integrity.sql) (run it yourself against a database with [scripts/check-integrity.sh](scripts/check-integrity.sh)): no duplicate (merchant, idempotency key) rows, and every succeeded payment has exactly two ledger entries, one of them a debit.
+
+**Duplicates sent at the same moment** ([results](bench/results/2026-12-18-duplicates)): 10 or 100 identical requests per key, sent together, with API keys and dashboard tokens, 12 runs. In all 12 runs no key had more than one payment row in the database. The response bodies were checked in three of the four cases. In the fourth (100 copies per key, dashboard token, 4 keys a second) about 73% of the requests got no HTTP response, so only about a quarter of its keys had their response bodies checked; this case is **not** fully verified, and the lost responses are an open item (see Known Limitations). A separate test checks that sending a request again after its answer was never received returns the same payment and makes no second one.
+
+**A slow run that did not recur:** one of three runs at 100 a second (before the change) had p99 796 ms against about 90 ms in the others. Five more runs of the same case all had p99 of 89–124 ms ([results](bench/results/2026-12-18-a-unique-100-more)). The slow run is unexplained.
+
+---
+
+## Future Work
+
+Not done, and no claims are made about them:
+
+- **Two application containers behind a proxy.** Everything above ran one application instance.
+- **The cost of the per-merchant advisory lock, the in-flight limit and the live metrics stream**, each measured on its own.
+- **Failure experiments under load:** Redis stopped or hung, a slow database, a failing webhook endpoint.
+
+---
+
 ## Known Limitations
 
 - **Live metrics cost per tab.** Every signed-in browser tab holds its own stream, on every page, and the server runs 9 database queries for it every 5 seconds. The load was not measured. See [the decision record](docs/decisions/0009-one-metrics-stream-per-signed-in-tab.md).
@@ -328,6 +368,12 @@ Authorization: Bearer {jwt}
 - **Revoking an API key** does not close a metrics stream already opened with it; the stream ends within about 5 minutes.
 - **The in-flight payment limit is per instance**, not shared between instances. See [the decision record](docs/decisions/0005-per-merchant-in-flight-limit.md).
 - **The dashboard chart** is built from the newest 100 payments only.
+- **The webhook backlog drains slowly.** Events are sent one at a time by a single scheduler, so after the heaviest load runs (800 payments a second for 45 s) the queue took about 2 minutes to clear (114–117 s); it took 32–49 s after 400 a second. Payments are not slowed by it, but notifications arrive late.
+- **One merchant tops out at roughly 350 payments a second** on the test laptop (345–371 over three runs when 400 were asked for), while 50 merchants at 400 a second completed in full. Work is serialised per merchant, but which part limits it was **not isolated**; this is where the setup saturated, not a target.
+- **Some requests waited about 3.8 s with no 429.** In the one-merchant saturation runs the median wait was 3.8 s although the in-flight limit is meant to answer 429 after a 2 s wait. No 429 or error was returned and the cause is **unexplained**.
+- **A flood of wrong API keys still costs about 50 ms of CPU each**; the cache only remembers keys that matched.
+- **The per-minute rate limit applies to API keys only.** Payment requests sent with a dashboard token are not limited per minute: in a test with the limit set to 3, six list requests and six payment creations with a dashboard token all succeeded. This is a known gap, documented rather than fixed; the test that records it is [RateLimitTest](finflow-backend/src/test/java/com/finflow/RateLimitTest.java).
+- **Open item: responses lost in one load-test case.** In the duplicate test with 100 copies per key and dashboard tokens, about 73% of requests got no HTTP response, so only about a quarter of the keys had their response bodies checked. The loss is unexplained and not investigated. One guess, not a finding, is that the load generator's own connection handling was the cause.
 
 ---
 

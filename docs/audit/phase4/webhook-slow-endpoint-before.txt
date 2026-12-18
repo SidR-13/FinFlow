@@ -1,0 +1,12 @@
+Command: cd finflow-backend && ./mvnw -q -B test -Dtest=WebhookTest
+Code: 22a52a4 plus the new tests, before the fix. 2026-12-17, one laptop.
+The configured connect and read timeouts were 5 s each.
+
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 25.10 s <<< FAILURE! -- in com.finflow.WebhookTest
+[ERROR] com.finflow.WebhookTest.anEndpointThatAnswersSlowlyIsAbandonedWellBeforeTheClaimLapses -- Time elapsed: 20.19 s <<< FAILURE!
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0
+finflow-backend/target/surefire-reports/com.finflow.WebhookTest.txt:Expecting actual:
+finflow-backend/target/surefire-reports/com.finflow.WebhookTest.txt-  20.101706667S
+finflow-backend/target/surefire-reports/com.finflow.WebhookTest.txt-to be less than:
+finflow-backend/target/surefire-reports/com.finflow.WebhookTest.txt-  13S 
+finflow-backend/target/surefire-reports/com.finflow.WebhookTest.txt-	at com.finflow.WebhookTest.anEndpointThatAnswersSlowlyIsAbandonedWellBeforeTheClaimLapses(WebhookTest.java:157)

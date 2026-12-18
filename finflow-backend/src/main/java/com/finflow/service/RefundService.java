@@ -1,5 +1,6 @@
 package com.finflow.service;
 
+import com.finflow.domain.Timestamps;
 import com.finflow.domain.entity.Payment;
 import com.finflow.domain.entity.Refund;
 import com.finflow.domain.entity.WebhookEvent;
@@ -119,7 +120,7 @@ public class RefundService {
                 .eventType(eventType)
                 .payload(payload)
                 .status(WebhookStatus.PENDING)
-                .nextRetryAt(Instant.now())
+                .nextRetryAt(Timestamps.now())
                 .build();
         webhookEventRepository.save(event);
     }

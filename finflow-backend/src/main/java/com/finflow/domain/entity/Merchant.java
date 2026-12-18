@@ -1,5 +1,6 @@
 package com.finflow.domain.entity;
 
+import com.finflow.domain.Timestamps;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -43,6 +44,6 @@ public class Merchant {
 
     @PrePersist
     void prePersist() {
-        createdAt = Instant.now();
+        createdAt = Timestamps.now();
     }
 }

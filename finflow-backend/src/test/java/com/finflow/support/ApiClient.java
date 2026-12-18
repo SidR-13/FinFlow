@@ -32,7 +32,8 @@ public class ApiClient {
         this.baseUrl = baseUrl;
     }
 
-    public record Response(int status, JsonNode body, java.net.http.HttpHeaders headers) {
+    /** {@code text} is the response body exactly as received. */
+    public record Response(int status, JsonNode body, java.net.http.HttpHeaders headers, String text) {
         public UUID id() {
             return UUID.fromString(body.get("id").asText());
         }
@@ -125,7 +126,7 @@ public class ApiClient {
     public Response send(HttpRequest.Builder builder) {
         try {
             HttpResponse<String> r = http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
-            return new Response(r.statusCode(), JSON.readTree(r.body().isEmpty() ? "null" : r.body()), r.headers());
+            return new Response(r.statusCode(), JSON.readTree(r.body().isEmpty() ? "null" : r.body()), r.headers(), r.body());
         } catch (IOException e) {
             if (e instanceof java.net.http.HttpTimeoutException) {
                 System.out.println("DIAG timeout " + builder.build().uri());

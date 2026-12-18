@@ -1,0 +1,52 @@
+LAPTOP RESULTS. Not production measurements.
+date: 2026-12-18 12:31 EST
+git commit: 413b7b58600cc5b77281c25a4addb0aeb3adf526
+uncommitted files outside bench/: M .github/workflows/ci.yml
+machine: Apple M5, 10 CPUs, 16 GiB memory, macOS 26.7.3
+power: Now drawing from 'AC Power'
+docker VM: 10 CPUs, 8319504384 bytes, server 29.7.2
+container limits: none set (each may use the whole Docker VM)
+java: openjdk version "21.0.12.1" 2026-08-18 LTS (JVM flags: default)
+k6: k6 v2.4.0 (commit/devel, go1.27.4, darwin/arm64)
+application built from: commit 7128322, before decision 0012 (bcrypt on every API-key request); the code on which the slow run was seen
+application: one instance, run on the host, not in a container; arguments: --server.port=18080 --server.address=127.0.0.1 --spring.datasource.url=jdbc:postgresql://127.0.0.1:55432/finflow --spring.data.redis.host=127.0.0.1 --spring.data.redis.port=56379 --app.rate-limit.payments-per-minute=100000000
+database pool: 10 connections; per-merchant in-flight limit: 3; lock wait 3 s; permit wait 2 s
+postgres settings: fsync=on, max_connections=100, shared_buffers=163848kB, synchronous_commit=on
+
+Other containers running:
+finflow-bench-postgres (postgres:16-alpine)
+finflow-bench-redis (redis:7-alpine)
+pulse-mem-trino-1 (trinodb/trino)
+pulse-mem-polaris-setup-1 (alpine/curl:8.23.0)
+pulse-mem-polaris-1 (apache/polaris:latest)
+pulse-mem-rustfs-1 (rustfs/rustfs:1.0.0-beta.8)
+finflow-postgres (postgres:16-alpine)
+finflow-redis (redis:7-alpine)
+
+Container CPU and memory before the runs:
+finflow-bench-postgres: cpu 1.08%, mem 40.45MiB / 7.748GiB
+finflow-bench-redis: cpu 2.01%, mem 17.35MiB / 7.748GiB
+pulse-mem-trino-1: cpu 3.19%, mem 1.217GiB / 7.748GiB
+pulse-mem-polaris-setup-1: cpu 1.41%, mem 2.133MiB / 7.748GiB
+pulse-mem-polaris-1: cpu 0.10%, mem 408.6MiB / 7.748GiB
+pulse-mem-rustfs-1: cpu 0.02%, mem 84.24MiB / 7.748GiB
+finflow-postgres: cpu 0.00%, mem 24.46MiB / 7.748GiB
+finflow-redis: cpu 0.57%, mem 9.75MiB / 7.748GiB
+
+Busiest host processes before the runs (%CPU, program name):
+   14.5  WindowServer
+   11.9  Code Helper (Renderer)
+   10.7  com.apple.Virtualization.VirtualMachine
+    8.5  Code
+    2.5  NotificationCenter
+    2.1  Docker Desktop
+    1.9  Code Helper
+    1.7  java
+    1.7  Code Helper (Renderer)
+    1.4  loginwindow
+    0.6  UniversalControl
+    0.6  Claude
+
+command: python3 -I bench/run.py bench/results/2026-12-18-a-unique-100-more --only=a-unique:100 --reps=5
+finished: 2026-12-18 12:39 EST
+application ERROR log lines over all runs: 0

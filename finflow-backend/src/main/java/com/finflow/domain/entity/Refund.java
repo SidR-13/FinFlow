@@ -1,5 +1,6 @@
 package com.finflow.domain.entity;
 
+import com.finflow.domain.Timestamps;
 import com.finflow.domain.enums.RefundStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -41,6 +42,6 @@ public class Refund {
 
     @PrePersist
     void prePersist() {
-        createdAt = Instant.now();
+        createdAt = Timestamps.now();
     }
 }

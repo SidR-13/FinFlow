@@ -55,6 +55,25 @@ class ApiKeyTest extends IntegrationTest {
         assertThat(statusWithKey(key)).isEqualTo(401);
     }
 
+    /** The key has been used (so a cache may hold it) and is then revoked: the very next request must fail. */
+    @Test
+    void aKeyThatWorkedIsRejectedAtOnceWhenItIsRevoked() {
+        var merchant = api.newMerchant();
+        String key = api.newApiKey(merchant);
+        var id = jdbc.queryForObject("SELECT id::text FROM api_keys WHERE merchant_id = ?", String.class,
+                merchant.id());
+        assertThat(statusWithKey(key)).isEqualTo(200);
+        assertThat(statusWithKey(key)).isEqualTo(200);
+        var request = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://127.0.0.1:" + port + "/api/v1/keys/" + id)).DELETE();
+        merchant.auth().forEach(request::header);
+
+        assertThat(api.send(request).status()).isEqualTo(204);
+
+        assertThat(statusWithKey(key)).isEqualTo(401);
+        assertThat(api.pay(Map.of("X-API-Key", key), 1_000, "after-revoke").status()).isEqualTo(401);
+    }
+
     /** 401, not 403: it tells a client to sign in again, and the frontend signs out on it. */
     @Test
     void endpointsAnswer401ToMissingExpiredOrInvalidCredentials() {

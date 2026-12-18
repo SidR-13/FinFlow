@@ -1,5 +1,6 @@
 package com.finflow.service;
 
+import com.finflow.domain.Timestamps;
 import com.finflow.domain.entity.Payment;
 import com.finflow.domain.entity.WebhookEvent;
 import com.finflow.domain.enums.PaymentStatus;
@@ -189,7 +190,7 @@ public class PaymentService {
                 .eventType(eventType)
                 .payload(payload)
                 .status(WebhookStatus.PENDING)
-                .nextRetryAt(Instant.now())
+                .nextRetryAt(Timestamps.now())
                 .build();
         webhookEventRepository.save(event);
     }

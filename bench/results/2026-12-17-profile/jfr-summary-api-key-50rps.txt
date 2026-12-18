@@ -1,0 +1,16 @@
+execution samples: 15497
+  stacks containing BCrypt (Spring Security): 15274 (98.6%)
+  stacks containing API key filter: 14848 (95.8%)
+  stacks containing payment creation: 52 (0.3%)
+  stacks containing JDBC driver: 23 (0.1%)
+  stacks containing Hibernate: 95 (0.6%)
+  stacks containing Redis client: 10 (0.1%)
+most common top frames:
+   14987 (96.7%)  org.springframework.security.crypto.bcrypt.BCrypt.key
+     218 ( 1.4%)  org.springframework.security.crypto.bcrypt.BCrypt.streamtoword
+      58 ( 0.4%)  org.springframework.security.crypto.bcrypt.BCrypt.streamtowords
+       5 ( 0.0%)  java.util.HashMap.getNode
+       5 ( 0.0%)  org.springframework.security.crypto.bcrypt.BCrypt.encipher
+       5 ( 0.0%)  org.springframework.security.crypto.bcrypt.BCrypt.crypt_raw
+       3 ( 0.0%)  org.springframework.orm.jpa.AbstractEntityManagerFactoryBean$ManagedEntityManagerFactoryInvocationHandler.invoke
+       3 ( 0.0%)  ch.qos.logback.classic.Logger.isDebugEnabled

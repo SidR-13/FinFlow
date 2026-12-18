@@ -6,14 +6,15 @@ import com.finflow.domain.enums.WebhookStatus;
 import com.finflow.domain.repository.MerchantRepository;
 import com.finflow.domain.repository.WebhookEventRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.HexFormat;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,7 +23,11 @@ import java.util.UUID;
 @Slf4j
 public class WebhookService {
 
-    private static final int TIMEOUT_MS = 5_000;
+    // Limit on a whole call: connecting, sending and waiting for the answer. It must stay well below
+    // CLAIM_LEASE_SECONDS, or a second sender could take over an event that is still being sent.
+    static final Duration CALL_TIMEOUT = Duration.ofSeconds(5);
+    // How long a claim lasts if its owner dies.
+    static final int CLAIM_LEASE_SECONDS = 60;
     private static final String HMAC_ALGORITHM = "HmacSHA256";
 
     private final WebhookEventRepository webhookEventRepository;
@@ -34,9 +39,13 @@ public class WebhookService {
         this.webhookEventRepository = webhookEventRepository;
         this.merchantRepository = merchantRepository;
 
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(TIMEOUT_MS);
-        factory.setReadTimeout(TIMEOUT_MS);
+        // The JDK client, because its timeout covers the whole call. HttpURLConnection's read timeout
+        // starts again on every read, so a slowly answering endpoint had no overall limit.
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(CALL_TIMEOUT)
+                .build());
+        factory.setReadTimeout(CALL_TIMEOUT);
         this.restClient = RestClient.builder().requestFactory(factory).build();
     }
 
@@ -44,8 +53,8 @@ public class WebhookService {
      * Attempts delivery of a single webhook event. Updates the event's status in the DB.
      * Returns true if the endpoint responded with 2xx, false otherwise.
      * The retry scheduler owns backoff logic; this method only performs one attempt.
+     * The caller must hold the event's claim. No transaction is open while the endpoint is called.
      */
-    @Transactional
     public boolean deliver(WebhookEvent event) {
         Optional<Merchant> merchantOpt = merchantRepository.findById(event.getMerchantId());
         if (merchantOpt.isEmpty()) {
@@ -86,18 +95,22 @@ public class WebhookService {
     }
 
     /**
-     * Manual retry triggered by a dashboard user — resets nextRetryAt to now and delegates to deliver().
+     * Manual retry triggered by a dashboard user: one delivery attempt now. If the event is already
+     * delivered, or another sender has claimed it, nothing is sent and its current state is returned.
      */
-    @Transactional
     public WebhookEvent manualRetry(UUID merchantId, UUID eventId) {
-        WebhookEvent event = webhookEventRepository.findByIdAndMerchantId(eventId, merchantId)
+        webhookEventRepository.findByIdAndMerchantId(eventId, merchantId)
                 .orElseThrow(() -> new IllegalArgumentException("Webhook event not found: " + eventId));
 
-        if (event.getStatus() == WebhookStatus.DELIVERED) {
-            return event; // idempotent: already delivered
+        if (webhookEventRepository.claimForManualRetry(eventId, CLAIM_LEASE_SECONDS) == 0) {
+            return webhookEventRepository.findById(eventId).orElseThrow();
         }
-
-        deliver(event);
+        try {
+            // Read again: the claim cleared the persistence context, and the row may have changed.
+            deliver(webhookEventRepository.findById(eventId).orElseThrow());
+        } finally {
+            webhookEventRepository.release(eventId);
+        }
         return webhookEventRepository.findById(eventId).orElseThrow();
     }
 

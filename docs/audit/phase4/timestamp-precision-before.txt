@@ -1,0 +1,30 @@
+# Before the fix: laptop, fixed clock 2026-03-01T10:15:30.123456789Z
+# Maven output, reduced to test names, counts and the timestamp values (the long JSON lines were cut to their times).
+
+[ERROR] Tests run: 5, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 4.704 s <<< FAILURE! -- in com.finflow.TimestampPrecisionTest
+[ERROR] com.finflow.TimestampPrecisionTest.aRefundShowsTheTimeThatIsStored -- Time elapsed: 0.615 s <<< FAILURE!
+expected: 2026-03-01T10:15:30.123457Z
+ but was: 2026-03-01T10:15:30.123456789Z
+[ERROR] com.finflow.TimestampPrecisionTest.aPaymentReplayedFromTheDatabaseIsByteForByteTheFirstResponse -- Time elapsed: 0.091 s <<< FAILURE!
+expected: times in body: 2026-03-01T10:15:30.123456789Z, 2026-03-01T10:15:30.123456789Z
+ times in body: 2026-03-01T10:15:30.123457Z, 2026-03-01T10:15:30.123457Z
+[ERROR] com.finflow.TimestampPrecisionTest.theWebhookPayloadCarriesTheSameCreatedAtAsALaterReadOfThePayment -- Time elapsed: 0.075 s <<< FAILURE!
+expected: "2026-03-01T10:15:30.123457Z"
+ but was: "2026-03-01T10:15:30.123456789Z"
+[ERROR] com.finflow.TimestampPrecisionTest.aPaymentReplayedFromTheRedisCopyIsByteForByteTheFirstResponse -- Time elapsed: 0.079 s <<< FAILURE!
+expected: times in body: 2026-03-01T10:15:30.123456789Z, 2026-03-01T10:15:30.123456789Z
+ times in body: 2026-03-01T10:15:30.123457Z, 2026-03-01T10:15:30.123457Z
+[ERROR] com.finflow.TimestampPrecisionTest.anApiKeyIsShownWithTheSameTimeWhenItIsCreatedAndWhenItIsListed -- Time elapsed: 0.132 s <<< FAILURE!
+expected: "2026-03-01T10:15:30.123456789Z"
+ but was: "2026-03-01T10:15:30.123457Z"
+expected: times in body: 2026-03-01T10:15:30.123456789Z, 2026-03-01T10:15:30.123456789Z
+ times in body: 2026-03-01T10:15:30.123457Z, 2026-03-01T10:15:30.123457Z
+expected: times in body: 2026-03-01T10:15:30.123456789Z, 2026-03-01T10:15:30.123456789Z
+ times in body: 2026-03-01T10:15:30.123457Z, 2026-03-01T10:15:30.123457Z
+expected: 2026-03-01T10:15:30.123457Z
+ but was: 2026-03-01T10:15:30.123456789Z
+expected: "2026-03-01T10:15:30.123456789Z"
+ but was: "2026-03-01T10:15:30.123457Z"
+expected: "2026-03-01T10:15:30.123457Z"
+ but was: "2026-03-01T10:15:30.123456789Z"
+[ERROR] Tests run: 5, Failures: 5, Errors: 0, Skipped: 0

@@ -1,0 +1,15 @@
+Command: cd finflow-backend && ./mvnw -q -B test -Dtest='WebhookDoubleDeliveryTest#twoInstancesDeliverOneEventOnce+manualRetryDoesNotResendAnEventBeingDelivered'
+Code: d7660ba plus the new test and test receiver, without the fix. 2026-12-17, one laptop.
+
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 4.855 s <<< FAILURE! -- in com.finflow.WebhookDoubleDeliveryTest
+[ERROR] com.finflow.WebhookDoubleDeliveryTest.manualRetryDoesNotResendAnEventBeingDelivered -- Time elapsed: 0.641 s <<< FAILURE!
+Expected size: 1 but was: 2 in:
+	at com.finflow.WebhookDoubleDeliveryTest.manualRetryDoesNotResendAnEventBeingDelivered(WebhookDoubleDeliveryTest.java:107)
+[ERROR] com.finflow.WebhookDoubleDeliveryTest.twoInstancesDeliverOneEventOnce -- Time elapsed: 0.103 s <<< FAILURE!
+Expected size: 1 but was: 2 in:
+	at com.finflow.WebhookDoubleDeliveryTest.twoInstancesDeliverOneEventOnce(WebhookDoubleDeliveryTest.java:86)
+[ERROR]   WebhookDoubleDeliveryTest.manualRetryDoesNotResendAnEventBeingDelivered:107 
+Expected size: 1 but was: 2 in:
+[ERROR]   WebhookDoubleDeliveryTest.twoInstancesDeliverOneEventOnce:86 
+Expected size: 1 but was: 2 in:
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0

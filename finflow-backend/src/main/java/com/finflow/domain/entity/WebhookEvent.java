@@ -1,5 +1,6 @@
 package com.finflow.domain.entity;
 
+import com.finflow.domain.Timestamps;
 import com.finflow.domain.enums.WebhookStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -55,6 +56,6 @@ public class WebhookEvent {
 
     @PrePersist
     void prePersist() {
-        createdAt = Instant.now();
+        createdAt = Timestamps.now();
     }
 }

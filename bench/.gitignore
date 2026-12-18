@@ -1,0 +1,5 @@
+.fixture.json
+.app.log
+.discard/
+results/smoke*/
+.jfr/

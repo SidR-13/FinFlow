@@ -1,0 +1,51 @@
+LAPTOP RESULTS. Not production measurements.
+date: 2026-12-17 18:26 EST
+git commit: 7128322eb5d5b18f1d698f30df43498ab3dd68f4
+uncommitted files outside bench/: ?? scripts/check-integrity.sh
+machine: Apple M5, 10 CPUs, 16 GiB memory, macOS 26.7.3
+power: Now drawing from 'AC Power'
+docker VM: 10 CPUs, 8319504384 bytes, server 29.7.2
+container limits: none set (each may use the whole Docker VM)
+java: openjdk version "21.0.12.1" 2026-08-18 LTS (JVM flags: -XX:StartFlightRecording=filename=bench/.jfr/api-key.jfr,settings=profile,dumponexit=true)
+k6: k6 v2.4.0 (commit/devel, go1.27.4, darwin/arm64)
+application: one instance, run on the host, not in a container; arguments: --server.port=18080 --server.address=127.0.0.1 --spring.datasource.url=jdbc:postgresql://127.0.0.1:55432/finflow --spring.data.redis.host=127.0.0.1 --spring.data.redis.port=56379 --app.rate-limit.payments-per-minute=100000000
+database pool: 10 connections; per-merchant in-flight limit: 3; lock wait 3 s; permit wait 2 s
+postgres settings: fsync=on, max_connections=100, shared_buffers=163848kB, synchronous_commit=on
+
+Other containers running:
+finflow-bench-postgres (postgres:16-alpine)
+finflow-bench-redis (redis:7-alpine)
+pulse-mem-trino-1 (trinodb/trino)
+pulse-mem-polaris-setup-1 (alpine/curl:8.23.0)
+pulse-mem-polaris-1 (apache/polaris:latest)
+pulse-mem-rustfs-1 (rustfs/rustfs:1.0.0-beta.8)
+finflow-postgres (postgres:16-alpine)
+finflow-redis (redis:7-alpine)
+
+Container CPU and memory before the runs:
+finflow-bench-postgres: cpu 2.61%, mem 36.06MiB / 7.748GiB
+finflow-bench-redis: cpu 2.67%, mem 10.8MiB / 7.748GiB
+pulse-mem-trino-1: cpu 1.81%, mem 1.217GiB / 7.748GiB
+pulse-mem-polaris-setup-1: cpu 1.75%, mem 2.508MiB / 7.748GiB
+pulse-mem-polaris-1: cpu 0.12%, mem 408.5MiB / 7.748GiB
+pulse-mem-rustfs-1: cpu 0.00%, mem 68.11MiB / 7.748GiB
+finflow-postgres: cpu 0.00%, mem 24.44MiB / 7.748GiB
+finflow-redis: cpu 2.66%, mem 9.633MiB / 7.748GiB
+
+Busiest host processes before the runs (%CPU, program name):
+   53.2  com.apple.Virtualization.VirtualMachine
+   41.2  WindowServer
+   21.2  Brave Browser Helper (Aperitif)
+   19.5  Code Helper
+   15.9  Brave Browser Helper (Aperitif Renderer)
+   12.8  Google Chrome Helper (Aperitif Renderer)
+    9.3  Code Helper (Renderer)
+    2.6  usbaudiod
+    1.7  VTDecoderXPCService
+    1.6  com.docker.backend
+    1.1  bluetoothd
+    0.8  com.apple.appkit.xpc.openAndSavePanelService
+
+command: python3 -I bench/run.py bench/results/2026-12-17-profile/api-key-50rps --matrix=main --only=a-unique:50 --reps=1
+finished: 2026-12-17 18:27 EST
+application ERROR log lines over all runs: 0
