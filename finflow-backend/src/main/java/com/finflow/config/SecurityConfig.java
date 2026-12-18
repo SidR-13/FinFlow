@@ -1,7 +1,6 @@
 package com.finflow.config;
 
 import jakarta.servlet.DispatcherType;
-import com.finflow.config.AppProperties;
 import com.finflow.security.ApiKeyAuthFilter;
 import com.finflow.security.JwtAuthFilter;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
