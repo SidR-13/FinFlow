@@ -36,6 +36,11 @@ jobs:
             sleep $((attempt * 20))
           done
           exit 1
+      # Java sources must match google-java-format (db/migration is SQL and is not checked).
+      # To fix a failure locally: cd finflow-backend && ./mvnw spotless:apply
+      - name: Format check
+        working-directory: finflow-backend
+        run: ./mvnw -B spotless:check
       # Testcontainers starts PostgreSQL and Redis itself, so no service containers are declared.
       - name: Test
         working-directory: finflow-backend
