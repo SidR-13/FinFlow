@@ -1,0 +1,233 @@
+{
+ "n_ok": {
+  "contains": "default",
+  "values": {
+   "count": 1800,
+   "rate": 27.691112714289794
+  },
+  "type": "counter"
+ },
+ "http_req_duration": {
+  "type": "trend",
+  "contains": "time",
+  "values": {
+   "p(50)": 2.068,
+   "p(95)": 7.276149999999997,
+   "p(99)": 9.903149999999997,
+   "max": 44.182,
+   "avg": 2.7117110833333276,
+   "min": 0.797
+  }
+ },
+ "n_keys": {
+  "type": "counter",
+  "contains": "default",
+  "values": {
+   "count": 1800,
+   "rate": 27.691112714289794
+  }
+ },
+ "http_req_blocked": {
+  "type": "trend",
+  "contains": "time",
+  "values": {
+   "avg": 0.09037183333332555,
+   "min": 0,
+   "p(50)": 0.006,
+   "p(95)": 0.469,
+   "p(99)": 0.641,
+   "max": 4.556
+  }
+ },
+ "http_req_waiting": {
+  "contains": "time",
+  "values": {
+   "avg": 2.6578310833333303,
+   "min": 0.775,
+   "p(50)": 2.0195,
+   "p(95)": 7.205049999999999,
+   "p(99)": 9.817029999999999,
+   "max": 44.043
+  },
+  "type": "trend"
+ },
+ "n_keys_ok": {
+  "type": "counter",
+  "contains": "default",
+  "values": {
+   "count": 1800,
+   "rate": 27.691112714289794
+  }
+ },
+ "vus": {
+  "type": "gauge",
+  "contains": "default",
+  "values": {
+   "value": 0,
+   "min": 0,
+   "max": 0
+  }
+ },
+ "http_req_duration{expected_response:true}": {
+  "type": "trend",
+  "contains": "time",
+  "values": {
+   "p(50)": 7.0145,
+   "p(95)": 10.8201,
+   "p(99)": 14.977939999999998,
+   "max": 44.182,
+   "avg": 7.4087233333333185,
+   "min": 3.837
+  }
+ },
+ "lat_all": {
+  "type": "trend",
+  "contains": "time",
+  "values": {
+   "max": 44.182,
+   "avg": 2.799473777777771,
+   "min": 0.835,
+   "p(50)": 2.168,
+   "p(95)": 7.606199999999997,
+   "p(99)": 10.183
+  }
+ },
+ "lat_create": {
+  "contains": "time",
+  "values": {
+   "avg": 2.799473777777771,
+   "min": 0.835,
+   "p(50)": 2.168,
+   "p(95)": 7.606199999999997,
+   "p(99)": 10.183,
+   "max": 44.182
+  },
+  "type": "trend"
+ },
+ "http_req_connecting": {
+  "type": "trend",
+  "contains": "time",
+  "values": {
+   "avg": 0.05785941666666661,
+   "min": 0,
+   "p(50)": 0,
+   "p(95)": 0.402,
+   "p(99)": 0.5570099999999998,
+   "max": 2.051
+  }
+ },
+ "iteration_duration": {
+  "type": "trend",
+  "contains": "time",
+  "values": {
+   "max": 46.071834,
+   "avg": 8.116327854166672,
+   "min": 4.02375,
+   "p(50)": 7.7275,
+   "p(95)": 11.67629105,
+   "p(99)": 16.107641499999993
+  }
+ },
+ "iterations": {
+  "type": "counter",
+  "contains": "default",
+  "values": {
+   "count": 2400,
+   "rate": 36.921483619053056
+  }
+ },
+ "vus_max": {
+  "type": "gauge",
+  "contains": "default",
+  "values": {
+   "min": 400,
+   "max": 400,
+   "value": 400
+  }
+ },
+ "http_req_sending": {
+  "contains": "time",
+  "values": {
+   "p(50)": 0.015,
+   "p(95)": 0.051,
+   "p(99)": 0.112,
+   "max": 4.877,
+   "avg": 0.021418458333332432,
+   "min": 0.001
+  },
+  "type": "trend"
+ },
+ "data_received": {
+  "type": "counter",
+  "contains": "data",
+  "values": {
+   "count": 13243982,
+   "rate": 203744.77686001398
+  }
+ },
+ "http_req_tls_handshaking": {
+  "type": "trend",
+  "contains": "time",
+  "values": {
+   "avg": 0,
+   "min": 0,
+   "p(50)": 0,
+   "p(95)": 0,
+   "p(99)": 0,
+   "max": 0
+  }
+ },
+ "data_sent": {
+  "values": {
+   "count": 12647800,
+   "rate": 194573.14188210803
+  },
+  "type": "counter",
+  "contains": "data"
+ },
+ "n_c409": {
+  "type": "counter",
+  "contains": "default",
+  "values": {
+   "count": 16200,
+   "rate": 249.22001442860812
+  }
+ },
+ "http_req_failed": {
+  "contains": "default",
+  "values": {
+   "rate": 0.9,
+   "passes": 21600,
+   "fails": 2400
+  },
+  "type": "rate"
+ },
+ "http_reqs": {
+  "type": "counter",
+  "contains": "default",
+  "values": {
+   "count": 24000,
+   "rate": 369.21483619053055
+  }
+ },
+ "http_req_receiving": {
+  "type": "trend",
+  "contains": "time",
+  "values": {
+   "min": 0.004,
+   "p(50)": 0.021,
+   "p(95)": 0.086,
+   "p(99)": 0.144,
+   "max": 6.235,
+   "avg": 0.032461541666665816
+  }
+ },
+ "n_done": {
+  "values": {
+   "count": 18000,
+   "rate": 276.91112714289795
+  },
+  "type": "counter",
+  "contains": "default"
+ }
+}
