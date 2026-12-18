@@ -12,12 +12,14 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class MerchantDetailsService implements UserDetailsService {
 
-    private final MerchantRepository merchantRepository;
+  private final MerchantRepository merchantRepository;
 
-    @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Merchant merchant = merchantRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Merchant not found: " + email));
-        return new MerchantDetails(merchant.getId(), merchant.getEmail(), merchant.getPasswordHash());
-    }
+  @Override
+  public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+    Merchant merchant =
+        merchantRepository
+            .findByEmail(email)
+            .orElseThrow(() -> new UsernameNotFoundException("Merchant not found: " + email));
+    return new MerchantDetails(merchant.getId(), merchant.getEmail(), merchant.getPasswordHash());
+  }
 }

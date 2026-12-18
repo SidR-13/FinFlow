@@ -5,8 +5,6 @@ import org.junit.jupiter.api.Test;
 
 class FinflowBackendApplicationTests extends IntegrationTest {
 
-	@Test
-	void contextLoads() {
-	}
-
+  @Test
+  void contextLoads() {}
 }

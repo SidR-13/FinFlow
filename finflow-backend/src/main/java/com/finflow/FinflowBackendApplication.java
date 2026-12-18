@@ -8,7 +8,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class FinflowBackendApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(FinflowBackendApplication.class, args);
-    }
+  public static void main(String[] args) {
+    SpringApplication.run(FinflowBackendApplication.class, args);
+  }
 }
