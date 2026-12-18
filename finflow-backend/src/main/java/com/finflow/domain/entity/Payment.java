@@ -1,5 +1,6 @@
 package com.finflow.domain.entity;
 
+import com.finflow.domain.Timestamps;
 import com.finflow.domain.enums.PaymentStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -69,12 +70,12 @@ public class Payment {
 
     @PrePersist
     void prePersist() {
-        createdAt = Instant.now();
-        updatedAt = Instant.now();
+        createdAt = Timestamps.now();
+        updatedAt = Timestamps.now();
     }
 
     @PreUpdate
     void preUpdate() {
-        updatedAt = Instant.now();
+        updatedAt = Timestamps.now();
     }
 }

@@ -1,5 +1,6 @@
 package com.finflow.security;
 
+import com.finflow.domain.Timestamps;
 import com.finflow.domain.entity.ApiKey;
 import com.finflow.domain.repository.ApiKeyRepository;
 import com.finflow.service.RateLimitService;
@@ -60,7 +61,7 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
         }
 
         // Record usage (save() is transactional in Spring Data)
-        matched.setLastUsedAt(Instant.now());
+        matched.setLastUsedAt(Timestamps.now());
         apiKeyRepository.save(matched);
 
         var auth = new UsernamePasswordAuthenticationToken(

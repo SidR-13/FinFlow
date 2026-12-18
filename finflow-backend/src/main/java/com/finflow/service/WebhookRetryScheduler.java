@@ -1,5 +1,6 @@
 package com.finflow.service;
 
+import com.finflow.domain.Timestamps;
 import com.finflow.config.AppProperties;
 import com.finflow.domain.entity.WebhookEvent;
 import com.finflow.domain.enums.WebhookStatus;
@@ -77,7 +78,7 @@ public class WebhookRetryScheduler {
         } else {
             int delayMinutes = delays.get(attemptsMade - 1);
             event.setStatus(WebhookStatus.FAILED);
-            event.setNextRetryAt(Instant.now().plus(delayMinutes, ChronoUnit.MINUTES));
+            event.setNextRetryAt(Timestamps.now().plus(delayMinutes, ChronoUnit.MINUTES));
             log.debug("Webhook event {} retry {} scheduled in {} min", event.getId(), attemptsMade, delayMinutes);
         }
 

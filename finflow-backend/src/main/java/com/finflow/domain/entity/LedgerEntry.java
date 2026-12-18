@@ -1,5 +1,6 @@
 package com.finflow.domain.entity;
 
+import com.finflow.domain.Timestamps;
 import com.finflow.domain.enums.AccountType;
 import com.finflow.domain.enums.EntryType;
 import jakarta.persistence.*;
@@ -50,6 +51,6 @@ public class LedgerEntry {
 
     @PrePersist
     void prePersist() {
-        createdAt = Instant.now();
+        createdAt = Timestamps.now();
     }
 }
