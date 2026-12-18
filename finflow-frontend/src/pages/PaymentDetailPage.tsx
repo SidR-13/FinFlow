@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import {
-  ArrowLeft,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  XCircle,
-  RefreshCw,
-  Banknote,
-} from 'lucide-react'
+import { ArrowLeft, AlertTriangle, CheckCircle2, XCircle, RefreshCw, Banknote } from 'lucide-react'
 import { formatCurrency, formatDate } from '@/lib/formatters'
 import {
   getPayment,

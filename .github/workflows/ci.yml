@@ -68,6 +68,10 @@ jobs:
           cache-dependency-path: finflow-frontend/package-lock.json
       - run: npm ci
         working-directory: finflow-frontend
+      - run: npm run lint
+        working-directory: finflow-frontend
+      - run: npm run format:check
+        working-directory: finflow-frontend
       - run: npm test
         working-directory: finflow-frontend
       - run: npm run build
