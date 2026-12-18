@@ -15,10 +15,10 @@
 2. **Real bugs, found with a failing test first.** A lost-payment race, over-refunds, Redis outage handling, a velocity-rule race, and a timestamp difference between a first response and its replay. Each has a regression test whose failing run is saved. [Bugs table](#bugs-found-and-fixed)
 3. **A performance fix led by a profile.** Checking an API key with bcrypt took 51.3 ms and was on the stack in 98.6% of CPU samples; a successful check is now remembered for 10 minutes. [Before and after](#results-one-laptop-one-application-instance)
 4. **A ledger that is checked, not assumed.** A committed SQL query and a script check every payment for duplicate keys and for exactly two ledger entries, after each load run. [Integrity](#ledger-integrity-under-load)
-5. **Tests and CI that run on every change.** Backend, frontend and browser tests, a secret scan of the whole history, a dependency scan, and a Node 20, 22 and 26 build matrix. [Tests and CI](#tests-and-ci)
+5. **Tests and CI.** Backend and frontend tests run on every push, with a secret scan of the whole history, a dependency scan, and a Node 20, 22 and 26 build matrix; browser checks are run by hand. [Tests and CI](#tests-and-ci)
 6. **Webhooks that are signed, retried and dead-lettered**, delivered at least once, with a delivery ID that stays the same across attempts. [Webhook delivery](#webhook-delivery)
 
-Everything here ran on one laptop with one application instance. Limits and what has not been done are listed under [Known limitations](#known-limitations) and [Future work](#future-work).
+All load and duplicate-request runs used one laptop and one application instance. Limits and what has not been done are listed under [Known limitations](#known-limitations) and [Future work](#future-work).
 
 ---
 
