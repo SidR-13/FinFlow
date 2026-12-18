@@ -492,13 +492,13 @@ FinFlow was designed and architected by me, with Claude (Anthropic) used as a de
 
 PostgreSQL custom enum types were being rejected by Hibernate 6 during schema validation. Hibernate 6 changed how it resolves JDBC type mappings for enums. Fixed by adding `@JdbcType(PostgreSQLEnumJdbcType.class)` to every entity enum field — the annotation is required on each field individually.
 
-CORS origin was hardcoded to `localhost` in the initial `SecurityConfig`. Caught during a pre-deployment audit and externalized to a `CORS_ALLOWED_ORIGIN` environment variable via a dedicated `AppProperties.Cors` configuration class.
+CORS origin was hardcoded to `localhost` in the initial `SecurityConfig`. Caught during an audit of the code before adding load tests and externalized to a `CORS_ALLOWED_ORIGIN` environment variable via a dedicated `AppProperties.Cors` configuration class.
 
 The dashboard success rate metric was being computed as `metrics.successRate * 100`, treating an already-computed percentage as a ratio. The result was values like 7500% for a healthy merchant. Caught during smoke testing of the dashboard charts and corrected to compute the rate directly from payment counts.
 
 The idempotency implementation had a race condition between the Redis cache check and the database write under concurrent requests. Two requests arriving simultaneously could both miss the cache before either had written, resulting in both proceeding into payment processing. Addressed by adding a Redis `SETNX` in-flight lock as the second layer between cache check and database write.
 
-This mirrors how AI tooling is used in production engineering teams — accelerating implementation while the engineer owns architecture, correctness, and quality.
+This mirrors how AI tooling is used in engineering teams — accelerating implementation while the engineer owns architecture, correctness, and quality.
 
 ---
 
