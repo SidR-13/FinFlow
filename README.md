@@ -139,7 +139,7 @@ Velocity is counted per merchant over 60 seconds with a `COUNT` query on Postgre
 
 ### How requests are authenticated
 
-JWT Bearer tokens serve the dashboard; API keys (`X-API-Key`) serve merchant servers. Both produce the same principal, a merchant UUID.
+JWT Bearer tokens serve the dashboard; API keys (`X-API-Key`) serve merchant servers. Payment endpoints accept either, and both produce the same principal, a merchant UUID. The per-minute rate limit applies to API keys only (see [Known limitations](#known-limitations)).
 
 API keys look like `pk_live_` followed by 32 random characters. The first 16 characters are stored in plaintext as a lookup prefix, and the whole key is stored only as a bcrypt hash. A successful bcrypt check is remembered in memory for 10 minutes; the key and its `active` flag are still read from the database on every request, so a revoked key is rejected at once ([decision 0012](docs/decisions/0012-api-key-verification-cost.md)).
 

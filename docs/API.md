@@ -1,8 +1,8 @@
 # FinFlow API reference
 
-For the design behind these endpoints see the [README](../README.md). Authentication is by JWT (`Authorization: Bearer`) for the dashboard or by API key (`X-API-Key`) for merchant servers.
+For the design behind these endpoints see the [README](../README.md). Dashboard users authenticate with a JWT (`Authorization: Bearer`) and merchant servers with an API key (`X-API-Key`). Payment endpoints accept either one.
 
-All payment mutation endpoints require an `Idempotency-Key` header (client-generated UUID). Payment endpoints authenticate via `X-API-Key`. Dashboard endpoints authenticate via `Authorization: Bearer {jwt}`.
+All payment mutation endpoints require an `Idempotency-Key` header (client-generated UUID). Payment endpoints accept an API key (`X-API-Key`) and also a dashboard token (`Authorization: Bearer {jwt}`); the per-minute rate limit applies to API keys only. Dashboard endpoints authenticate via `Authorization: Bearer {jwt}`.
 
 ## Authentication
 
@@ -153,8 +153,8 @@ Authorization: Bearer {jwt}
 ```
 ```json
 {
-  "prefix": "pk_live_b_RShWUC",
-  "apiKey": "pk_live_b_RShWUC4-jsHP...",
+  "prefix": "pk_test_example_",
+  "apiKey": "pk_test_example_not_a_real_key",
   "active": true,
   "createdAt": "2026-05-25T..."
 }
