@@ -54,8 +54,14 @@ AFTER = APIKEY + [
     ("d-hot1-apikey", "unique", 1, "apikey", [400], 0, 1),
     ("d-many50-apikey", "unique", 50, "apikey", [400], 0, 1),
 ]
+# The smaller set actually used for the before and after of decision 0012.
+AFTER_LITE = [
+    ("a-unique", "unique", 20, "apikey", [100, 200, 400, 800], HISTORY, 1),
+    ("d-hot1-apikey", "unique", 1, "apikey", [100, 200, 400], 0, 1),
+    ("d-many50-apikey", "unique", 50, "apikey", [100, 200, 400], 0, 1),
+]
 DUP_APIKEY = [m for m in EXTRA if m[0].endswith("-apikey")]
-MATRIXES = {"main": MAIN, "extra": EXTRA, "after": AFTER, "dup-apikey": DUP_APIKEY}
+MATRIXES = {"main": MAIN, "extra": EXTRA, "after": AFTER, "after-lite": AFTER_LITE, "dup-apikey": DUP_APIKEY}
 MATRIX = MATRIXES[FLAGS.get("matrix", "main")]
 if "only" in FLAGS:  # --only=a-unique:100,a-unique:200
     wanted = {tuple(x.split(":")) for x in FLAGS["only"].split(",")}
