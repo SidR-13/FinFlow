@@ -35,7 +35,7 @@ class RateLimitTest extends IntegrationTest {
     }
 
     /**
-     * Written to find out, not to approve: do payment requests sent with a dashboard login token count
+     * Written to find out, and kept to record a known gap, not to approve it: do payment requests sent with a dashboard login token count
      * against the per-minute limit? The statuses are printed so the result can be read from the test output.
      */
     @Test
@@ -56,7 +56,9 @@ class RateLimitTest extends IntegrationTest {
         System.out.println("RATE-LIMIT-PROBE limit=3 per minute, dashboard token, 6 list requests: " + lists);
         System.out.println("RATE-LIMIT-PROBE limit=3 per minute, dashboard token, 6 payment creations: " + creates);
 
-        // The current behaviour, as observed: the dashboard token is not limited.
+        // KNOWN GAP, documented in the README under Known Limitations: the per-minute limit applies to API keys only.
+        // This asserts the behaviour as it is. If the limit is ever extended to dashboard tokens, change this test
+        // together with that decision.
         assertThat(lists).doesNotContain(429);
         assertThat(creates).doesNotContain(429);
     }

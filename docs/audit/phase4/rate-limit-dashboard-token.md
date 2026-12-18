@@ -13,6 +13,5 @@ Result: **no request was limited**. The existing test (`requestsOverTheConfigure
 limit of 3 returns 429 from the fourth request when an API key is used. The limit is applied in
 `ApiKeyAuthFilter`, so it applies only to API-key requests.
 
-No decision is recorded here yet. The two options are to apply the limit to dashboard tokens as well, or to
-document that it applies to API keys only. The test currently asserts the observed behaviour (never 429) and
-would be changed together with that decision.
+Decision (owner, 2026-12-18): document it as API-key-only; no code change. It is stated in the README under Known
+Limitations, and the test carries a comment that this is a known gap. It asserts the observed behaviour (never 429).

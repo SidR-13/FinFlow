@@ -37,8 +37,8 @@ At commit `155d6c5`:
 2. Phase 5 (deployment checkpoint): `V9`, the demo accounts and the demo key are decided there.
 3. Phase 4 future work, deferred by the owner: two application containers behind a proxy; cost of the lock, the
    in-flight limit and the metrics stream; failure experiments under load. Listed in the README.
-4. Open question for the owner: payments sent with a dashboard token are not limited per minute
-   (`docs/audit/phase4/rate-limit-dashboard-token.md`); apply the limit or document it.
+4. Payments sent with a dashboard token are not limited per minute; decided: documented as API-key-only
+   (`docs/audit/phase4/rate-limit-dashboard-token.md`).
 
 ## Phase 4 (branch `phase4/load-and-webhooks`)
 
@@ -49,7 +49,7 @@ At commit `155d6c5`:
 4. API-key check remembered for 10 minutes (decision 0012); before and after in `bench/results/2026-12-17-after/`.
 5. Simultaneous duplicates on the final code: `bench/results/2026-12-18-duplicates/`. Five more a-unique runs at
    100 a second: `bench/results/2026-12-18-a-unique-100-more/` (slow run did not recur; unexplained).
-6. Rate limit with dashboard tokens tested; reported, not decided.
+6. Rate limit with dashboard tokens tested; documented as a known gap, no code change.
 7. README: load results table, limitations, future work. CI: dependencies are downloaded in a retried step first.
 
 ## Open items

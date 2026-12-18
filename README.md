@@ -345,7 +345,7 @@ Creating payments with API keys, 45 s measured after a 15 s warm-up:
 
 **Integrity** over all runs, checked after each run with the committed query [bench/integrity.sql](bench/integrity.sql) (run it yourself against a database with [scripts/check-integrity.sh](scripts/check-integrity.sh)): no duplicate (merchant, idempotency key) rows, and every succeeded payment has exactly two ledger entries, one of them a debit.
 
-**Duplicates sent at the same moment** ([results](bench/results/2026-12-18-duplicates)): 10 or 100 identical requests per key, sent together, with API keys and dashboard tokens. No key ever created more than one payment, and every 201 for a key had the same body. One of the four cases (100 copies per key, dashboard token, 4 keys a second) did not get an HTTP response to about 73% of its requests, so it checked the bodies of only a quarter of its keys; the cause was not isolated (see its README).
+**Duplicates sent at the same moment** ([results](bench/results/2026-12-18-duplicates)): 10 or 100 identical requests per key, sent together, with API keys and dashboard tokens, 12 runs. In all 12 runs no key had more than one payment row in the database. The response bodies were checked in three of the four cases. In the fourth (100 copies per key, dashboard token, 4 keys a second) about 73% of the requests got no HTTP response, so only about a quarter of its keys had their response bodies checked; this case is **not** fully verified, and the lost responses are an open item (see Known Limitations). A separate test checks that sending a request again after its answer was never received returns the same payment and makes no second one.
 
 **A slow run that did not recur:** one of three runs at 100 a second (before the change) had p99 796 ms against about 90 ms in the others. Five more runs of the same case all had p99 of 89–124 ms ([results](bench/results/2026-12-18-a-unique-100-more)). The slow run is unexplained.
 
@@ -372,7 +372,8 @@ Not done, and no claims are made about them:
 - **One merchant tops out at roughly 350 payments a second** on the test laptop (345–371 over three runs when 400 were asked for), while 50 merchants at 400 a second completed in full. Work is serialised per merchant, but which part limits it was **not isolated**; this is where the setup saturated, not a target.
 - **Some requests waited about 3.8 s with no 429.** In the one-merchant saturation runs the median wait was 3.8 s although the in-flight limit is meant to answer 429 after a 2 s wait. No 429 or error was returned and the cause is **unexplained**.
 - **A flood of wrong API keys still costs about 50 ms of CPU each**; the cache only remembers keys that matched.
-- **Payments sent with a dashboard token are not limited per minute.** The per-minute limit applies to API keys only (checked in [RateLimitTest](finflow-backend/src/test/java/com/finflow/RateLimitTest.java)); whether to extend it is undecided.
+- **The per-minute rate limit applies to API keys only.** Payment requests sent with a dashboard token are not limited per minute: in a test with the limit set to 3, six list requests and six payment creations with a dashboard token all succeeded. This is a known gap, documented rather than fixed; the test that records it is [RateLimitTest](finflow-backend/src/test/java/com/finflow/RateLimitTest.java).
+- **Open item: responses lost in one load-test case.** In the duplicate test with 100 copies per key and dashboard tokens, about 73% of requests got no HTTP response, so only about a quarter of the keys had their response bodies checked. The loss is unexplained and not investigated. One guess, not a finding, is that the load generator's own connection handling was the cause.
 
 ---
 

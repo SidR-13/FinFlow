@@ -33,4 +33,23 @@ class IdempotencyContractTest extends IntegrationTest {
 
         assertThat(api.pay(one, 1_000, key).id()).isNotEqualTo(api.pay(two, 1_000, key).id());
     }
+
+    /**
+     * In the load test (100 identical requests per key, dashboard token) many 201 responses never reached the client.
+     * Whatever the cause, a client that did not see the answer sends the same request again. That must return the
+     * stored payment, not make a second one.
+     */
+    @Test
+    void sendingAgainAfterTheAnswerWasNeverReceivedReturnsTheSamePayment() {
+        var merchant = api.newMerchant(); // dashboard token, no API key
+        String key = UUID.randomUUID().toString();
+        var lost = api.pay(merchant, 1_000, key); // pretend this response never arrived: it is not used below
+
+        var again = api.pay(merchant, 1_000, key);
+
+        assertThat(lost.status()).isEqualTo(201);
+        assertThat(again.id()).isEqualTo(lost.id());
+        assertThat(again.body()).isEqualTo(lost.body());
+        assertThat(paymentRows(merchant)).isEqualTo(1);
+    }
 }

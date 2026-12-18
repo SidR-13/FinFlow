@@ -14,7 +14,7 @@ a duplicate.
 | e-dup10-jwt | 10 | 40 | 1,800 | 0 | 0 |
 | e-dup100-jwt | 100 | 4 | 180–181 | 1 in each of the 3 runs | 0 |
 
-What held in all 12 runs: **no key ever produced more than one payment** (0 duplicate keys), every key that
+What held in all 12 runs (database side): **no key ever produced more than one payment** (0 duplicate keys), every key that
 got a 201 got the same body in every 201 (0 keys with differing bodies), no 429 and no 5xx (counted by k6), and the ledger check found
 nothing wrong.
 
@@ -23,7 +23,6 @@ nothing wrong.
 In this case 72–73 % of the requests (13,208 of 18,000 in run 1) got **no HTTP response at all** (k6 status 0),
 so 131–132 of about 180 keys never saw a 201 and only 48–50 did. The server logged nothing that we kept, and k6 was
 not set to record the error kind, so **the cause is not isolated**: it could be the load generator (400 simultaneous
-connections per second from one process) or the server's connection limits. In each of the three runs one payment row exists
-for a key whose 201 the client never received (the key with a lost response); with 5xx and other 4xx at 0, that is consistent with a lost response, but it was not confirmed. This does not show a
+connections per second from one process) or the server's connection limits. In each of the three runs the database holds one more payment row than there are keys with a 201 seen by the client. A guess (not a finding) is that this is a key whose 201 was lost; it was not confirmed. This does not show a
 duplicate, but it means the case did not check bodies for most keys. The other three cases had no lost responses.
 It is reported as it came out and not repeated.
