@@ -55,7 +55,8 @@ public class WebhookRetryScheduler {
 
         event.setAttempts(attemptsMade);
 
-        if (attemptsMade >= delays.size()) {
+        // One first attempt plus one retry per configured delay.
+        if (attemptsMade > delays.size()) {
             event.setStatus(WebhookStatus.DEAD_LETTER);
             log.warn("Webhook event {} dead-lettered after {} attempts", event.getId(), attemptsMade);
         } else {

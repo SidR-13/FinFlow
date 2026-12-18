@@ -1,0 +1,11 @@
+2026-12-16T14:29:23.678-05:00  INFO 86887 --- [finflow-backend] [  restartedMain] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.008s)
+2026-12-16T14:29:23.729-05:00  INFO 86887 --- [finflow-backend] [  restartedMain] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - init schema"
+2026-12-16T14:29:23.777-05:00  INFO 86887 --- [finflow-backend] [  restartedMain] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - seed data"
+2026-12-16T14:29:23.792-05:00  INFO 86887 --- [finflow-backend] [  restartedMain] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - reseed data"
+2026-12-16T14:29:23.822-05:00  INFO 86887 --- [finflow-backend] [  restartedMain] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "public", now at version v9 (execution time 00:00.071s)
+2026-12-16T14:29:24.950-05:00  INFO 86887 --- [finflow-backend] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-12-16T14:29:24.953-05:00  INFO 86887 --- [finflow-backend] [  restartedMain] com.finflow.FinflowBackendApplication    : Started FinflowBackendApplication in 2.113 seconds (process running for 2.248)
+2026-12-16T14:30:20.508-05:00 ERROR 86887 --- [finflow-backend] [nio-8081-exec-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : ERROR: duplicate key value violates unique constraint "idx_payments_idempotency"
+2026-12-16T14:30:20.511-05:00  WARN 86887 --- [finflow-backend] [nio-8081-exec-1] .m.m.a.ExceptionHandlerExceptionResolver : Resolved [org.springframework.dao.DataIntegrityViolationException: could not execute statement [ERROR: duplicate key value violates uni
+2026-12-16T14:30:21.128-05:00 ERROR 86887 --- [finflow-backend] [io-8081-exec-51] o.h.engine.jdbc.spi.SqlExceptionHelper   : ERROR: duplicate key value violates unique constraint "idx_payments_idempotency"
+2026-12-16T14:30:21.128-05:00  WARN 86887 --- [finflow-backend] [io-8081-exec-51] .m.m.a.ExceptionHandlerExceptionResolver : Resolved [org.springframework.dao.DataIntegrityViolationException: could not execute statement [ERROR: duplicate key value violates uni

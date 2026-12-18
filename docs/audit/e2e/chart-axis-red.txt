@@ -1,0 +1,11 @@
+# npm test with the time-axis test, before the fix
+  ✓  1 unit/chart.spec.ts:14:3 › dates are not shifted in UTC (12ms)
+  ✓  2 unit/chart.spec.ts:14:3 › dates are not shifted in America/New_York (0ms)
+  ✓  3 unit/chart.spec.ts:14:3 › dates are not shifted in Pacific/Auckland (0ms)
+  ✓  4 unit/chart.spec.ts:22:1 › refunded payments stay in the volume; failed ones do not (0ms)
+  ✘  5 unit/chart.spec.ts:34:1 › empty days are filled, across a daylight saving change too (1ms)
+    Expected length: 59
+    Received length: 2
+    Received array:  [{"amount": 5, "date": "Oct 19"}, {"amount": 7, "date": "Dec 16"}]
+  1 failed
+  4 passed (211ms)

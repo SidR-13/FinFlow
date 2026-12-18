@@ -1,0 +1,121 @@
+$ ./mvnw test -Dtest='Idempotency*Test'   # HEAD 0826d10, 2 uncommitted source path(s)
+[ERROR] Tests run: 20, Failures: 20, Errors: 0, Skipped: 0, Time elapsed: 6.380 s <<< FAILURE! -- in com.finflow.IdempotencyConcurrencyTest
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 2.242 s <<< FAILURE! -- in com.finflow.IdempotencyCommitTest
+expected: 201
+ but was: 404
+expected: 201
+ but was: 404
+expected: 409
+ but was: 404
+[ERROR] Failures: 
+[ERROR]   IdempotencyCommitTest.cacheEntryPointingAtNoPaymentIsIgnored:84 
+expected: 201
+ but was: 404
+[ERROR]   IdempotencyCommitTest.duplicateArrivingDuringCommitIsToldTheRequestIsInFlight:69 
+expected: 409
+ but was: 404
+[ERROR]   IdempotencyCommitTest.retryAfterAFailedCommitCreatesThePayment:54 
+expected: 201
+ but was: 404
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR]   IdempotencyConcurrencyTest.oneHundredConcurrentRequestsHaveOneOutcome:26 
+Expecting ArrayList:
+but the following element(s) were unexpected:
+[ERROR] Tests run: 23, Failures: 23, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

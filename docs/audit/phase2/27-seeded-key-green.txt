@@ -1,0 +1,4 @@
+$ ./mvnw test -Dtest='SeedDataTest'   # HEAD 7ad2128, 2 uncommitted source path(s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.223 s -- in com.finflow.SeedDataTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

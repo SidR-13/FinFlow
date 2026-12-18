@@ -1,0 +1,5 @@
+services:
+  postgres:
+    container_name: finflow-audit-postgres
+  redis:
+    container_name: finflow-audit-redis

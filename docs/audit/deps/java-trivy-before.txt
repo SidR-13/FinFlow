@@ -1,0 +1,169 @@
+
+Report Summary
+
+┌─────────┬──────┬─────────────────┐
+│ Target  │ Type │ Vulnerabilities │
+├─────────┼──────┼─────────────────┤
+│ pom.xml │ pom  │       35        │
+└─────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+pom.xml (pom)
+=============
+Total: 35 (HIGH: 24, CRITICAL: 11)
+
+┌──────────────────────────────────────────────┬────────────────┬──────────┬────────┬───────────────────┬─────────────────────────────┬──────────────────────────────────────────────────────────────┐
+│                   Library                    │ Vulnerability  │ Severity │ Status │ Installed Version │        Fixed Version        │                            Title                             │
+├──────────────────────────────────────────────┼────────────────┼──────────┼────────┼───────────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ com.fasterxml.jackson.core:jackson-core      │ CVE-2026-68494 │ HIGH     │ fixed  │ 2.21.2            │ 2.18.8, 2.21.4              │ com.fasterxml.jackson.core/jackson-core:                     │
+│                                              │                │          │        │                   │                             │ tools.jackson.core/jackson-core: jackson-core: Denial of     │
+│                                              │                │          │        │                   │                             │ Service via incomplete fix in async JSON...                  │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-68494                   │
+│                                              ├────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-89407 │          │        │                   │ 2.18.11, 2.21.7, 2.22.3     │ com.fasterxml.jackson/jackson-core:                          │
+│                                              │                │          │        │                   │                             │ tools.jackson.core/jackson-core: Jackson-core: Denial of     │
+│                                              │                │          │        │                   │                             │ Service via regular expression backtracking                  │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-89407                   │
+│                                              ├────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-89425 │          │        │                   │ 2.21.7, 2.22.3, 2.18.11     │ com.fasterxml.jackson.core/jackson-core: Jackson-core:       │
+│                                              │                │          │        │                   │                             │ Denial of Service via unbounded StringBuilder growth during  │
+│                                              │                │          │        │                   │                             │ malformed token...                                           │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-89425                   │
+├──────────────────────────────────────────────┼────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ com.fasterxml.jackson.core:jackson-databind  │ CVE-2026-54512 │          │        │                   │ 2.18.8, 3.1.4, 2.21.4       │ jackson-databind: jackson-databind: Arbitrary code execution │
+│                                              │                │          │        │                   │                             │ via PolymorphicTypeValidator bypass                          │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-54512                   │
+│                                              ├────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-54513 │          │        │                   │ 2.18.8, 2.21.4, 3.1.4       │ jackson-databind: Jackson-databind: Security bypass allows   │
+│                                              │                │          │        │                   │                             │ arbitrary code execution                                     │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-54513                   │
+│                                              ├────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-68497 │          │        │                   │ 2.18.10, 2.21.6, 2.22.2     │ com.fasterxml.jackson.core/jackson-databind:                 │
+│                                              │                │          │        │                   │                             │ tools.jackson.core/jackson-databind: jackson-databind: CPU   │
+│                                              │                │          │        │                   │                             │ Denial of Service via unbounded numeric parsing              │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-68497                   │
+│                                              ├────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-91776 │          │        │                   │ 2.18.11, 2.21.7, 2.22.3     │ jackson-databind: com.fasterxml.jackson/jackson-core:        │
+│                                              │                │          │        │                   │                             │ jackson-databind: Denial of Service via unbounded cache      │
+│                                              │                │          │        │                   │                             │ growth in TypeDeserializerBase...                            │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-91776                   │
+│                                              ├────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-91777 │          │        │                   │ 2.21.7, 2.18.11, 2.22.3     │ com.fasterxml.jackson.core/jackson-databind:                 │
+│                                              │                │          │        │                   │                             │ tools.jackson.core:jackson-databind: Jackson-databind:       │
+│                                              │                │          │        │                   │                             │ Denial of Service via quadratic forward-reference completion │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-91777                   │
+├──────────────────────────────────────────────┼────────────────┤          │        ├───────────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ io.netty:netty-codec                         │ CVE-2026-42583 │          │        │ 4.1.132.Final     │ 4.1.133.Final               │ netty: io.netty/netty-codec-compression:                     │
+│                                              │                │          │        │                   │                             │ io.netty/netty-codec: Netty: Denial of Service via excessive │
+│                                              │                │          │        │                   │                             │ memory allocation in...                                      │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-42583                   │
+│                                              ├────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-59901 │          │        │                   │ 4.1.136.Final               │ io.netty/netty-codec-compression: Netty: Infinite loop in    │
+│                                              │                │          │        │                   │                             │ netty-codec-compression (bzip2)                              │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-59901                   │
+├──────────────────────────────────────────────┼────────────────┼──────────┤        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ io.netty:netty-handler                       │ CVE-2026-75595 │ CRITICAL │        │                   │ 4.2.17.Final, 4.1.137.Final │ io.netty/netty-handler: Netty: SNI Routing Bypass via        │
+│                                              │                │          │        │                   │                             │ Fragmented TLS ClientHello Causing Fallback to...            │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-75595                   │
+│                                              ├────────────────┼──────────┤        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-44249 │ HIGH     │        │                   │ 4.2.15.Final, 4.1.135.Final │ netty-handler: netty-handler: IPv6 subnet rule bypass due to │
+│                                              │                │          │        │                   │                             │ incorrect masking operation                                  │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-44249                   │
+│                                              ├────────────────┤          │        │                   │                             ├──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-45416 │          │        │                   │                             │ netty-handler: Netty: Denial of Service due to eager buffer  │
+│                                              │                │          │        │                   │                             │ allocation in TLS...                                         │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-45416                   │
+│                                              ├────────────────┤          │        │                   │                             ├──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-50010 │          │        │                   │                             │ netty-handler: Netty: Improper trust manager handling leads  │
+│                                              │                │          │        │                   │                             │ to hostname verification bypass                              │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-50010                   │
+├──────────────────────────────────────────────┼────────────────┼──────────┤        ├───────────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ org.apache.tomcat.embed:tomcat-embed-core    │ CVE-2026-41293 │ CRITICAL │        │ 10.1.54           │ 9.0.118, 10.1.55, 11.0.22   │ tomcat-coyote: Apache Tomcat: HTTP/2 request headers not     │
+│                                              │                │          │        │                   │                             │ validated                                                    │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-41293                   │
+│                                              ├────────────────┤          │        │                   │                             ├──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-43512 │          │        │                   │                             │ tomcat-coyote: Apache Tomcat: Authentication bypass via      │
+│                                              │                │          │        │                   │                             │ digest authentication                                        │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-43512                   │
+│                                              ├────────────────┤          │        │                   │                             ├──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-43515 │          │        │                   │                             │ tomcat-coyote: tomcat: Improper Authorization allows         │
+│                                              │                │          │        │                   │                             │ security bypass                                              │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-43515                   │
+│                                              ├────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-55276 │          │        │                   │ 11.0.23, 10.1.56, 9.0.119   │ tomcat: Apache Tomcat: Misleading security logs due to       │
+│                                              │                │          │        │                   │                             │ incorrect control flow                                       │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-55276                   │
+│                                              ├────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-65182 │          │        │                   │ 11.0.25, 10.1.58, 9.0.121   │ tomcat: Apache Tomcat: Security constraint bypass due to     │
+│                                              │                │          │        │                   │                             │ improper access control                                      │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-65182                   │
+│                                              ├────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-65637 │          │        │                   │ 11.0.25, 10.1.59, 9.0.121   │ tomcat: Apache Tomcat: Improper Input Validation allows      │
+│                                              │                │          │        │                   │                             │ HTTP/2 no-authority bypass of strict...                      │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-65637                   │
+│                                              ├────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-65905 │          │        │                   │ 11.0.25, 10.1.58, 9.0.121   │ tomcat: Apache Tomcat: Authentication bypass via limited     │
+│                                              │                │          │        │                   │                             │ replay attack in DIGEST authenticator...                     │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-65905                   │
+│                                              ├────────────────┤          │        │                   │                             ├──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-68525 │          │        │                   │                             │ tomcat: Apache Tomcat: Unauthorized resource access via FORM │
+│                                              │                │          │        │                   │                             │ authentication bypass                                        │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-68525                   │
+│                                              ├────────────────┼──────────┤        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-41284 │ HIGH     │        │                   │ 9.0.118, 10.1.55, 11.0.22   │ tomcat: Apache Tomcat: Denial of Service due to uncontrolled │
+│                                              │                │          │        │                   │                             │ resource allocation                                          │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-41284                   │
+│                                              ├────────────────┤          │        │                   │                             ├──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-42498 │          │        │                   │                             │ tomcat-coyote: Apache Tomcat: Information disclosure due to  │
+│                                              │                │          │        │                   │                             │ HTTP Authentication Header exposure during...                │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-42498                   │
+│                                              ├────────────────┤          │        │                   │                             ├──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-43513 │          │        │                   │                             │ tomcat-catalina: Apache Tomcat: Improper Handling of Case    │
+│                                              │                │          │        │                   │                             │ Sensitivity in LockOutRealm                                  │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-43513                   │
+│                                              ├────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-53404 │          │        │                   │ 11.0.23, 10.1.56, 9.0.119   │ Apache Tomcat: Apache Tomcat: Incorrect control flow in      │
+│                                              │                │          │        │                   │                             │ rewrite valve allows unexpected...                           │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-53404                   │
+├──────────────────────────────────────────────┼────────────────┤          │        ├───────────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ org.postgresql:postgresql                    │ CVE-2026-42198 │          │        │ 42.7.10           │ 42.7.11                     │ jdbc.postgresql.org: pgjdbc: Client-side Denial of Service   │
+│                                              │                │          │        │                   │                             │ via malicious SCRAM-SHA-256 authentication                   │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-42198                   │
+│                                              ├────────────────┤          │        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-54291 │          │        │                   │ 42.7.12                     │ org.postgresql/postgresql: com.ongres.scram/scram-client:    │
+│                                              │                │          │        │                   │                             │ pgjdbc: Man-in-the-middle protection bypass via              │
+│                                              │                │          │        │                   │                             │ SCRAM-SHA-256-PLUS downgrade                                 │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-54291                   │
+├──────────────────────────────────────────────┼────────────────┤          │        ├───────────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ org.springframework.data:spring-data-commons │ CVE-2026-41695 │          │        │ 3.5.11            │ 4.0.6, 3.5.12               │ Spring Data Commons: Spring Data Commons: Denial of Service  │
+│                                              │                │          │        │                   │                             │ via crafted property...                                      │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-41695                   │
+│                                              ├────────────────┤          │        │                   │                             ├──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-41716 │          │        │                   │                             │ Spring Data Commons: Spring Data Commons: Denial of Service  │
+│                                              │                │          │        │                   │                             │ due to cache...                                              │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-41716                   │
+├──────────────────────────────────────────────┼────────────────┤          │        ├───────────────────┼─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ org.springframework:spring-expression        │ CVE-2026-41850 │          │        │ 6.2.18            │ 7.0.8, 6.2.19               │ spring-framework: Spring Framework: Denial of Service via    │
+│                                              │                │          │        │                   │                             │ specially crafted SpEL expressions                           │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-41850                   │
+├──────────────────────────────────────────────┼────────────────┼──────────┤        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ org.springframework:spring-webmvc            │ CVE-2026-47884 │ CRITICAL │        │                   │ 7.0.9                       │ org.springframework/spring-webmvc: Spring Framework: Remote  │
+│                                              │                │          │        │                   │                             │ Code Execution via improper path limitation in XsltView...   │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-47884                   │
+│                                              ├────────────────┤          │        │                   │                             ├──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-47890 │          │        │                   │                             │ org.springframework/spring-webmvc:                           │
+│                                              │                │          │        │                   │                             │ org.springframework/spring-webflux: Spring Framework: Stream │
+│                                              │                │          │        │                   │                             │ corruption in Server-Sent Events (SSE) with view...          │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-47890                   │
+│                                              ├────────────────┼──────────┤        │                   ├─────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-41842 │ HIGH     │        │                   │ 7.0.8, 6.2.19               │ spring-framework: Spring Framework: Denial of Service when   │
+│                                              │                │          │        │                   │                             │ resolving static resources                                   │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-41842                   │
+│                                              ├────────────────┤          │        │                   │                             ├──────────────────────────────────────────────────────────────┤
+│                                              │ CVE-2026-41845 │          │        │                   │                             │ org.springframework: Spring Framework: Cross-site scripting  │
+│                                              │                │          │        │                   │                             │ (XSS) via incorrect JavaScript escaping                      │
+│                                              │                │          │        │                   │                             │ https://avd.aquasec.com/nvd/cve-2026-41845                   │
+└──────────────────────────────────────────────┴────────────────┴──────────┴────────┴───────────────────┴─────────────────────────────┴──────────────────────────────────────────────────────────────┘

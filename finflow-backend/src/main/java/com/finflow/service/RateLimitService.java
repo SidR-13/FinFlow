@@ -2,6 +2,8 @@ package com.finflow.service;
 
 import com.finflow.config.AppProperties;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -10,6 +12,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class RateLimitService {
 
@@ -18,13 +21,19 @@ public class RateLimitService {
 
     public boolean isAllowed(UUID merchantId, String endpoint) {
         String key = buildKey(merchantId, endpoint);
-        Long count = redisTemplate.opsForValue().increment(key);
-        if (count != null && count == 1) {
-            // Set expiry on first increment; 2 min window guarantees key outlives the 1-min bucket
-            redisTemplate.expire(key, Duration.ofMinutes(2));
+        try {
+            Long count = redisTemplate.opsForValue().increment(key);
+            if (count != null && count == 1) {
+                // Set expiry on first increment; 2 min window guarantees key outlives the 1-min bucket
+                redisTemplate.expire(key, Duration.ofMinutes(2));
+            }
+            int limit = resolveLimit(endpoint);
+            return count != null && count <= limit;
+        } catch (DataAccessException e) {
+            // Fail open: an outage of the rate limiter must not stop payments.
+            log.warn("Redis unavailable, request not rate limited: {}", e.getMessage());
+            return true;
         }
-        int limit = resolveLimit(endpoint);
-        return count != null && count <= limit;
     }
 
     private String buildKey(UUID merchantId, String endpoint) {

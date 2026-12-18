@@ -33,7 +33,9 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
-      timeout: 2000ms
+      # Short on purpose: Redis is optional on the payment path, and a hung Redis costs one
+      # timeout per command (five per API-key payment). See docs/decisions/0002.
+      timeout: ${REDIS_TIMEOUT:250ms}
 
   jackson:
     default-property-inclusion: non_null
@@ -45,8 +47,10 @@ spring:
 server:
   port: 8080
   error:
-    include-message: always
-    include-binding-errors: always
+    # Only for errors raised outside the controllers (their messages come from GlobalExceptionHandler).
+    # Those can quote database internals, so they are not sent.
+    include-message: never
+    include-binding-errors: never
 
 app:
   jwt:
@@ -62,6 +66,17 @@ app:
 
   idempotency:
     ttl-hours: 24
+
+  # One merchant may hold at most this many connections; see docs/decisions/0005.
+  payments:
+    max-in-flight-per-merchant: 3
+    permit-wait: 2s
+    lock-wait: 3s
+
+  # Rule-based demo thresholds, not a real fraud model.
+  fraud:
+    flag-amount-cents: ${FRAUD_FLAG_AMOUNT_CENTS:1000000}      # $10,000: flagged
+    reject-amount-cents: ${FRAUD_REJECT_AMOUNT_CENTS:5000000}  # $50,000: rejected
 
   webhook:
     retry-delays-minutes:

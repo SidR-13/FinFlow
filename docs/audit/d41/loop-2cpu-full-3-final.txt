@@ -1,0 +1,5 @@
+# 3 runs, mode=2cpu, commit 635bb55, tests=all, logs in a temporary directory
+run 1 exit=0 72s CPUS=2 Tests run: 90, Failures: 0, Errors: 0, Skipped: 0 timeouts=0
+run 2 exit=0 75s CPUS=2 Tests run: 90, Failures: 0, Errors: 0, Skipped: 0 timeouts=0
+run 3 exit=0 74s CPUS=2 Tests run: 90, Failures: 0, Errors: 0, Skipped: 0 timeouts=0
+failed runs: 0 of 3

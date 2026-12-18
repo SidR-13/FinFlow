@@ -1,0 +1,22 @@
+$ ./mvnw test -Dtest='Refund*Test'   # HEAD 0d35c5a, 2 uncommitted source path(s)
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.453 s -- in com.finflow.RefundRulesTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.613 s -- in com.finflow.RefundConcurrencyTest
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.288 s <<< FAILURE! -- in com.finflow.RefundBalanceTest
+expected: 5500L
+ but was: 7000L
+expected: 0L
+ but was: 5000L
+expected: 0L
+ but was: 5000L
+[ERROR] Failures: 
+[ERROR]   RefundBalanceTest.balanceMatchesTheLedgerAfterConcurrentRefunds:54 
+expected: 0L
+ but was: 5000L
+[ERROR]   RefundBalanceTest.fullRefundBringsTheBalanceBackToZero:30 
+expected: 0L
+ but was: 5000L
+[ERROR]   RefundBalanceTest.partialRefundsReduceTheBalanceAndTheDashboardAgrees:42 
+expected: 5500L
+ but was: 7000L
+[ERROR] Tests run: 11, Failures: 3, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

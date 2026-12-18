@@ -10,9 +10,10 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { cn } from '@/lib/utils'
+import { CHART_PAYMENTS, dailyVolume } from '@/lib/chart'
 import { formatCurrency, formatDateShort, truncateId } from '@/lib/formatters'
-import { getMetrics, listPayments, listFraudAlerts, API_BASE, type MetricsOverview, type Payment } from '@/lib/api'
-import { useAuthStore } from '@/store/authStore'
+import { getMetrics, listPayments, listFraudAlerts, type MetricsOverview, type Payment } from '@/lib/api'
+import { useLiveMetrics } from '@/lib/useMetricsStream'
 import { PaymentStatusBadge } from '@/components/ui/badge'
 
 export function DashboardPage() {
@@ -27,7 +28,7 @@ export function DashboardPage() {
     setLoading(true)
     setError(null)
     try {
-      const [m, p] = await Promise.all([getMetrics(), listPayments(0, 5)])
+      const [m, p] = await Promise.all([getMetrics(), listPayments(0, CHART_PAYMENTS)])
       setMetrics(m)
       setPayments(p.content)
     } catch {
@@ -51,36 +52,8 @@ export function DashboardPage() {
     loadFraud()
   }, [])
 
-  useEffect(() => {
-    const token = useAuthStore.getState().token
-    if (!token) return
-    const ctrl = new AbortController()
-    fetch(`${API_BASE}/api/v1/metrics/stream`, {
-      headers: { Authorization: `Bearer ${token}` },
-      signal: ctrl.signal,
-    }).then(async (res) => {
-      if (!res.ok || !res.body) return
-      const reader = res.body.getReader()
-      const decoder = new TextDecoder()
-      let buffer = ''
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        buffer += decoder.decode(value, { stream: true })
-        const lines = buffer.split('\n')
-        buffer = lines.pop() ?? ''
-        for (const line of lines) {
-          if (line.startsWith('data:')) {
-            try {
-              const m = JSON.parse(line.slice(5).trim()) as MetricsOverview
-              setMetrics(m)
-            } catch { /* ignore */ }
-          }
-        }
-      }
-    }).catch(() => { /* ignore abort */ })
-    return () => ctrl.abort()
-  }, [])
+  const live = useLiveMetrics((s) => s.metrics)
+  useEffect(() => { if (live) setMetrics(live) }, [live])
 
   return (
     <div className="page-enter">
@@ -157,7 +130,8 @@ export function DashboardPage() {
         {/* Revenue chart + Transaction breakdown */}
         <div className="grid grid-cols-5 gap-5">
           <div className="col-span-3 bg-white rounded-xl border border-border shadow-sm p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-4">Payment Volume</h2>
+            <h2 className="text-sm font-semibold text-slate-900">Payment Volume</h2>
+            <p className="text-xs text-slate-400 mb-4">Last {CHART_PAYMENTS} payments, by day, before refunds</p>
             <RevenueChart payments={payments} />
           </div>
           <div className="col-span-2 bg-white rounded-xl border border-border shadow-sm p-5">
@@ -218,7 +192,7 @@ export function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {payments.map((p, i) => (
+                {payments.slice(0, 5).map((p, i) => (
                   <tr
                     key={p.id}
                     onClick={() => navigate(`/payments/${p.id}`)}
@@ -250,38 +224,37 @@ export function DashboardPage() {
 // ── Quick Stats Row ────────────────────────────────────────────────────────────
 
 function QuickStatsRow({ metrics }: { metrics: MetricsOverview }) {
-  const avgValue =
-    metrics.successfulPayments > 0
-      ? metrics.totalVolumeCents / metrics.successfulPayments
-      : 0
+  // Total volume is before refunds, so it averages over every payment that took money.
+  const charged = metrics.successfulPayments + metrics.refundedPayments
+  const avgValue = charged > 0 ? metrics.totalVolumeCents / charged : 0
 
   const fraudRate =
     metrics.totalPayments > 0
       ? ((metrics.fraudAlerts / metrics.totalPayments) * 100).toFixed(1)
       : '0.0'
 
-  const successRate = Math.min(
-    metrics.totalPayments > 0
-      ? (metrics.successfulPayments / metrics.totalPayments) * 100
-      : 0,
-    100,
-  ).toFixed(1)
+  // Defined on the server: refunded payments count as successful attempts.
+  const successRate = metrics.successRate.toFixed(1)
 
   const stats = [
     { label: 'Avg. Payment Value', value: formatCurrency(avgValue) },
     { label: 'Fraud Rate', value: `${fraudRate}%` },
-    { label: 'Success Rate', value: `${successRate}%` },
+    { label: 'Success Rate', value: `${successRate}%`, note: 'Includes refunded payments' },
+    { label: 'Refunded', value: formatCurrency(metrics.refundedCents) },
   ]
 
   return (
-    <div className="grid grid-cols-3 gap-5">
-      {stats.map(({ label, value }) => (
+    <div className="grid grid-cols-4 gap-5">
+      {stats.map(({ label, value, note }) => (
         <div
           key={label}
-          className="bg-white rounded-xl border border-border shadow-sm px-5 py-4 flex items-center justify-between"
+          className="bg-white rounded-xl border border-border shadow-sm px-5 py-4 flex flex-col justify-center"
         >
-          <span className="text-xs text-slate-400 font-medium">{label}</span>
-          <span className="text-sm font-bold text-slate-800 tabular">{value}</span>
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-slate-400 font-medium">{label}</span>
+            <span className="text-sm font-bold text-slate-800 tabular">{value}</span>
+          </div>
+          {note && <p className="mt-1 text-[11px] text-slate-400">{note}</p>}
         </div>
       ))}
     </div>
@@ -290,30 +263,8 @@ function QuickStatsRow({ metrics }: { metrics: MetricsOverview }) {
 
 // ── Revenue Chart ──────────────────────────────────────────────────────────────
 
-interface ChartPoint {
-  date: string
-  amount: number
-}
-
 function RevenueChart({ payments }: { payments: Payment[] }) {
-  const data: ChartPoint[] = (() => {
-    try {
-      const byDate = new Map<string, number>()
-      for (const p of payments) {
-        if (p.status !== 'SUCCEEDED') continue
-        const date = p.createdAt.slice(0, 10)
-        byDate.set(date, (byDate.get(date) ?? 0) + p.amount)
-      }
-      return Array.from(byDate.entries())
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([date, cents]) => ({
-          date: new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-          amount: Math.round(cents / 100),
-        }))
-    } catch {
-      return []
-    }
-  })()
+  const data = dailyVolume(payments)
 
   if (data.length === 0) {
     return (
@@ -352,7 +303,7 @@ function RevenueChart({ payments }: { payments: Payment[] }) {
             fontSize: '12px',
             boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
           }}
-          formatter={(value: number) => [`$${value.toLocaleString()}`, 'Volume']}
+          formatter={(value) => [`$${Number(value ?? 0).toLocaleString()}`, 'Volume']}
           cursor={{ stroke: '#6366f1', strokeWidth: 1, strokeDasharray: '4 2' }}
         />
         <Area
@@ -361,7 +312,10 @@ function RevenueChart({ payments }: { payments: Payment[] }) {
           stroke="#6366f1"
           strokeWidth={2}
           fill="url(#indigoGrad)"
-          dot={false}
+          // Dots mark days that have payments; the line at zero shows the days that do not.
+          dot={({ key, cx, cy, payload }) => payload.amount > 0
+            ? <circle key={key} className="recharts-area-dot" cx={cx} cy={cy} r={3} fill="#6366f1" />
+            : <g key={key} />}
           activeDot={{ r: 4, fill: '#6366f1', strokeWidth: 0 }}
         />
       </AreaChart>
@@ -372,7 +326,8 @@ function RevenueChart({ payments }: { payments: Payment[] }) {
 // ── Transaction Breakdown ──────────────────────────────────────────────────────
 
 function TransactionBreakdown({ metrics }: { metrics: MetricsOverview }) {
-  const other = Math.max(0, metrics.totalPayments - metrics.successfulPayments - metrics.failedPayments)
+  const other = Math.max(0, metrics.totalPayments - metrics.successfulPayments
+    - metrics.failedPayments - metrics.refundedPayments)
   const total = metrics.totalPayments || 1
 
   const rows = [
@@ -391,6 +346,14 @@ function TransactionBreakdown({ metrics }: { metrics: MetricsOverview }) {
       bar: 'bg-red-500',
       text: 'text-red-700',
       bg: 'bg-red-50',
+    },
+    {
+      label: 'Refunded',
+      count: metrics.refundedPayments,
+      pct: (metrics.refundedPayments / total) * 100,
+      bar: 'bg-violet-500',
+      text: 'text-violet-700',
+      bg: 'bg-violet-50',
     },
     {
       label: 'Pending / Other',

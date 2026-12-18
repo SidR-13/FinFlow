@@ -1,5 +1,5 @@
 # FinFlow test data seeder
-# Usage: cd "D:\Portfolio Projects\FinFlow" ; .\test-data.ps1
+# Usage, from the repository root: .\test-data.ps1
 
 $BASE     = "http://localhost:8080"
 $EMAIL    = "demo@finflow.dev"

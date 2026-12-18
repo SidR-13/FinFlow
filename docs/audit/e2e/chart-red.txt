@@ -1,0 +1,20 @@
+# unit/chart.spec.ts before the fix
+  ✓  1 unit/chart.spec.ts:14:3 › dates are not shifted in UTC (14ms)
+  ✘  2 unit/chart.spec.ts:14:3 › dates are not shifted in America/New_York (1ms)
+  ✘  3 unit/chart.spec.ts:14:3 › dates are not shifted in Pacific/Auckland (11ms)
+  ✘  4 unit/chart.spec.ts:22:1 › refunded payments stay in the volume; failed ones do not (11ms)
+    - Expected  - 0
+    + Received  + 1
+    +   "Dec 15",
+    - Expected  - 0
+    + Received  + 1
+    +   "Dec 16",
+  3) unit/chart.spec.ts:22:1 › refunded payments stay in the volume; failed ones do not ────────────
+    - Expected  - 1
+    + Received  + 1
+    -     "amount": 6,
+    +     "amount": 1,
+    Error Context: e2e/results/unit/chart-refunded-payments-st-938e9-e-volume-failed-ones-do-not/error-context.md
+  3 failed
+    unit/chart.spec.ts:22:1 › refunded payments stay in the volume; failed ones do not ─────────────
+  1 passed (507ms)

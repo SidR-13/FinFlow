@@ -1,0 +1,11 @@
+$ ./mvnw test -Dtest='RedisOutageTest'   # HEAD c6c7c39, 1 uncommitted source path(s)
+Two requests with Redis down took 125 ms
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 4.594 s <<< FAILURE! -- in com.finflow.RedisOutageTest
+expected: 201
+ but was: 403
+[ERROR] Failures: 
+[ERROR]   RedisOutageTest.paymentsStayCorrectAndPromptAfterRedisStops:48 
+expected: 201
+ but was: 403
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

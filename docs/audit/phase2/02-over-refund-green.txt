@@ -1,0 +1,5 @@
+$ ./mvnw test -Dtest='RefundConcurrencyTest,SmokeTest'   # HEAD fe33e4a, 3 uncommitted source path(s)
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.915 s -- in com.finflow.RefundConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.203 s -- in com.finflow.SmokeTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

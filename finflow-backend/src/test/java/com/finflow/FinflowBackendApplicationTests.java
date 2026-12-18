@@ -1,10 +1,9 @@
 package com.finflow;
 
+import com.finflow.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class FinflowBackendApplicationTests {
+class FinflowBackendApplicationTests extends IntegrationTest {
 
 	@Test
 	void contextLoads() {

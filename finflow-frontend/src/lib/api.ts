@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { useAuthStore } from '@/store/authStore'
+import { endsSession } from './session'
 
 export const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
@@ -18,7 +19,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    if (endsSession(error.response?.status, error.config?.url)) {
       useAuthStore.getState().clearAuth()
       window.location.href = '/login'
     }
@@ -38,6 +39,8 @@ export interface MetricsOverview {
   successRate: number
   fraudAlerts: number
   balanceCents: number
+  refundedPayments: number
+  refundedCents: number
 }
 
 export type PaymentStatus =
@@ -61,6 +64,7 @@ export interface Payment {
   fraudFlags: string[]
   createdAt: string
   updatedAt: string
+  refundableAmount?: number // only on a single payment
 }
 
 export interface LedgerEntry {
@@ -96,7 +100,8 @@ export async function listPayments(
   status?: PaymentStatus,
 ): Promise<SpringPage<Payment>> {
   const params: Record<string, unknown> = { page, size, sort: 'createdAt,desc' }
-  if (status) params.status = status
+  // "Succeeded" includes partially refunded payments, as the dashboard counts them.
+  if (status) params.status = status === 'SUCCEEDED' ? 'SUCCEEDED,PARTIALLY_REFUNDED' : status
   const { data } = await api.get<SpringPage<Payment>>('/api/v1/payments', { params })
   return data
 }

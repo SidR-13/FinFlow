@@ -1,0 +1,21 @@
+trial  0 {201: 82, 404: 1, 409: 17} payment_rows=1 retry_afterwards=201
+trial  1 {201: 79, 404: 8, 409: 13} payment_rows=1 retry_afterwards=201
+trial  2 {201: 80, 404: 7, 409: 13} payment_rows=1 retry_afterwards=201
+trial  3 {201: 74, 404: 12, 409: 14} payment_rows=1 retry_afterwards=201
+trial  4 {201: 83, 404: 8, 409: 9} payment_rows=1 retry_afterwards=201
+trial  5 {201: 88, 409: 12} payment_rows=1 retry_afterwards=201
+trial  6 {201: 83, 404: 6, 409: 11} payment_rows=1 retry_afterwards=201
+trial  7 {201: 85, 404: 4, 409: 11} payment_rows=1 retry_afterwards=201
+trial  8 {201: 83, 404: 5, 409: 12} payment_rows=1 retry_afterwards=201
+trial  9 {201: 81, 404: 13, 409: 6} payment_rows=1 retry_afterwards=201
+trial 10 {201: 78, 404: 17, 409: 5} payment_rows=1 retry_afterwards=201
+trial 11 {201: 81, 404: 8, 409: 11} payment_rows=1 retry_afterwards=201
+trial 12 {201: 1, 404: 93, 409: 5, 500: 1} payment_rows=1 retry_afterwards=404
+trial 13 {201: 86, 404: 6, 409: 8} payment_rows=1 retry_afterwards=201
+trial 14 {201: 87, 404: 5, 409: 8} payment_rows=1 retry_afterwards=201
+trial 15 {201: 84, 404: 3, 409: 13} payment_rows=1 retry_afterwards=201
+trial 16 {201: 84, 404: 9, 409: 7} payment_rows=1 retry_afterwards=201
+trial 17 {201: 1, 404: 90, 409: 8, 500: 1} payment_rows=1 retry_afterwards=404
+trial 18 {201: 86, 404: 5, 409: 9} payment_rows=1 retry_afterwards=201
+trial 19 {201: 80, 404: 14, 409: 6} payment_rows=1 retry_afterwards=201
+total {201: 1486, 404: 314, 409: 198, 500: 2}

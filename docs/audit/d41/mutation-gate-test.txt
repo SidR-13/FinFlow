@@ -1,0 +1,5 @@
+# Mutation: IdempotencyService.tryLock always succeeds. Expected: the deterministic 409 test fails.
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 14.76 s <<< FAILURE! -- in com.finflow.IdempotencyCommitTest
+[ERROR] com.finflow.IdempotencyCommitTest.duplicateArrivingDuringCommitIsToldTheRequestIsInFlight -- Time elapsed: 10.65 s <<< ERROR!
+java.util.concurrent.TimeoutException
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0

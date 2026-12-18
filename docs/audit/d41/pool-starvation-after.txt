@@ -1,0 +1,9 @@
+$ same experiment after the in-flight limit (3 per merchant, lock wait 3 s, permit wait 2 s), pool size 10
+MEASURE waiters_for_A=0 blocked_in_db=0 lock_held=5s -> merchant_B status=201 in 222 ms; merchant_A statuses={}
+MEASURE waiters_for_A=9 blocked_in_db=3 lock_held=5s -> merchant_B status=201 in 50 ms; merchant_A statuses={429=9}
+MEASURE waiters_for_A=10 blocked_in_db=3 lock_held=5s -> merchant_B status=201 in 17 ms; merchant_A statuses={429=10}
+MEASURE waiters_for_A=30 blocked_in_db=3 lock_held=5s -> merchant_B status=201 in 37 ms; merchant_A statuses={429=30}
+MEASURE waiters_for_A=10 blocked_in_db=3 lock_held=35s -> merchant_B status=201 in 18 ms; merchant_A statuses={429=10}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 60.05 s -- in com.finflow.PoolStarvationExperiment
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

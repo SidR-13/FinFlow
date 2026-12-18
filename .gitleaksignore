@@ -1,0 +1,6 @@
+# README line 286 at 3e74f06: a truncated example API key in the API docs ("pk_live_...<cut off>..."),
+# not usable to authenticate. It is already in the public history.
+3e74f06e45ddc5c55b452b91256d72546913bb2d:README.md:generic-api-key:286
+# A fake test value in AuthFailureTest as first committed; it authenticates nothing. Replaced in a later
+# commit. This entry covers only this commit, file, rule and line.
+3f51f5e31ffcfa6f522fbf628ba85a86fc87b1f7:finflow-backend/src/test/java/com/finflow/AuthFailureTest.java:generic-api-key:27

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, AlertTriangle, CheckCircle2, Clock, XCircle, RefreshCw, Banknote } from 'lucide-react'
 import { formatCurrency, formatDate } from '@/lib/formatters'
@@ -24,18 +24,21 @@ export function PaymentDetailPage() {
   const [error, setError] = useState<string | null>(null)
   const [showRefundModal, setShowRefundModal] = useState(false)
 
+  // Also run after a refund, which changes the status, the refundable amount and the ledger.
+  const load = useCallback(async () => {
+    const [p, l] = await Promise.all([getPayment(id!), getLedgerForPayment(id!)])
+    setPayment(p)
+    setLedger(l)
+    document.title = `Payment ${p.id.slice(0, 8)} — FinFlow`
+  }, [id])
+
   useEffect(() => {
     if (!id) return
     setLoading(true)
-    Promise.all([getPayment(id), getLedgerForPayment(id)])
-      .then(([p, l]) => {
-        setPayment(p)
-        setLedger(l)
-        document.title = `Payment ${p.id.slice(0, 8)} — FinFlow`
-      })
+    load()
       .catch(() => setError('Payment not found.'))
       .finally(() => setLoading(false))
-  }, [id])
+  }, [id, load])
 
   if (loading) {
     return (
@@ -74,7 +77,7 @@ export function PaymentDetailPage() {
     )
   }
 
-  const canRefund = payment.status === 'SUCCEEDED' || payment.status === 'PARTIALLY_REFUNDED'
+  const canRefund = (payment.refundableAmount ?? 0) > 0
 
   return (
     <div className="page-enter">
@@ -219,7 +222,7 @@ export function PaymentDetailPage() {
           onClose={() => setShowRefundModal(false)}
           onSuccess={() => {
             setShowRefundModal(false)
-            getPayment(id!).then(setPayment)
+            load().catch(() => setError('Refunded, but the page could not be reloaded.'))
           }}
         />
       )}
@@ -337,7 +340,8 @@ function RefundModal({
   onClose: () => void
   onSuccess: () => void
 }) {
-  const maxDollars = payment.amount / 100
+  const refundable = payment.refundableAmount ?? 0
+  const maxDollars = refundable / 100
   const [amountStr, setAmountStr] = useState(maxDollars.toFixed(2))
   const [reason, setReason] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -348,7 +352,7 @@ function RefundModal({
     const dollars = parseFloat(amountStr)
     if (isNaN(dollars) || dollars <= 0 || dollars > maxDollars) {
       setError(
-        `Amount must be between $0.01 and ${formatCurrency(payment.amount, payment.currency)}.`,
+        `Amount must be between $0.01 and ${formatCurrency(refundable, payment.currency)}.`,
       )
       return
     }
@@ -372,7 +376,7 @@ function RefundModal({
       <div className="relative bg-white rounded-xl shadow-2xl border border-border w-full max-w-md p-6">
         <h2 className="text-base font-bold text-slate-900 mb-1">Issue Refund</h2>
         <p className="text-xs text-slate-500 mb-5">
-          Maximum refundable: {formatCurrency(payment.amount, payment.currency)}
+          Maximum refundable: {formatCurrency(refundable, payment.currency)}
         </p>
 
         {error && (

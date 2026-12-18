@@ -1,0 +1,7 @@
+$ java PortShadow.java   # macOS
+wildcard bind on the held port: SUCCEEDED (/[0:0:0:0:0:0:0:0]:54912)
+  request to localhost: TIMED OUT, our server never saw it
+127.0.0.1 bind on the held port: refused (Address already in use)
+$ java PortShadow.java   # Linux, maven:3.9-eclipse-temurin-21
+wildcard bind on the held port: refused (Address already in use)
+127.0.0.1 bind on the held port: refused (Address already in use)

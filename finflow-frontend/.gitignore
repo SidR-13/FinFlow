@@ -4,3 +4,7 @@ dist-ssr
 *.local
 .env.local
 .env.*.local
+
+# Browser test output
+e2e/screenshots/
+e2e/results/

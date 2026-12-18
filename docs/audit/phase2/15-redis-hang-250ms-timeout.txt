@@ -1,0 +1,7 @@
+$ ./mvnw test -Dtest='RedisHangTest,RedisOutageTest'   # HEAD 6e73546, 2 uncommitted source path(s)
+Two requests with Redis down took 138 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.783 s -- in com.finflow.RedisOutageTest
+MEASURE Redis hung, API key: replay 1354 ms, new payment 1386 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.508 s -- in com.finflow.RedisHangTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

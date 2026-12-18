@@ -24,12 +24,12 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, UUID> 
             """)
     Page<LedgerEntry> findByMerchantId(@Param("merchantId") UUID merchantId, Pageable pageable);
 
-    // Running balance: credits minus debits for a merchant's REVENUE account
+    // Net revenue: credits minus debits over REVENUE and its contra account REFUND (refunds are debits there)
     @Query("""
             SELECT COALESCE(SUM(CASE WHEN l.entryType = 'CREDIT' THEN l.amount ELSE -l.amount END), 0)
             FROM LedgerEntry l
             JOIN Payment p ON l.paymentId = p.id
-            WHERE p.merchantId = :merchantId AND l.accountType = 'REVENUE'
+            WHERE p.merchantId = :merchantId AND l.accountType IN ('REVENUE', 'REFUND')
             """)
     long calculateBalanceByMerchant(@Param("merchantId") UUID merchantId);
 

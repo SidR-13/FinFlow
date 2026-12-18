@@ -10,6 +10,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import java.io.IOException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 
 @RestController
@@ -33,17 +36,28 @@ public class MetricsController {
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream(Authentication auth) {
         UUID merchantId = merchantId(auth);
+        // The token was checked when the stream opened; nothing checks it again. Null for API keys.
+        Instant validUntil = auth.getDetails() instanceof Instant expiry ? expiry : null;
         SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
 
         Thread.ofVirtual().start(() -> {
             try {
                 for (int i = 0; i < SSE_MAX_PUSHES; i++) {
-                    Thread.sleep(SSE_INTERVAL_MS);
+                    long wait = SSE_INTERVAL_MS;
+                    if (validUntil != null) {
+                        wait = Math.min(wait, Duration.between(Instant.now(), validUntil).toMillis());
+                    }
+                    Thread.sleep(Math.max(wait, 0));
+                    if (validUntil != null && !Instant.now().isBefore(validUntil)) {
+                        break;
+                    }
                     emitter.send(SseEmitter.event()
                             .name("metrics")
                             .data(buildMetrics(merchantId), MediaType.APPLICATION_JSON));
                 }
                 emitter.complete();
+            } catch (IOException clientGone) {
+                // The normal end of a stream: the browser left. The container completes the request.
             } catch (Exception ex) {
                 emitter.completeWithError(ex);
             }
@@ -53,16 +67,21 @@ public class MetricsController {
     }
 
     private MetricsOverviewResponse buildMetrics(UUID merchantId) {
-        long totalVolume   = paymentService.sumSucceededVolume(merchantId);
-        long succeeded     = paymentService.countByStatus(merchantId, PaymentStatus.SUCCEEDED);
+        long totalVolume   = paymentService.sumChargedVolume(merchantId);
+        long succeeded     = paymentService.countByStatus(merchantId, PaymentStatus.SUCCEEDED)
+                           + paymentService.countByStatus(merchantId, PaymentStatus.PARTIALLY_REFUNDED);
         long failed        = paymentService.countByStatus(merchantId, PaymentStatus.FAILED);
         long total         = paymentService.countAll(merchantId);
         long fraudAlerts   = paymentService.countFraudAlerts(merchantId, FRAUD_ALERT_THRESHOLD);
         long balance       = ledgerService.getBalanceForMerchant(merchantId);
-        double successRate = total > 0 ? (double) succeeded / total * 100.0 : 0.0;
+        long refunded      = paymentService.countByStatus(merchantId, PaymentStatus.REFUNDED);
+        // A refund does not mean the attempt failed, so refunded payments count towards success.
+        double successRate = total > 0 ? (double) (succeeded + refunded) / total * 100.0 : 0.0;
 
         return new MetricsOverviewResponse(totalVolume, succeeded, failed, total,
-                                           successRate, fraudAlerts, balance);
+                                           successRate, fraudAlerts, balance,
+                                           refunded,
+                                           paymentService.sumRefunded(merchantId));
     }
 
     private UUID merchantId(Authentication auth) {

@@ -248,8 +248,13 @@ function NewPaymentModal({
       await createPayment(cents, currency.toUpperCase(), description, idempotencyKey)
       onSuccess()
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error
-      setError(msg ?? 'Failed to create payment.')
+      const response = (err as { response?: { status?: number; data?: { error?: string } } })?.response
+      if (response?.status === 429) {
+        // The server rejects these before creating anything.
+        setError('Too many payments are being processed for your account. This one was not created. Wait a few seconds and try again.')
+      } else {
+        setError(response?.data?.error ?? 'Failed to create payment.')
+      }
     } finally {
       setSubmitting(false)
     }

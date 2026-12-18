@@ -5,6 +5,7 @@ import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.util.List;
 
 @Component
@@ -18,6 +19,18 @@ public class AppProperties {
     private RateLimit rateLimit = new RateLimit();
     private Idempotency idempotency = new Idempotency();
     private Webhook webhook = new Webhook();
+    private Fraud fraud = new Fraud();
+    private Payments payments = new Payments();
+
+    @Getter @Setter
+    public static class Payments {
+        /** Payments per merchant that may hold a database connection at once, per instance. */
+        private int maxInFlightPerMerchant = 3;
+        /** How long a request waits for one of those slots before getting 429. */
+        private Duration permitWait = Duration.ofSeconds(2);
+        /** PostgreSQL lock_timeout for the payment transaction. Below the connection timeout. */
+        private Duration lockWait = Duration.ofSeconds(3);
+    }
 
     @Getter @Setter
     public static class Jwt {
@@ -38,6 +51,14 @@ public class AppProperties {
     @Getter @Setter
     public static class Idempotency {
         private int ttlHours = 24;
+    }
+
+    @Getter @Setter
+    public static class Fraud {
+        /** Amounts at or above this are flagged HIGH_AMOUNT. */
+        private long flagAmountCents = 1_000_000;
+        /** Amounts at or above this are rejected, whatever the rest of the score says. */
+        private long rejectAmountCents = 5_000_000;
     }
 
     @Getter @Setter

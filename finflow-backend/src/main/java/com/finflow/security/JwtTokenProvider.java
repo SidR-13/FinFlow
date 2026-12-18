@@ -43,6 +43,10 @@ public class JwtTokenProvider {
         return UUID.fromString(getClaims(token).getSubject());
     }
 
+    public Instant extractExpiry(String token) {
+        return getClaims(token).getExpiration().toInstant();
+    }
+
     public boolean isValid(String token) {
         try {
             getClaims(token);

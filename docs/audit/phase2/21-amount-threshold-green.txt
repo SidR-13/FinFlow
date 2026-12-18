@@ -1,0 +1,8 @@
+$ ./mvnw test -Dtest='Fraud*Test'   # HEAD 0efbac2, 5 uncommitted source path(s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.334 s -- in com.finflow.FraudWebhookTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.305 s -- in com.finflow.FraudAmountTest
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 60.32 s <<< FAILURE! -- in com.finflow.FraudThresholdConfigTest
+[ERROR] Errors: 
+[ERROR]   FraudThresholdConfigTest.configuredThresholdsReplaceTheDefaults:17 » UncheckedIO java.net.http.HttpTimeoutException: request timed out
+[ERROR] Tests run: 6, Failures: 0, Errors: 1, Skipped: 0
+[INFO] BUILD FAILURE

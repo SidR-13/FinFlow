@@ -1,0 +1,10 @@
+$ cp docs/audit/d41/PoolStarvationExperiment.java finflow-backend/src/test/java/com/finflow/ && ./mvnw test -Dtest=PoolStarvationExperiment   # 0d2ca19, pool size 10
+MEASURE waiters_for_A=0 blocked_in_db=0 lock_held=5s -> merchant_B status=201 in 202 ms; merchant_A statuses={}
+MEASURE waiters_for_A=9 blocked_in_db=9 lock_held=5s -> merchant_B status=201 in 42 ms; merchant_A statuses={201=9}
+MEASURE waiters_for_A=10 blocked_in_db=10 lock_held=5s -> merchant_B status=201 in 4026 ms; merchant_A statuses={201=10}
+MEASURE waiters_for_A=30 blocked_in_db=10 lock_held=5s -> merchant_B status=201 in 4114 ms; merchant_A statuses={201=30}
+MEASURE waiters_for_A=10 blocked_in_db=10 lock_held=35s -> merchant_B status=500 in 30034 ms; merchant_A statuses={201=10}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 60.55 s -- in com.finflow.PoolStarvationExperiment
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+   1 Connection is not available, request timed out after 30005ms (total=10, active=10, idle=0, waiting=0)

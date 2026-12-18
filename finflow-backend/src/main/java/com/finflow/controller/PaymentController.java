@@ -20,6 +20,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -44,12 +45,13 @@ public class PaymentController {
 
     @GetMapping("/{id}")
     public PaymentResponse get(@PathVariable UUID id, Authentication auth) {
-        return PaymentResponse.from(paymentService.getPayment(merchantId(auth), id));
+        var payment = paymentService.getPayment(merchantId(auth), id);
+        return PaymentResponse.from(payment, refundService.refundableAmount(payment));
     }
 
     @GetMapping
     public Page<PaymentResponse> list(
-            @RequestParam(required = false) PaymentStatus status,
+            @RequestParam(required = false) List<PaymentStatus> status,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             Authentication auth) {
         return paymentService.listPayments(merchantId(auth), status, pageable).map(PaymentResponse::from);

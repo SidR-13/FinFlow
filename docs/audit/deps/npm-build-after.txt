@@ -1,0 +1,10 @@
+# npm ci && npm run build after the npm upgrade (the frontend has no tests)
+✓ 2371 modules transformed.
+✓ built in 1.26s
+
+# Production build in headless Chrome, no backend, signed out
+/login -> h: Every payment. Every cent. Accounted for.|Welcome back|  inputs=2
+/register -> h: Start accepting payments|Create your account|  inputs=3
+/ -> h: Every payment. Every cent. Accounted for.|Welcome back|  inputs=2
+/payments -> h: Every payment. Every cent. Accounted for.|Welcome back|  inputs=2
+/nope -> h: Every payment. Every cent. Accounted for.|Welcome back|  inputs=2

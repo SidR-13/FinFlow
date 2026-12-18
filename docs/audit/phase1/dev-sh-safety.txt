@@ -1,0 +1,52 @@
+# dev.sh safety check. Port 8080 belongs to another project (Docker).
+$ ./dev.sh start
+Port 8080 is used by another program. Set BACKEND_PORT to a free port, e.g. BACKEND_PORT=8081 ./dev.sh
+exit=1
+8080 listener before: 12376
+test listeners: 8197 started inside the repo, 8198 started outside it
+$ BACKEND_PORT=8080 FRONTEND_PORT=8197 ./dev.sh stop
+Stopping frontend, backend, containers...
+  stopped pid 89055 on :8197
+  left pid 12376 on :8080 running (not started from this repo)
+ Container finflow-postgres Stopping 
+ Container finflow-redis Stopping 
+ Container finflow-redis Stopped 
+ Container finflow-postgres Stopped 
+$ BACKEND_PORT=8198 FRONTEND_PORT=8197 ./dev.sh stop
+Stopping frontend, backend, containers...
+  left pid 89057 on :8198 running (not started from this repo)
+ Container finflow-redis Stopping 
+ Container finflow-postgres Stopping 
+ Container finflow-redis Stopped 
+ Container finflow-postgres Stopped 
+8080 listener after: 12376
+8197 (ours): stopped
+8198 (foreign): 89057
+
+$ BACKEND_PORT=8081 ./dev.sh start   (then stop)
+Checking Docker...
+Starting Postgres + Redis...
+ Container finflow-redis Starting 
+ Container finflow-postgres Starting 
+ Container finflow-redis Started 
+ Container finflow-postgres Started 
+  ✓ Postgres healthy
+  ✓ Redis healthy
+Starting backend...
+  ✓ Backend on :8081
+Starting frontend...
+  ✓ Frontend on :5174
+
+FinFlow: http://localhost:5174  (demo@finflow.dev / password123)
+API:     http://localhost:8081
+Logs:    $TMPDIR//finflow-logs
+exit=0
+GET :8081 login -> 200
+Stopping frontend, backend, containers...
+  stopped pid 89397 on :5174
+  stopped pid 89362 on :8081
+ Container finflow-postgres Stopping 
+ Container finflow-redis Stopping 
+ Container finflow-postgres Stopped 
+ Container finflow-redis Stopped 
+listeners 8081/5174 after stop: []  8080: 12376
