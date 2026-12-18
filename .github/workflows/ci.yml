@@ -24,6 +24,18 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+      # The Maven cache above is restored on every run, but a run once found one plugin file missing from it and
+      # downloaded it during the tests, where Maven Central answered 429. Fetching everything first, with retries,
+      # means a rate limit retries here and cannot fail a test. The tests themselves are never retried.
+      - name: Download dependencies
+        working-directory: finflow-backend
+        run: |
+          for attempt in 1 2 3; do
+            ./mvnw -B -q dependency:go-offline && exit 0
+            echo "Download attempt $attempt failed; waiting before the next one"
+            sleep $((attempt * 20))
+          done
+          exit 1
       # Testcontainers starts PostgreSQL and Redis itself, so no service containers are declared.
       - name: Test
         working-directory: finflow-backend
