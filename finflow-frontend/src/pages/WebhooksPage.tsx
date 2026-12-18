@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
+/** Webhook URL and secret, the event history with delivery state, and a manual retry per event. */
 export function WebhooksPage() {
   const [events, setEvents] = useState<WebhookEvent[]>([])
   const [totalPages, setTotalPages] = useState(0)

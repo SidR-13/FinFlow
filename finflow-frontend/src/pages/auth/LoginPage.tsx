@@ -26,6 +26,7 @@ const FEATURES = [
   },
 ]
 
+/** Email and password login, plus buttons that sign in to the seeded demo accounts. */
 export function LoginPage() {
   const navigate = useNavigate()
   const setAuth = useAuthStore((s) => s.setAuth)

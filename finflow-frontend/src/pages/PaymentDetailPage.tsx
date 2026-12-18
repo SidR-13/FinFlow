@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
+/** One payment: its fraud analysis, its ledger entries, and a form to refund part or all of it. */
 export function PaymentDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()

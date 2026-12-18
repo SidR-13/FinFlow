@@ -23,6 +23,7 @@ const navItems = [
   { to: '/keys', label: 'API Keys', icon: Key },
 ]
 
+/** The signed-in layout. It opens the live-metrics stream, so the stream lives as long as the layout. */
 export function AppShell() {
   const { name, email, clearAuth } = useAuthStore()
   const navigate = useNavigate()

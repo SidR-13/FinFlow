@@ -15,6 +15,11 @@ import {
 import { useLiveMetrics } from '@/lib/useMetricsStream'
 import { PaymentStatusBadge } from '@/components/ui/badge'
 
+/**
+ * Counters, a daily volume chart and the latest fraud alerts. The counters come from the live stream
+ * when it has pushed, and from a plain request until then. The chart is built from the newest
+ * payments only (see CHART_PAYMENTS).
+ */
 export function DashboardPage() {
   const navigate = useNavigate()
   const [metrics, setMetrics] = useState<MetricsOverview | null>(null)

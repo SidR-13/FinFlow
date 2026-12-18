@@ -26,6 +26,7 @@ function fraudScoreColor(score: number): string {
   return 'text-emerald-600'
 }
 
+/** The merchant's payments with status filters and paging, and a form to create one. */
 export function PaymentsPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()

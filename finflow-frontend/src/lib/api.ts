@@ -16,6 +16,8 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// A refused token ends the session at once. endsSession() excludes the login calls themselves,
+// where a 401 only means the password was wrong.
 api.interceptors.response.use(
   (response) => response,
   (error) => {

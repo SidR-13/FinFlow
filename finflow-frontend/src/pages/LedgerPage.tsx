@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, BookOpen } from 'lucide-react'
 import { formatCurrency, formatDate, truncateId } from '@/lib/formatters'
 import { listLedger, getLedgerBalance, type LedgerEntry } from '@/lib/api'
 
+/** The merchant's ledger entries, newest first, with the balance. */
 export function LedgerPage() {
   const navigate = useNavigate()
   const [entries, setEntries] = useState<LedgerEntry[]>([])

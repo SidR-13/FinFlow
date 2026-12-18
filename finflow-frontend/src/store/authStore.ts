@@ -10,6 +10,10 @@ interface AuthState {
   clearAuth: () => void
 }
 
+/**
+ * The signed-in merchant and their token. Persisted to localStorage under "finflow-auth" so that a
+ * page reload keeps the session; a 401 from the server clears it.
+ */
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({

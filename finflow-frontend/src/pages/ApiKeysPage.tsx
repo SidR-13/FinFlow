@@ -4,6 +4,7 @@ import { formatDate } from '@/lib/formatters'
 import { listApiKeys, createApiKey, deleteApiKey, type ApiKey, type ApiKeyCreated } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 
+/** Create, list and revoke API keys. A new key is shown once, because only its hash is stored. */
 export function ApiKeysPage() {
   const [keys, setKeys] = useState<ApiKey[]>([])
   const [loading, setLoading] = useState(true)

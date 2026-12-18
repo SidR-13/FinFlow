@@ -45,6 +45,7 @@ function FlagTag({ flag }: { flag: string }) {
   )
 }
 
+/** Payments whose fraud score is at or above a chosen threshold. */
 export function FraudPage() {
   const navigate = useNavigate()
   const [alerts, setAlerts] = useState<Payment[]>([])

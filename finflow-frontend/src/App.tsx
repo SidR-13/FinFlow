@@ -11,6 +11,10 @@ import { WebhooksPage } from '@/pages/WebhooksPage'
 import { ApiKeysPage } from '@/pages/ApiKeysPage'
 import { PaymentDetailPage } from '@/pages/PaymentDetailPage'
 
+/**
+ * The routes. Everything except login and register sits inside `ProtectedRoute`, which only
+ * checks that a token is present; the server decides whether the token is valid.
+ */
 export default function App() {
   return (
     <BrowserRouter>

@@ -23,6 +23,7 @@ const FEATURES = [
   },
 ]
 
+/** Creates a merchant account and signs it in. */
 export function RegisterPage() {
   const navigate = useNavigate()
   const setAuth = useAuthStore((s) => s.setAuth)
