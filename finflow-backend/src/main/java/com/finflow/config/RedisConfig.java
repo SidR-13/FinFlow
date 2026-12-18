@@ -5,6 +5,10 @@ import org.springframework.boot.autoconfigure.data.redis.LettuceClientOptionsBui
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Redis client settings. Redis only speeds up idempotency and rate limiting, so a failed command
+ * must cost little (see {@code docs/decisions/0002-redis-outage-behaviour.md}).
+ */
 @Configuration
 public class RedisConfig {
 

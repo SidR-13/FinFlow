@@ -14,6 +14,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+/**
+ * Authenticates dashboard requests that carry {@code Authorization: Bearer <token>}. It does
+ * nothing if {@link ApiKeyAuthFilter} has already authenticated the request. The token's expiry is
+ * stored on the authentication so that long-lived responses, such as the metrics stream, can stop
+ * when it passes.
+ */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter {

@@ -5,6 +5,7 @@ import com.finflow.domain.enums.WebhookStatus;
 import java.time.Instant;
 import java.util.UUID;
 
+/** A webhook event and its delivery state, for the dashboard. */
 public record WebhookEventResponse(
     UUID id,
     UUID merchantId,

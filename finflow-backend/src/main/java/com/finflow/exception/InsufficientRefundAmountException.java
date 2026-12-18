@@ -2,6 +2,7 @@ package com.finflow.exception;
 
 import java.util.UUID;
 
+/** A refund is larger than what is left of the payment (answered with 422). */
 public class InsufficientRefundAmountException extends RuntimeException {
   public InsufficientRefundAmountException(
       UUID paymentId, long originalAmount, long alreadyRefunded, long requested) {

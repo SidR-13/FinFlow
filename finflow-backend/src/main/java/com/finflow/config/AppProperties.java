@@ -7,6 +7,11 @@ import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+/**
+ * Typed settings under the {@code app.} prefix of {@code application.yaml}. Each nested class is
+ * one group: JWT, CORS, the per-minute rate limit, fraud thresholds, webhook retry delays, payment
+ * concurrency limits and the API-key cache.
+ */
 @Component
 @ConfigurationProperties(prefix = "app")
 @Getter

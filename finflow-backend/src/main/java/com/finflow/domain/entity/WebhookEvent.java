@@ -11,6 +11,10 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 import org.hibernate.type.SqlTypes;
 
+/**
+ * A webhook event waiting to be delivered, retried or dead-lettered. The claim that stops two
+ * senders taking it at once is a database column that this entity deliberately does not map.
+ */
 @Entity
 @Table(name = "webhook_events")
 @Getter

@@ -18,6 +18,12 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+/**
+ * Makes one delivery attempt of one webhook event: signs the payload with HMAC-SHA256 and posts it
+ * to the merchant's URL. The retry schedule and dead-lettering belong to {@link
+ * WebhookRetryScheduler}; this class never keeps a transaction open while the endpoint is being
+ * called.
+ */
 @Service
 @Slf4j
 public class WebhookService {

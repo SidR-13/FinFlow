@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.UUID;
 import lombok.*;
 
+/** An API key: its bcrypt hash, the plaintext lookup prefix, and whether it is still active. */
 @Entity
 @Table(name = "api_keys")
 @Getter

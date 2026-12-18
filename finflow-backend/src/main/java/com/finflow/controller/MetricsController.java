@@ -14,6 +14,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+/**
+ * Dashboard counters, as one response and as a server-sent event stream. A stream pushes every 5
+ * seconds and ends after 5 minutes (60 pushes) or when the token that opened it expires; the
+ * browser then reconnects.
+ */
 @RestController
 @RequestMapping("/api/v1/metrics")
 @RequiredArgsConstructor

@@ -15,6 +15,10 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/**
+ * Database access for payments, including the row lock used by refunds and the per-merchant
+ * advisory lock used by the velocity rule.
+ */
 public interface PaymentRepository extends JpaRepository<Payment, UUID> {
 
   Optional<Payment> findByIdAndMerchantId(UUID id, UUID merchantId);

@@ -4,6 +4,9 @@ import com.finflow.domain.entity.ApiKey;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * An API key as listed to its owner. Never contains the raw key, which is shown once at creation.
+ */
 public record ApiKeyResponse(
     UUID id, String prefix, boolean active, Instant lastUsedAt, Instant createdAt) {
   public static ApiKeyResponse from(ApiKey key) {

@@ -14,6 +14,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Database access for webhook events, including the single-statement claims that let only one
+ * sender take an event at a time.
+ */
 public interface WebhookEventRepository extends JpaRepository<WebhookEvent, UUID> {
 
   Page<WebhookEvent> findByMerchantIdOrderByCreatedAtDesc(UUID merchantId, Pageable pageable);

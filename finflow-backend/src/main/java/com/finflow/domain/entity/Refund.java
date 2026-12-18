@@ -9,6 +9,7 @@ import lombok.*;
 import org.hibernate.annotations.JdbcType;
 import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 
+/** A refund of part or all of a payment. */
 @Entity
 @Table(name = "refunds")
 @Getter

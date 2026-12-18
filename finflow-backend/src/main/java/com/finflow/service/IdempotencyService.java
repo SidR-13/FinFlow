@@ -11,6 +11,12 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Service;
 
+/**
+ * The Redis side of idempotency: a 24-hour memory of which payment a (merchant, key) pair produced,
+ * and a 30-second lock that stops the same request running twice at once. Every method falls back
+ * to "nothing cached, lock taken" when Redis cannot be reached, because the unique index in
+ * PostgreSQL, not Redis, is the source of truth.
+ */
 @Service
 @Slf4j
 @RequiredArgsConstructor

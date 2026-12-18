@@ -12,6 +12,7 @@ import java.util.UUID;
 import javax.crypto.SecretKey;
 import org.springframework.stereotype.Component;
 
+/** Creates and checks the signed tokens used by the dashboard. */
 @Component
 public class JwtTokenProvider {
 

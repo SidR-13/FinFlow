@@ -19,6 +19,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Refunds, full or partial. One transaction locks the payment row, checks that the refund fits in
+ * what is left, records it, moves the payment to its new status, writes the reversing ledger
+ * entries and queues the webhook event. The row lock makes concurrent refunds of one payment take
+ * turns, so their total can never pass the amount charged.
+ */
 @Service
 @RequiredArgsConstructor
 public class RefundService {

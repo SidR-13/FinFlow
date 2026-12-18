@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/** Database access for refunds. */
 public interface RefundRepository extends JpaRepository<Refund, UUID> {
 
   List<Refund> findByPaymentId(UUID paymentId);

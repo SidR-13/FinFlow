@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.UUID;
 import lombok.*;
 
+/** A merchant account: login credentials and the webhook URL and secret. */
 @Entity
 @Table(name = "merchants")
 @Getter

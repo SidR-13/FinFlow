@@ -1,5 +1,6 @@
 package com.finflow.exception;
 
+/** An idempotency key was reused with a different request body (answered with 422). */
 public class IdempotencyKeyReusedException extends RuntimeException {
   public IdempotencyKeyReusedException(String idempotencyKey) {
     super(

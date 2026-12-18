@@ -10,6 +10,10 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
+/**
+ * A fixed one-minute window per merchant in Redis. It fails open: if Redis is unavailable requests
+ * are not limited, because a rate-limiter outage must not stop payments.
+ */
 @Service
 @Slf4j
 @RequiredArgsConstructor

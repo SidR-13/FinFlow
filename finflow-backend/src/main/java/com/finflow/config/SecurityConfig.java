@@ -21,6 +21,11 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+/**
+ * Spring Security setup: stateless requests, the API-key filter first and the JWT filter second,
+ * and {@code /api/auth/**} open. Missing or expired credentials answer 401 so that clients know to
+ * sign in again (Spring's default is 403).
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -41,9 +46,8 @@ public class SecurityConfig {
             auth ->
                 auth
                     // The second dispatch of an async request (the live-metrics stream finishing).
-                    // The
-                    // first one was authorized; the token filters do not run again, so checking it
-                    // here only ever failed.
+                    // The first dispatch was authorized, and the token filters do not run again,
+                    // so checking it here only ever failed.
                     .dispatcherTypeMatchers(DispatcherType.ASYNC)
                     .permitAll()
                     // The server's own dispatch to render an error. Blocking it turned a crash

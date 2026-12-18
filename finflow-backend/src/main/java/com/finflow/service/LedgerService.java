@@ -13,6 +13,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Writes and reads the double-entry ledger. Every movement of money is exactly two entries, a debit
+ * and a credit of the same amount, and the write methods require an open transaction ({@code
+ * Propagation.MANDATORY}) so that entries can never be saved without their payment or refund and
+ * always roll back with it.
+ */
 @Service
 @RequiredArgsConstructor
 public class LedgerService {
@@ -20,9 +26,11 @@ public class LedgerService {
   private final LedgerEntryRepository ledgerEntryRepository;
 
   /**
-   * Records a successful payment as two ledger rows (double-entry): DEBIT RECEIVABLE — money owed
-   * by the customer CREDIT REVENUE — income recognised by the merchant Must run inside an existing
-   * transaction (Propagation.MANDATORY).
+   * Records a successful payment as two ledger rows: a DEBIT to RECEIVABLE (money owed by the
+   * customer) and a CREDIT to REVENUE (income recognised by the merchant).
+   *
+   * <p>Must run inside an existing transaction ({@code Propagation.MANDATORY}). The caller's
+   * transaction is what makes the pair atomic: both rows are saved with the payment, or neither is.
    */
   @Transactional(propagation = Propagation.MANDATORY)
   public void recordPayment(UUID paymentId, long amountCents, String currency) {
@@ -50,8 +58,9 @@ public class LedgerService {
   }
 
   /**
-   * Records a refund reversal as two ledger rows: DEBIT REFUND — cost of the refund CREDIT
-   * RECEIVABLE — reduces the outstanding receivable
+   * Records a refund as two ledger rows: a DEBIT to REFUND (the cost of the refund) and a CREDIT to
+   * RECEIVABLE (which reduces what is still owed). Like {@link #recordPayment}, it must run inside
+   * the refund's transaction.
    */
   @Transactional(propagation = Propagation.MANDATORY)
   public void recordRefund(UUID paymentId, long amountCents, String currency) {

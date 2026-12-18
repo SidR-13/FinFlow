@@ -6,6 +6,7 @@ import com.finflow.domain.enums.EntryType;
 import java.time.Instant;
 import java.util.UUID;
 
+/** One ledger entry as the API returns it. */
 public record LedgerEntryResponse(
     UUID id,
     UUID paymentId,

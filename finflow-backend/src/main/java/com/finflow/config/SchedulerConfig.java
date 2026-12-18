@@ -6,6 +6,11 @@ import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
+/**
+ * The scheduler that runs the webhook retry task ({@link
+ * com.finflow.service.WebhookRetryScheduler}) on its own two threads, so deliveries never run on
+ * request-handling threads.
+ */
 @Configuration
 @EnableScheduling
 public class SchedulerConfig {

@@ -17,6 +17,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+/**
+ * Authenticates merchant servers that send {@code X-API-Key}. The first 16 characters of the key
+ * find the candidate rows, bcrypt confirms the match ({@link VerifiedKeyCache} remembers a match
+ * for a few minutes), and the key row is read from the database on every request, so a revoked key
+ * stops working at once. Payment endpoints are also limited per minute here, which means requests
+ * sent with a dashboard token are not limited.
+ */
 @Component
 @RequiredArgsConstructor
 public class ApiKeyAuthFilter extends OncePerRequestFilter {
@@ -40,6 +47,8 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
     }
 
     String prefix = rawKey.substring(0, PREFIX_LENGTH);
+    // Only active keys are candidates, and this read happens on every request. That is why revoking
+    // a key takes effect at once even though a successful bcrypt check is remembered.
     List<ApiKey> candidates = apiKeyRepository.findByPrefixAndActive(prefix, true);
 
     ApiKey matched =
@@ -53,7 +62,9 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
       return;
     }
 
-    // Rate limit on payment endpoints only
+    // The per-minute limit is applied here, and only to API-key requests on payment endpoints.
+    // A request sent with a dashboard token never passes through this branch, so it is not limited
+    // (a known gap, listed in the README).
     if (isPaymentEndpoint(request)
         && !rateLimitService.isAllowed(matched.getMerchantId(), "payments")) {
       sendError(response, 429, "Rate limit exceeded — 100 requests per minute");

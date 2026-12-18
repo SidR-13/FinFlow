@@ -12,6 +12,11 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 import org.hibernate.type.SqlTypes;
 
+/**
+ * A payment. {@code (merchant_id, idempotency_key)} is unique in the database, which is what
+ * finally prevents a duplicate. {@code requestHash} fingerprints the request that created it, so
+ * that the same key with a different body can be refused.
+ */
 @Entity
 @Table(name = "payments")
 @Getter

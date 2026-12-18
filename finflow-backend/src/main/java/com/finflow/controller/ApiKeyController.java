@@ -10,6 +10,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Creates, lists and revokes the signed-in merchant's API keys. The raw key is returned only by the
+ * call that creates it; only a bcrypt hash and a 16-character prefix are stored.
+ */
 @RestController
 @RequestMapping("/api/v1/keys")
 @RequiredArgsConstructor

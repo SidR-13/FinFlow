@@ -8,6 +8,9 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+/**
+ * The merchant as Spring Security sees them during a password login: id, email and password hash.
+ */
 public class MerchantDetails implements UserDetails {
 
   @Getter private final UUID merchantId;

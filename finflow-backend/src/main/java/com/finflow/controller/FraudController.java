@@ -11,6 +11,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+/** Payments with a fraud score at or above a threshold, for the dashboard's fraud alerts page. */
 @RestController
 @RequestMapping("/api/v1/fraud")
 @RequiredArgsConstructor

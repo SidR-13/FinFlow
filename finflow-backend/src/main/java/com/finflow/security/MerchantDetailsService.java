@@ -8,6 +8,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+/** Loads a merchant by email for password login. */
 @Service
 @RequiredArgsConstructor
 public class MerchantDetailsService implements UserDetailsService {

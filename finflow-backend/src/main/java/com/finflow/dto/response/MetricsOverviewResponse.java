@@ -1,5 +1,6 @@
 package com.finflow.dto.response;
 
+/** The dashboard's counters. Volume is counted before refunds. */
 public record MetricsOverviewResponse(
     long totalVolumeCents, // before refunds
     long successfulPayments, // succeeded, including partially refunded

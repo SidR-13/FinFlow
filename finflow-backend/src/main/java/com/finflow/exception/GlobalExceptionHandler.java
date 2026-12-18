@@ -12,6 +12,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * Turns exceptions into the JSON error responses of the API, so each failure has one stable status
+ * and shape instead of a stack trace.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

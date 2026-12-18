@@ -25,6 +25,36 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+/**
+ * Creates payments. This is where the idempotency guard, the per-merchant limits, fraud scoring,
+ * the ledger and the webhook queue are put in order.
+ *
+ * <p>One call to {@link #createPayment} does this:
+ *
+ * <ol>
+ *   <li>Redis is asked whether this (merchant, key) already has a committed payment. If so, that
+ *       payment is returned.
+ *   <li>Otherwise the key's lock is taken in Redis. If someone else holds it, the same request is
+ *       still running and the caller gets 409.
+ *   <li>Within the merchant's in-flight limit, one database transaction looks the key up and, if it
+ *       is new, scores the payment, saves it, writes its two ledger entries and queues its webhook
+ *       event.
+ *   <li>After COMMIT, the payment's id is cached in Redis and the lock is released.
+ * </ol>
+ *
+ * <p>Redis only makes this fast. The unique index on {@code (merchant_id, idempotency_key)}
+ * decides: if Redis is down, or two requests do reach the insert, one commits and the other returns
+ * the payment that committed.
+ *
+ * <p><b>Lock expiry.</b> The Redis lock lasts 30 seconds. This code assumes a payment normally
+ * takes far less, and does not rely on that: if a request outlives its lock and a duplicate starts,
+ * the unique index stops the second payment and the duplicate returns the first one.
+ *
+ * <p><b>Webhook queue.</b> The webhook event is a row written in the same transaction as the
+ * payment and its ledger entries, in the style of a transactional outbox. A payment and its event
+ * therefore exist together or not at all, and no HTTP call to a merchant is made inside the
+ * transaction. The event is sent later by {@link WebhookRetryScheduler}.
+ */
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
@@ -61,7 +91,8 @@ public class PaymentService {
       return replayOf(cached.get(), requestHash, idempotencyKey);
     }
 
-    // 2. Acquire in-flight lock to prevent concurrent duplicate requests
+    // 2. Acquire the key's lock so that a duplicate arriving while this request runs is answered
+    //    with 409 instead of doing the work twice. It lasts 30 s (see the class comment).
     String lockToken =
         idempotencyService
             .tryLock(merchantId, idempotencyKey)
@@ -118,6 +149,11 @@ public class PaymentService {
     return payment;
   }
 
+  /**
+   * Scores, saves and settles one new payment. It runs inside the transaction opened by {@link
+   * #createPayment}, so the payment, its status changes, its ledger entries and its webhook event
+   * commit together or not at all.
+   */
   private Payment process(
       UUID merchantId,
       long amountCents,
@@ -151,7 +187,8 @@ public class PaymentService {
       return transitionStatus(payment, PaymentStatus.FAILED);
     }
 
-    // PROCESSING -> SUCCEEDED + double-entry ledger (both in same transaction)
+    // PROCESSING -> SUCCEEDED + double-entry ledger (both in same transaction).
+    // The webhook event is queued here too, rather than sent: see the class comment.
     payment = transitionStatus(payment, PaymentStatus.SUCCEEDED);
     ledgerService.recordPayment(payment.getId(), amountCents, currency);
     enqueueWebhook(merchantId, payment.getId(), "payment.succeeded", payment, null);
@@ -215,6 +252,10 @@ public class PaymentService {
     return paymentRepository.save(payment);
   }
 
+  /**
+   * Queues a webhook event as a row in the caller's transaction. It is due at once ({@code
+   * nextRetryAt = now}); {@link WebhookRetryScheduler} picks it up on its next poll.
+   */
   private void enqueueWebhook(
       UUID merchantId, UUID paymentId, String eventType, Payment payment, Long refundAmountCents) {
     String payload = buildPayload(eventType, payment, refundAmountCents);

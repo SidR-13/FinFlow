@@ -1,5 +1,9 @@
 package com.finflow.domain.enums;
 
+/**
+ * The states of a payment. {@link #canTransitionTo} holds the rules, so every change of state is
+ * checked in one place.
+ */
 public enum PaymentStatus {
   PENDING,
   PROCESSING,

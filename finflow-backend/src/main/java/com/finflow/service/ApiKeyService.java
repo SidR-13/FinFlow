@@ -11,6 +11,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Generates, lists and revokes API keys. A key is {@code pk_live_} plus 32 random characters; only
+ * its bcrypt hash is stored, with the first 16 characters in plaintext as a lookup prefix.
+ */
 @Service
 @RequiredArgsConstructor
 public class ApiKeyService {

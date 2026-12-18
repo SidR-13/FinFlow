@@ -22,6 +22,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * The payment API: create (idempotent, needs an {@code Idempotency-Key} header), read, list and
+ * refund. Creation is delegated to {@link com.finflow.service.PaymentService}, which holds the
+ * interesting logic.
+ */
 @RestController
 @RequestMapping("/api/v1/payments")
 @RequiredArgsConstructor

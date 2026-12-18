@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+/** A payment as the API returns it, including its fraud score and flags. */
 public record PaymentResponse(
     UUID id,
     UUID merchantId,

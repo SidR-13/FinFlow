@@ -9,6 +9,12 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+/**
+ * Scores a payment before it is authorized. This is a rule-based demo with two kinds of rule
+ * (amount and velocity), not a fraud model: a score of 80 or more rejects the payment. Velocity is
+ * counted in PostgreSQL, under a per-merchant advisory lock, so it must be called inside the
+ * transaction that inserts the payment.
+ */
 @Service
 @RequiredArgsConstructor
 public class FraudService {
@@ -45,7 +51,8 @@ public class FraudService {
       flags.add("VERY_HIGH_AMOUNT");
     }
 
-    // Rule 2: velocity — too many payments in the last minute.
+    // Rule 2: velocity — too many payments in the last minute. The count includes failed payments:
+    // it counts every payment row of the merchant.
     // Without the lock, simultaneous payments would not see each other's uncommitted rows.
     // Must be called inside the transaction that inserts the payment.
     paymentRepository.setLockTimeout(props.getPayments().getLockWait().toMillis() + "ms");

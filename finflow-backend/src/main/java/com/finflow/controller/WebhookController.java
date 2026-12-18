@@ -16,6 +16,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Webhook settings and event history for the signed-in merchant, and a manual retry of one event.
+ */
 @RestController
 @RequestMapping("/api/v1/webhooks")
 @RequiredArgsConstructor

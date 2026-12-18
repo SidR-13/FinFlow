@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/** Database access for ledger entries and the merchant balance. */
 public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, UUID> {
 
   List<LedgerEntry> findByPaymentId(UUID paymentId);

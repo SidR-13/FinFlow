@@ -13,6 +13,9 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Read access to the ledger: a merchant's entries, their balance, and the entries of one payment.
+ */
 @RestController
 @RequestMapping("/api/v1/ledger")
 @RequiredArgsConstructor

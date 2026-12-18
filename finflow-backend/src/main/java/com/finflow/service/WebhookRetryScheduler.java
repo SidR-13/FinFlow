@@ -14,6 +14,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+/**
+ * Sends due webhook events, one after another, every 10 seconds, and decides what happens after a
+ * failure: retry later with the configured delay, or dead-letter once the delays run out. Each
+ * event is claimed in the database just before it is sent, so two application instances cannot send
+ * the same event at the same time. Delivery is at least once: an instance that dies before saving
+ * the outcome leaves the event to be sent again.
+ */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -24,8 +31,10 @@ public class WebhookRetryScheduler {
   private final AppProperties props;
 
   /**
-   * Polls every 10 seconds for webhook events due for delivery or retry. PENDING — first attempt
-   * (enqueued with nextRetryAt = now()) FAILED — scheduled retry whose backoff window has elapsed
+   * Polls every 10 seconds for webhook events that are due. A PENDING event is a first attempt
+   * (queued with {@code nextRetryAt = now}); a FAILED event is a retry whose delay has passed.
+   *
+   * <p>Events are sent one at a time, so a slow endpoint delays the ones behind it.
    */
   @Scheduled(fixedDelayString = "${app.webhook.scheduler-interval-ms:10000}")
   public void processDueEvents() {

@@ -10,6 +10,7 @@ import lombok.*;
 import org.hibernate.annotations.JdbcType;
 import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 
+/** One side (debit or credit) of a double-entry ledger movement for a payment. */
 @Entity
 @Table(name = "ledger_entries")
 @Getter
