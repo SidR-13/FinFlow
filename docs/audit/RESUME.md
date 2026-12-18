@@ -33,24 +33,24 @@ At commit `155d6c5`:
 
 ## Next steps
 
-1. Owner reviews and merges the pull request.
-2. Phase 3 checkpoint.
-3. Phase 4: must include two application containers behind a proxy and the cost of the advisory lock.
+1. Owner reviews and merges the Phase 4 pull request (not merged by Claude).
+2. Phase 5 (deployment checkpoint): `V9`, the demo accounts and the demo key are decided there.
+3. Phase 4 future work, deferred by the owner: two application containers behind a proxy; cost of the lock, the
+   in-flight limit and the metrics stream; failure experiments under load. Listed in the README.
+4. Open question for the owner: payments sent with a dashboard token are not limited per minute
+   (`docs/audit/phase4/rate-limit-dashboard-token.md`); apply the limit or document it.
 
-## Phase 4 (branch `phase4/load-and-webhooks`, local, not pushed)
+## Phase 4 (branch `phase4/load-and-webhooks`)
 
-Started on top of `upgrade/evidence` because pull request 1 was still open. Push with `scripts/prepush-scan.sh --push`,
-only when told to.
-
-1. Done 2026-12-17: webhook events are claimed before they are sent (decision 0010). Both cases failed first
-   (`docs/audit/phase4/webhook-double-delivery-before.txt`). After the fix, 95 backend tests passed, and the new class
-   passed 5 more runs. **Waiting at the checkpoint.**
-2. Done 2026-12-17: webhook calls limited to 5 s in total (the old read timeout restarted on every read), event id
-   header tested, README webhook example fixed. 97 backend tests passed.
-3. Done 2026-12-17: k6 load test, 72 runs, results in `bench/results/2026-12-17-laptop/` (laptop results).
-   Decision 0011. **Waiting at the checkpoint before the two-container run.**
-4. To do: two containers behind a proxy; cost of the lock, the in-flight limit and the metrics stream; failure
-   experiments (checkpoint); Maven caching in CI.
+1. Webhook events are claimed before they are sent (decision 0010). Both cases failed first
+   (`docs/audit/phase4/webhook-double-delivery-before.txt`).
+2. Webhook calls limited to 5 s in total; event id header tested; README webhook example fixed.
+3. k6 load test (laptop results): 72 runs in `bench/results/2026-12-17-laptop/`. Decision 0011.
+4. API-key check remembered for 10 minutes (decision 0012); before and after in `bench/results/2026-12-17-after/`.
+5. Simultaneous duplicates on the final code: `bench/results/2026-12-18-duplicates/`. Five more a-unique runs at
+   100 a second: `bench/results/2026-12-18-a-unique-100-more/` (slow run did not recur; unexplained).
+6. Rate limit with dashboard tokens tested; reported, not decided.
+7. README: load results table, limitations, future work. CI: dependencies are downloaded in a retried step first.
 
 ## Open items
 
