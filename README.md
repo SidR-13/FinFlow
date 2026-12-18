@@ -300,7 +300,7 @@ Every endpoint, with request and response examples, is in [docs/API.md](docs/API
 
 ## Quick start
 
-Needs Java 21, Node.js 20 or later, and Docker.
+Needs Java 21, Node.js 20 or later, and Docker. Checked on macOS from a fresh clone (see the port notes below).
 
 ```bash
 git clone https://github.com/SidR-13/FinFlow
@@ -309,32 +309,67 @@ cd FinFlow
 # 1. PostgreSQL 16 on port 5432 and Redis 7 on port 6379
 docker compose up -d
 
-# 2. Backend configuration: copy the example, then set a real JWT secret (at least 256 bits)
+# 2. Backend configuration (application-local.yml is not committed)
 cp finflow-backend/src/main/resources/application-local.yml.example finflow-backend/src/main/resources/application-local.yml
+#    Edit it: replace the JWT secret with a random value of at least 256 bits, for example the output of
+#    openssl rand -base64 32
+```
 
-# 3. Backend on http://localhost:8080 (Flyway applies the migrations, including seed data)
+Then, in two terminals started in the `FinFlow` directory:
+
+```bash
+# Terminal 1: the backend on http://localhost:8080 (Flyway applies the migrations, including the demo data)
 cd finflow-backend
 SPRING_PROFILES_ACTIVE=local ./mvnw spring-boot:run
+```
 
-# 4. Frontend on http://localhost:5173, in a second terminal
+```bash
+# Terminal 2: the frontend on http://localhost:5173
 cd finflow-frontend
 npm install
 npm run dev
 ```
 
-If another project already uses ports 5432 or 6379, stop its containers first.
+Open http://localhost:5173 and click a demo account on the login page ([Demo accounts](#demo-accounts)).
+
+### If a port or a container name is already taken
+
+The compose file names its containers `finflow-postgres` and `finflow-redis` and publishes ports 5432 and 6379. If those are taken, put an override file next to `docker-compose.yml` instead of editing it (`!override` replaces the port list; it needs a recent Docker Compose, tested with v5.5.0):
+
+```yaml
+# docker-compose.override.yml
+services:
+  postgres:
+    container_name: my-finflow-postgres
+    ports: !override
+      - "55433:5432"
+  redis:
+    container_name: my-finflow-redis
+    ports: !override
+      - "56380:6379"
+```
+
+Compose names a project after its directory, so if a project called `finflow` is already running, clone into a directory with another name (or use `docker compose -p NAME`). Then point the backend at the new ports and, if 8080 is also taken, move it:
+
+- In `application-local.yml`: the database URL (`localhost:55433`) and the Redis `port` (`56380`).
+- Backend port: `SERVER_PORT=8082 SPRING_PROFILES_ACTIVE=local ./mvnw spring-boot:run`.
+- Frontend: `VITE_API_URL=http://localhost:8082 npm run dev`. If the frontend is not on port 5173, also start the backend with `CORS_ALLOWED_ORIGIN=http://localhost:PORT`.
+
+With those settings the backend started, the frontend answered on port 5173 and passed the browser's CORS check, a login request with the demo account returned 200, and a payment sent twice with one `Idempotency-Key` returned the same payment both times. The login page itself was not clicked through in this check.
 
 <details>
-<summary>PowerShell</summary>
+<summary>PowerShell (not re-run in this check)</summary>
 
 ```powershell
 docker-compose up -d
 cd finflow-backend/src/main/resources
 cp application-local.yml.example application-local.yml
 cd ../../..
+# in one terminal
+cd finflow-backend
 $env:SPRING_PROFILES_ACTIVE="local"
 .\mvnw spring-boot:run
-# second terminal
+# in another terminal, from the FinFlow directory
 cd finflow-frontend
 npm install
 npm run dev
@@ -342,6 +377,8 @@ npm run dev
 </details>
 
 On macOS, `./dev.sh start` starts the infrastructure, backend and frontend (frontend on port 5174); `./dev.sh stop` stops only processes started from this repository.
+
+---
 
 ## Local development reference
 
