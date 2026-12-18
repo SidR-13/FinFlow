@@ -1,7 +1,17 @@
 import { createHmac, randomBytes } from 'node:crypto'
 import { execFileSync, spawn } from 'node:child_process'
 import { createServer, type Server } from 'node:http'
-import { test, expect, settled, shot, demoLogin, nav, onPage, createPayment, STREAM_CANCELLED } from './fixtures'
+import {
+  test,
+  expect,
+  settled,
+  shot,
+  demoLogin,
+  nav,
+  onPage,
+  createPayment,
+  STREAM_CANCELLED,
+} from './fixtures'
 
 const RECEIVER_PORT = 4599
 const SECRET = randomBytes(24).toString('hex')
@@ -13,7 +23,11 @@ test.beforeAll(async () => {
     let body = ''
     req.on('data', (c) => (body += c))
     req.on('end', () => {
-      received.push({ body, signature: String(req.headers['x-finflow-signature']), delivery: String(req.headers['x-finflow-delivery']) })
+      received.push({
+        body,
+        signature: String(req.headers['x-finflow-signature']),
+        delivery: String(req.headers['x-finflow-delivery']),
+      })
       res.end('ok')
     })
   })
@@ -21,7 +35,8 @@ test.beforeAll(async () => {
 })
 test.afterAll(() => receiver.close())
 
-const usd = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100)
+const usd = (cents: number) =>
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100)
 const stamp = () => Date.now().toString(36)
 
 test('01 login with demo button, sign out, signed-out redirect', async ({ watch, page }) => {
@@ -53,8 +68,20 @@ test('01 login with demo button, sign out, signed-out redirect', async ({ watch,
   // Each refused request redirects, so a second one cancels the first redirect and its sibling request.
   watch.expectProblem(/^requestfailed: GET \S+\/login net::ERR_ABORTED$/)
   watch.expectProblem(/^requestfailed: GET \S+\/api\/v1\/payments\?\S+ net::ERR_ABORTED$/)
-  await page.evaluate(() => localStorage.setItem('finflow-auth', JSON.stringify(
-    { state: { token: 'no-longer-valid', merchantId: 'x', email: 'demo@finflow.dev', name: 'Demo Corp' }, version: 0 })))
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'finflow-auth',
+      JSON.stringify({
+        state: {
+          token: 'no-longer-valid',
+          merchantId: 'x',
+          email: 'demo@finflow.dev',
+          name: 'Demo Corp',
+        },
+        version: 0,
+      }),
+    ),
+  )
   await page.goto('/payments')
   await expect(page).toHaveURL(/\/login$/)
 })
@@ -91,7 +118,9 @@ test('02 webhooks: save URL and secret, events list, retry', async ({ watch, pag
   await expect(row).toContainText('Delivered')
   const delivery = received.find((d) => d.body.includes(payment.id))
   expect(delivery, 'the local receiver got the retried event').toBeTruthy()
-  expect(delivery!.signature).toBe('sha256=' + createHmac('sha256', SECRET).update(delivery!.body).digest('hex'))
+  expect(delivery!.signature).toBe(
+    'sha256=' + createHmac('sha256', SECRET).update(delivery!.body).digest('hex'),
+  )
   await shot(page, '02c-webhooks-retried')
 })
 
@@ -99,17 +128,31 @@ test('03 dashboard: cards, charts, refresh, card links', async ({ page }) => {
   const overview = page.waitForResponse((r) => r.url().includes('/api/v1/metrics/overview'))
   await demoLogin(page)
   const m = await (await overview).json()
-  const card = (label: string) => page.locator('main').getByText(label, { exact: true }).first().locator('xpath=ancestor::div[contains(@class,"rounded")][1]')
+  const card = (label: string) =>
+    page
+      .locator('main')
+      .getByText(label, { exact: true })
+      .first()
+      .locator('xpath=ancestor::div[contains(@class,"rounded")][1]')
   await expect(card('Total Volume')).toContainText(usd(m.totalVolumeCents))
   await expect(card('Successful')).toContainText(m.successfulPayments.toLocaleString('en-US'))
   await expect(card('Failed')).toContainText(m.failedPayments.toLocaleString('en-US'))
   await expect(card('Fraud Alerts')).toContainText(m.fraudAlerts.toLocaleString('en-US'))
   await expect(page.locator('.recharts-surface').first()).toBeVisible()
-  expect.soft(await page.locator('.recharts-rectangle, .recharts-area-area, .recharts-line-curve, .recharts-sector').count(), 'chart marks').toBeGreaterThan(0)
+  expect
+    .soft(
+      await page
+        .locator('.recharts-rectangle, .recharts-area-area, .recharts-line-curve, .recharts-sector')
+        .count(),
+      'chart marks',
+    )
+    .toBeGreaterThan(0)
   // One dot per day, and the newest day is labelled like the newest payment in the table below it.
   await expect(page.getByText('Last 100 payments, by day, before refunds')).toBeVisible()
   const recent = page.locator('table').filter({ hasText: 'Currency' })
-  const newest = (await recent.locator('tbody tr').first().locator('td').last().innerText()).split(',')[0]
+  const newest = (await recent.locator('tbody tr').first().locator('td').last().innerText()).split(
+    ',',
+  )[0]
   expect(await page.locator('.recharts-area-dot').count(), 'dots').toBeGreaterThan(0)
   await expect(page.locator('.recharts-xAxis-tick-labels')).toContainText(newest)
   await shot(page, '03-dashboard')
@@ -122,22 +165,42 @@ test('03 dashboard: cards, charts, refresh, card links', async ({ page }) => {
   // "Refunded" appears as a figure and as a row of the breakdown, and nothing refunded is "Other".
   await expect(page.locator('main').getByText('Refunded', { exact: true })).toHaveCount(2)
   await expect(page.locator('main')).toContainText(usd(m.refundedCents))
-  await expect(page.getByText('Success Rate', { exact: true }).locator('..')).toContainText(`${m.successRate.toFixed(1)}%`)
-  await expect(page.getByText('Success Rate', { exact: true }).locator('../..')).toContainText('Includes refunded payments')
-  expect(m.successRate).toBeCloseTo(((m.successfulPayments + m.refundedPayments) / m.totalPayments) * 100, 6)
-  expect(m.totalPayments - m.successfulPayments - m.failedPayments - m.refundedPayments, 'pending or other').toBe(
-    await page.evaluate(async () => Number(Array.from(document.querySelectorAll('main span'))
-      .find((e) => e.textContent === 'Pending / Other')!.nextElementSibling!.firstElementChild!.textContent)))
+  await expect(page.getByText('Success Rate', { exact: true }).locator('..')).toContainText(
+    `${m.successRate.toFixed(1)}%`,
+  )
+  await expect(page.getByText('Success Rate', { exact: true }).locator('../..')).toContainText(
+    'Includes refunded payments',
+  )
+  expect(m.successRate).toBeCloseTo(
+    ((m.successfulPayments + m.refundedPayments) / m.totalPayments) * 100,
+    6,
+  )
+  expect(
+    m.totalPayments - m.successfulPayments - m.failedPayments - m.refundedPayments,
+    'pending or other',
+  ).toBe(
+    await page.evaluate(async () =>
+      Number(
+        Array.from(document.querySelectorAll('main span')).find(
+          (e) => e.textContent === 'Pending / Other',
+        )!.nextElementSibling!.firstElementChild!.textContent,
+      ),
+    ),
+  )
 
   // Partially refunded payments count as successful, so that list shows both.
-  for (const [label, url, badges] of [['Successful', /status=SUCCEEDED/, ['Succeeded', 'Partial Refund']], ['Failed', /status=FAILED/, ['Failed']]] as const) {
+  for (const [label, url, badges] of [
+    ['Successful', /status=SUCCEEDED/, ['Succeeded', 'Partial Refund']],
+    ['Failed', /status=FAILED/, ['Failed']],
+  ] as const) {
     await nav(page, 'Dashboard')
     await settled(page)
     await card(label).click()
     await expect(page).toHaveURL(url)
     await onPage(page, 'Payments')
     await settled(page)
-    for (const text of await page.locator('tbody tr td:nth-child(4)').allInnerTexts()) expect(badges).toContain(text)
+    for (const text of await page.locator('tbody tr td:nth-child(4)').allInnerTexts())
+      expect(badges).toContain(text)
   }
   await nav(page, 'Dashboard')
   await settled(page)
@@ -168,11 +231,15 @@ test('04 payments: filters, paging, detail page, browser Back', async ({ page })
     const { content } = await (await listed).json()
     await settled(page)
     if (content.length === 0) {
-      await expect(page.getByText(`No payments found with status ${tab.toLowerCase()}.`)).toBeVisible()
+      await expect(
+        page.getByText(`No payments found with status ${tab.toLowerCase()}.`),
+      ).toBeVisible()
     } else {
       await expect(page.locator('tbody tr')).toHaveCount(content.length)
       const allowed = tab === 'Succeeded' ? ['Succeeded', 'Partial Refund'] : [tab]
-      if (tab !== 'All') for (const text of await page.locator('tbody tr td:nth-child(4)').allInnerTexts()) expect(allowed).toContain(text)
+      if (tab !== 'All')
+        for (const text of await page.locator('tbody tr td:nth-child(4)').allInnerTexts())
+          expect(allowed).toContain(text)
     }
   }
   const pager = page.getByText(/page \d+ of \d+/)
@@ -250,7 +317,11 @@ test('07 ledger and balance', async ({ page }) => {
   const before = await balance(page)
   const payment = await createPayment(page, '25', `e2e balance ${stamp()}`)
   expect(await balance(page), 'balance after a $25 payment').toBe(before + 2500)
-  await page.locator('tbody tr').filter({ hasText: payment.id.slice(0, 8) }).first().click()
+  await page
+    .locator('tbody tr')
+    .filter({ hasText: payment.id.slice(0, 8) })
+    .first()
+    .click()
   await expect(page).toHaveURL(new RegExp(payment.id))
   await settled(page)
   await page.getByRole('button', { name: 'Issue Refund' }).click()
@@ -281,15 +352,21 @@ test('08 API keys: generate, copy, dismiss, revoke', async ({ watch, page, conte
   await expect(page.locator('code')).toHaveCount(0)
 
   // Revoke only the key this test made.
-  const prefixes = (await rows.locator('td:first-child').allInnerTexts()).map((t) => t.replace(/•+/g, '').trim())
+  const prefixes = (await rows.locator('td:first-child').allInnerTexts()).map((t) =>
+    t.replace(/•+/g, '').trim(),
+  )
   const mine = prefixes.findIndex((p) => key.startsWith(p))
   expect(mine, 'the new key is listed').toBeGreaterThanOrEqual(0)
   const prefix = prefixes[mine]
   await rows.nth(mine).getByRole('button', { name: 'Revoke' }).click()
-  await expect(rows.filter({ hasText: prefix }).getByRole('button', { name: 'Revoke' })).toHaveCount(0)
+  await expect(
+    rows.filter({ hasText: prefix }).getByRole('button', { name: 'Revoke' }),
+  ).toHaveCount(0)
   await page.reload()
   await settled(page)
-  await expect(rows.filter({ hasText: prefix }).getByRole('button', { name: 'Revoke' })).toHaveCount(0)
+  await expect(
+    rows.filter({ hasText: prefix }).getByRole('button', { name: 'Revoke' }),
+  ).toHaveCount(0)
   await shot(page, '08b-key-revoked')
 })
 
@@ -312,7 +389,20 @@ test('09 a $50,000 payment fails and appears under Fraud Alerts', async ({ page 
 })
 
 const psql = (sql: string) =>
-  execFileSync('docker', ['exec', 'finflow-postgres', 'psql', '-U', 'finflow', '-d', 'finflow', '-At', '-c', sql]).toString().trim()
+  execFileSync('docker', [
+    'exec',
+    'finflow-postgres',
+    'psql',
+    '-U',
+    'finflow',
+    '-d',
+    'finflow',
+    '-At',
+    '-c',
+    sql,
+  ])
+    .toString()
+    .trim()
 
 test('10 the 429 message appears after about 3 seconds', async ({ page, watch }, testInfo) => {
   watch.expectProblem(/^http 429: POST .*\/api\/v1\/payments$/)
@@ -325,22 +415,48 @@ test('10 the 429 message appears after about 3 seconds', async ({ page, watch },
   await page.getByLabel('Amount').fill('25')
   await page.getByLabel('Description').fill(description)
 
-  const lock = spawn('docker', ['exec', 'finflow-postgres', 'psql', '-U', 'finflow', '-d', 'finflow', '-c',
-    "SELECT pg_advisory_lock(hashtextextended(id::text, 0)), pg_sleep(60) FROM merchants WHERE email = 'demo@finflow.dev';"],
-    { stdio: 'ignore' })
+  const lock = spawn(
+    'docker',
+    [
+      'exec',
+      'finflow-postgres',
+      'psql',
+      '-U',
+      'finflow',
+      '-d',
+      'finflow',
+      '-c',
+      "SELECT pg_advisory_lock(hashtextextended(id::text, 0)), pg_sleep(60) FROM merchants WHERE email = 'demo@finflow.dev';",
+    ],
+    { stdio: 'ignore' },
+  )
   try {
-    await expect.poll(() => psql("SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND granted")).toBe('1')
+    await expect
+      .poll(() => psql("SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND granted"))
+      .toBe('1')
     const started = Date.now()
     await page.getByRole('button', { name: 'Create Payment' }).click()
-    await expect(page.getByText('Too many payments are being processed for your account. This one was not created.')).toBeVisible({ timeout: 10_000 })
+    await expect(
+      page.getByText(
+        'Too many payments are being processed for your account. This one was not created.',
+      ),
+    ).toBeVisible({ timeout: 10_000 })
     const seconds = (Date.now() - started) / 1000
-    testInfo.annotations.push({ type: 'seconds until the message', description: seconds.toFixed(2) })
+    testInfo.annotations.push({
+      type: 'seconds until the message',
+      description: seconds.toFixed(2),
+    })
     expect(seconds).toBeGreaterThan(2.5)
     expect(seconds).toBeLessThan(4.5)
     await shot(page, '10a-busy-message')
-    expect(psql(`SELECT count(*) FROM payments WHERE description = '${description}'`), 'nothing was created').toBe('0')
+    expect(
+      psql(`SELECT count(*) FROM payments WHERE description = '${description}'`),
+      'nothing was created',
+    ).toBe('0')
   } finally {
-    psql("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE query LIKE '%pg_sleep(60)%' AND pid <> pg_backend_pid()")
+    psql(
+      "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE query LIKE '%pg_sleep(60)%' AND pid <> pg_backend_pid()",
+    )
     lock.kill()
   }
   // "Wait a few seconds and try again" must work.

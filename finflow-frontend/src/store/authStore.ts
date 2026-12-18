@@ -17,10 +17,8 @@ export const useAuthStore = create<AuthState>()(
       merchantId: null,
       email: null,
       name: null,
-      setAuth: (token, merchantId, email, name) =>
-        set({ token, merchantId, email, name }),
-      clearAuth: () =>
-        set({ token: null, merchantId: null, email: null, name: null }),
+      setAuth: (token, merchantId, email, name) => set({ token, merchantId, email, name }),
+      clearAuth: () => set({ token: null, merchantId: null, email: null, name: null }),
     }),
     { name: 'finflow-auth' },
   ),

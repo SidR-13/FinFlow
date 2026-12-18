@@ -30,8 +30,12 @@ export function LedgerPage() {
     }
   }, [page])
 
-  useEffect(() => { document.title = 'Ledger — FinFlow' }, [])
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    document.title = 'Ledger — FinFlow'
+  }, [])
+  useEffect(() => {
+    load()
+  }, [load])
 
   return (
     <div className="page-enter">
@@ -42,13 +46,19 @@ export function LedgerPage() {
         </div>
         {loading ? (
           <div className="mt-1 h-10 w-36 bg-slate-100 rounded-lg animate-pulse" />
-        ) : balance && (
-          <div className="mt-1 text-right">
-            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">Net Balance</p>
-            <p className={`text-3xl font-bold tabular tracking-tight ${balance.balanceCents >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-              {formatCurrency(balance.balanceCents, balance.currency)}
-            </p>
-          </div>
+        ) : (
+          balance && (
+            <div className="mt-1 text-right">
+              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">
+                Net Balance
+              </p>
+              <p
+                className={`text-3xl font-bold tabular tracking-tight ${balance.balanceCents >= 0 ? 'text-emerald-600' : 'text-red-600'}`}
+              >
+                {formatCurrency(balance.balanceCents, balance.currency)}
+              </p>
+            </div>
+          )
         )}
       </div>
 
@@ -97,8 +107,12 @@ export function LedgerPage() {
                       e.entryType === 'CREDIT' ? 'bg-emerald-50/40' : 'bg-red-50/30'
                     }`}
                   >
-                    <td className="px-6 py-3.5 tabular text-slate-500 text-xs">{truncateId(e.paymentId)}</td>
-                    <td className="px-6 py-3.5 text-slate-700 text-sm font-medium">{e.accountType.replace(/_/g, ' ')}</td>
+                    <td className="px-6 py-3.5 tabular text-slate-500 text-xs">
+                      {truncateId(e.paymentId)}
+                    </td>
+                    <td className="px-6 py-3.5 text-slate-700 text-sm font-medium">
+                      {e.accountType.replace(/_/g, ' ')}
+                    </td>
                     <td className="px-6 py-3.5">
                       <span
                         className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${
@@ -114,7 +128,9 @@ export function LedgerPage() {
                       {formatCurrency(e.amount, e.currency)}
                     </td>
                     <td className="px-6 py-3.5 text-slate-400 text-xs">{e.currency}</td>
-                    <td className="px-6 py-3.5 text-slate-400 text-xs">{formatDate(e.createdAt)}</td>
+                    <td className="px-6 py-3.5 text-slate-400 text-xs">
+                      {formatDate(e.createdAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

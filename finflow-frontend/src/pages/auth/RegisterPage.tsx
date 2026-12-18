@@ -66,9 +66,7 @@ export function RegisterPage() {
 
         <div className="space-y-10">
           <div className="space-y-3">
-            <h1 className="text-3xl font-bold text-white leading-snug">
-              Start accepting payments
-            </h1>
+            <h1 className="text-3xl font-bold text-white leading-snug">Start accepting payments</h1>
             <p className="text-slate-400 text-base leading-relaxed">
               Join thousands of merchants processing payments with FinFlow. Get up and running in
               minutes.

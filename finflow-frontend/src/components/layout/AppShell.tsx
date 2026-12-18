@@ -34,16 +34,18 @@ export function AppShell() {
   }
 
   const initials = name
-    ? name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
+    ? name
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2)
     : '??'
 
   return (
     <div className="flex h-screen bg-[#f8fafc]">
       {/* Sidebar */}
-      <aside
-        className="w-60 flex-shrink-0 flex flex-col"
-        style={{ backgroundColor: '#0f1117' }}
-      >
+      <aside className="w-60 flex-shrink-0 flex flex-col" style={{ backgroundColor: '#0f1117' }}>
         {/* Logo */}
         <div className="px-5 py-5 border-b border-white/[0.06]">
           <div className="flex items-center gap-2.5">
@@ -102,15 +104,7 @@ export function AppShell() {
   )
 }
 
-function SidebarLink({
-  to,
-  label,
-  Icon,
-}: {
-  to: string
-  label: string
-  Icon: React.ElementType
-}) {
+function SidebarLink({ to, label, Icon }: { to: string; label: string; Icon: React.ElementType }) {
   return (
     <NavLink
       to={to}
@@ -133,9 +127,7 @@ function SidebarLink({
             )}
           />
           <span className="flex-1">{label}</span>
-          {isActive && (
-            <ChevronRight size={12} className="text-indigo-500/60" />
-          )}
+          {isActive && <ChevronRight size={12} className="text-indigo-500/60" />}
         </>
       )}
     </NavLink>

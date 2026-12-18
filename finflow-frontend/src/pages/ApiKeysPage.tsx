@@ -21,15 +21,22 @@ export function ApiKeysPage() {
       setKeys(result)
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } })?.response?.status
-      const msg = (err as { response?: { data?: { error?: string; message?: string } } })?.response?.data
-      setError(`Failed to load API keys (HTTP ${status ?? 'network error'}). ${msg?.error ?? msg?.message ?? ''}`.trim())
+      const msg = (err as { response?: { data?: { error?: string; message?: string } } })?.response
+        ?.data
+      setError(
+        `Failed to load API keys (HTTP ${status ?? 'network error'}). ${msg?.error ?? msg?.message ?? ''}`.trim(),
+      )
     } finally {
       setLoading(false)
     }
   }, [])
 
-  useEffect(() => { document.title = 'API Keys — FinFlow' }, [])
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    document.title = 'API Keys — FinFlow'
+  }, [])
+  useEffect(() => {
+    load()
+  }, [load])
 
   async function handleCreate() {
     setCreating(true)
@@ -96,7 +103,8 @@ export function ApiKeysPage() {
               <p className="text-sm font-bold text-white">New API Key Generated</p>
             </div>
             <p className="text-xs text-slate-400 mb-4 ml-5">
-              This key is shown <span className="text-amber-400 font-semibold">only once</span>. Copy it now — it cannot be retrieved again.
+              This key is shown <span className="text-amber-400 font-semibold">only once</span>.
+              Copy it now — it cannot be retrieved again.
             </p>
             <div className="flex items-center gap-3">
               <code className="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-4 py-3 text-sm tabular text-emerald-400 break-all font-mono leading-relaxed">
@@ -139,7 +147,10 @@ export function ApiKeysPage() {
             <div className="py-16 flex flex-col items-center gap-2 text-slate-400">
               <Key size={32} className="text-slate-200" />
               <p className="text-sm font-medium">No API keys for this account.</p>
-              <p className="text-xs text-slate-300">Click <strong className="text-slate-400">New Key</strong> to generate your first key.</p>
+              <p className="text-xs text-slate-300">
+                Click <strong className="text-slate-400">New Key</strong> to generate your first
+                key.
+              </p>
             </div>
           ) : (
             <table className="w-full text-sm">
@@ -156,7 +167,8 @@ export function ApiKeysPage() {
                 {keys.map((k) => (
                   <tr key={k.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-6 py-3.5 tabular text-slate-900 text-sm font-semibold font-mono">
-                      {k.prefix}<span className="text-slate-400">•••</span>
+                      {k.prefix}
+                      <span className="text-slate-400">•••</span>
                     </td>
                     <td className="px-6 py-3.5">
                       <span
@@ -172,7 +184,9 @@ export function ApiKeysPage() {
                     <td className="px-6 py-3.5 text-slate-400 text-xs">
                       {k.lastUsedAt ? formatDate(k.lastUsedAt) : 'Never'}
                     </td>
-                    <td className="px-6 py-3.5 text-slate-400 text-xs">{formatDate(k.createdAt)}</td>
+                    <td className="px-6 py-3.5 text-slate-400 text-xs">
+                      {formatDate(k.createdAt)}
+                    </td>
                     <td className="px-6 py-3.5">
                       {k.active && (
                         <button

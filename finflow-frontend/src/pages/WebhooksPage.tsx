@@ -1,12 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { ChevronLeft, ChevronRight, RotateCw, Webhook } from 'lucide-react'
 import { formatDate, truncateId } from '@/lib/formatters'
-import {
-  listWebhookEvents,
-  retryWebhookEvent,
-  configWebhook,
-  type WebhookEvent,
-} from '@/lib/api'
+import { listWebhookEvents, retryWebhookEvent, configWebhook, type WebhookEvent } from '@/lib/api'
 import { WebhookStatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -42,8 +37,12 @@ export function WebhooksPage() {
     }
   }, [page])
 
-  useEffect(() => { document.title = 'Webhooks — FinFlow' }, [])
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    document.title = 'Webhooks — FinFlow'
+  }, [])
+  useEffect(() => {
+    load()
+  }, [load])
 
   async function handleRetry(id: string) {
     setRetrying(id)
@@ -84,7 +83,9 @@ export function WebhooksPage() {
         {/* Config form */}
         <div className="bg-white rounded-xl border border-border shadow-sm p-6">
           <h2 className="text-sm font-bold text-slate-900 mb-1">Webhook Configuration</h2>
-          <p className="text-xs text-slate-400 mb-5">Events will be signed with HMAC-SHA256 using your secret.</p>
+          <p className="text-xs text-slate-400 mb-5">
+            Events will be signed with HMAC-SHA256 using your secret.
+          </p>
 
           {configSuccess && (
             <div className="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 text-xs font-medium">
@@ -124,7 +125,12 @@ export function WebhooksPage() {
               />
             </div>
             <div className="col-span-2 flex justify-end">
-              <Button type="submit" size="sm" disabled={configSaving} className="shadow-sm shadow-indigo-200">
+              <Button
+                type="submit"
+                size="sm"
+                disabled={configSaving}
+                className="shadow-sm shadow-indigo-200"
+              >
                 {configSaving ? 'Saving...' : 'Save Configuration'}
               </Button>
             </div>
@@ -175,7 +181,9 @@ export function WebhooksPage() {
               <tbody className="divide-y divide-border">
                 {events.map((e) => (
                   <tr key={e.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-6 py-3.5 text-slate-700 text-xs font-semibold">{e.eventType}</td>
+                    <td className="px-6 py-3.5 text-slate-700 text-xs font-semibold">
+                      {e.eventType}
+                    </td>
                     <td className="px-6 py-3.5 tabular text-slate-400 text-xs">
                       {truncateId(e.paymentId)}
                     </td>
@@ -185,7 +193,9 @@ export function WebhooksPage() {
                     <td className="px-6 py-3.5 text-right tabular text-slate-500 text-xs font-medium">
                       {e.attempts}
                     </td>
-                    <td className="px-6 py-3.5 text-slate-400 text-xs">{formatDate(e.createdAt)}</td>
+                    <td className="px-6 py-3.5 text-slate-400 text-xs">
+                      {formatDate(e.createdAt)}
+                    </td>
                     <td className="px-6 py-3.5">
                       {(e.status === 'FAILED' || e.status === 'DEAD_LETTER') && (
                         <button
@@ -193,10 +203,7 @@ export function WebhooksPage() {
                           disabled={retrying === e.id}
                           className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-md border border-indigo-200 transition-colors disabled:opacity-50"
                         >
-                          <RotateCw
-                            size={11}
-                            className={retrying === e.id ? 'animate-spin' : ''}
-                          />
+                          <RotateCw size={11} className={retrying === e.id ? 'animate-spin' : ''} />
                           Retry
                         </button>
                       )}

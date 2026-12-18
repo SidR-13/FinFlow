@@ -10,5 +10,6 @@ test('a refused login does not: there is no session yet, and the error must stay
 })
 
 test('other failures do not', () => {
-  for (const status of [403, 429, 500, undefined]) expect(endsSession(status, '/api/v1/payments')).toBe(false)
+  for (const status of [403, 429, 500, undefined])
+    expect(endsSession(status, '/api/v1/payments')).toBe(false)
 })

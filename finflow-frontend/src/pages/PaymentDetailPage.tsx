@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, AlertTriangle, CheckCircle2, Clock, XCircle, RefreshCw, Banknote } from 'lucide-react'
+import {
+  ArrowLeft,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  RefreshCw,
+  Banknote,
+} from 'lucide-react'
 import { formatCurrency, formatDate } from '@/lib/formatters'
 import {
   getPayment,
@@ -109,7 +117,9 @@ export function PaymentDetailPage() {
         {/* Hero amount card */}
         <div className="bg-white rounded-xl border border-border shadow-sm p-6 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">Payment Amount</p>
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">
+              Payment Amount
+            </p>
             <p className="text-5xl font-bold text-slate-900 tabular tracking-tight">
               {formatCurrency(payment.amount, payment.currency)}
             </p>
@@ -232,9 +242,11 @@ export function PaymentDetailPage() {
 
 function FraudGauge({ score }: { score: number }) {
   const color =
-    score >= 80 ? { bg: 'bg-red-500', ring: '#ef4444', label: 'High' } :
-    score >= 50 ? { bg: 'bg-amber-500', ring: '#f59e0b', label: 'Med' } :
-                  { bg: 'bg-emerald-500', ring: '#10b981', label: 'Low' }
+    score >= 80
+      ? { bg: 'bg-red-500', ring: '#ef4444', label: 'High' }
+      : score >= 50
+        ? { bg: 'bg-amber-500', ring: '#f59e0b', label: 'Med' }
+        : { bg: 'bg-emerald-500', ring: '#10b981', label: 'Low' }
 
   const radius = 30
   const circumference = 2 * Math.PI * radius
@@ -260,7 +272,9 @@ function FraudGauge({ score }: { score: number }) {
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-xl font-bold text-slate-900 tabular leading-none">{score}</span>
-          <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">{color.label}</span>
+          <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-wide mt-0.5">
+            {color.label}
+          </span>
         </div>
       </div>
     </div>
@@ -268,8 +282,14 @@ function FraudGauge({ score }: { score: number }) {
 }
 
 const STATUS_STEPS: { status: PaymentStatus[]; label: string }[] = [
-  { status: ['PENDING', 'PROCESSING', 'SUCCEEDED', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED'], label: 'Initiated' },
-  { status: ['PROCESSING', 'SUCCEEDED', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED'], label: 'Processing' },
+  {
+    status: ['PENDING', 'PROCESSING', 'SUCCEEDED', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED'],
+    label: 'Initiated',
+  },
+  {
+    status: ['PROCESSING', 'SUCCEEDED', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED'],
+    label: 'Processing',
+  },
   { status: ['SUCCEEDED', 'REFUNDED', 'PARTIALLY_REFUNDED'], label: 'Succeeded' },
 ]
 
@@ -281,23 +301,26 @@ function StatusTimeline({ status }: { status: PaymentStatus }) {
       {STATUS_STEPS.map((step, i) => {
         const active = step.status.includes(status)
         const isLast = i === STATUS_STEPS.length - 1
-        const dotColor = isFailed && i === 2 ? 'bg-red-200 border-red-200' :
-                         active ? 'bg-indigo-600 border-indigo-600' :
-                         'bg-white border-slate-300'
-        const lineColor = isFailed && i >= 1 ? 'bg-red-200' :
-                          active && !isLast ? 'bg-indigo-600' : 'bg-slate-200'
+        const dotColor =
+          isFailed && i === 2
+            ? 'bg-red-200 border-red-200'
+            : active
+              ? 'bg-indigo-600 border-indigo-600'
+              : 'bg-white border-slate-300'
+        const lineColor =
+          isFailed && i >= 1 ? 'bg-red-200' : active && !isLast ? 'bg-indigo-600' : 'bg-slate-200'
 
         return (
           <div key={i} className="flex items-center">
             <div className="flex flex-col items-center gap-1">
               <div className={`w-3 h-3 rounded-full border-2 transition-colors ${dotColor}`} />
-              <span className={`text-[9px] font-semibold whitespace-nowrap ${active && !isFailed ? 'text-indigo-600' : 'text-slate-400'}`}>
+              <span
+                className={`text-[9px] font-semibold whitespace-nowrap ${active && !isFailed ? 'text-indigo-600' : 'text-slate-400'}`}
+              >
                 {isFailed && i === 2 ? 'Failed' : step.label}
               </span>
             </div>
-            {!isLast && (
-              <div className={`w-12 h-0.5 -mt-3.5 ${lineColor} transition-colors`} />
-            )}
+            {!isLast && <div className={`w-12 h-0.5 -mt-3.5 ${lineColor} transition-colors`} />}
           </div>
         )
       })}
@@ -325,7 +348,9 @@ function Field({
 }) {
   return (
     <div>
-      <dt className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1.5">{label}</dt>
+      <dt className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1.5">
+        {label}
+      </dt>
       <dd className={`text-sm text-slate-900 ${mono ? 'tabular font-medium' : ''}`}>{value}</dd>
     </div>
   )
@@ -351,9 +376,7 @@ function RefundModal({
     e.preventDefault()
     const dollars = parseFloat(amountStr)
     if (isNaN(dollars) || dollars <= 0 || dollars > maxDollars) {
-      setError(
-        `Amount must be between $0.01 and ${formatCurrency(refundable, payment.currency)}.`,
-      )
+      setError(`Amount must be between $0.01 and ${formatCurrency(refundable, payment.currency)}.`)
       return
     }
     const cents = Math.round(dollars * 100)
@@ -425,7 +448,9 @@ function RefundModal({
                 <span className="flex items-center gap-1.5">
                   <RefreshCw size={12} className="animate-spin" /> Processing…
                 </span>
-              ) : 'Confirm Refund'}
+              ) : (
+                'Confirm Refund'
+              )}
             </Button>
           </div>
         </form>

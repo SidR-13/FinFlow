@@ -59,7 +59,9 @@ async function read(body: ReadableStream<Uint8Array>) {
       if (!line.startsWith('data:')) continue
       try {
         useLiveMetrics.setState({ metrics: JSON.parse(line.slice(5).trim()) as MetricsOverview })
-      } catch { /* ignore a malformed event */ }
+      } catch {
+        /* ignore a malformed event */
+      }
     }
   }
 }

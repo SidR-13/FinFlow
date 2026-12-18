@@ -44,12 +44,7 @@ export interface MetricsOverview {
 }
 
 export type PaymentStatus =
-  | 'PENDING'
-  | 'PROCESSING'
-  | 'SUCCEEDED'
-  | 'FAILED'
-  | 'REFUNDED'
-  | 'PARTIALLY_REFUNDED'
+  'PENDING' | 'PROCESSING' | 'SUCCEEDED' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED'
 
 export interface Payment {
   id: string
@@ -116,11 +111,7 @@ export async function getLedgerForPayment(id: string): Promise<LedgerEntry[]> {
   return data
 }
 
-export async function refundPayment(
-  id: string,
-  amount: number,
-  reason: string,
-): Promise<unknown> {
+export async function refundPayment(id: string, amount: number, reason: string): Promise<unknown> {
   const { data } = await api.post(`/api/v1/payments/${id}/refund`, { amount, reason })
   return data
 }
@@ -165,10 +156,7 @@ export interface ApiKeyCreated {
   createdAt: string
 }
 
-export async function listLedger(
-  page: number,
-  size: number,
-): Promise<SpringPage<LedgerEntry>> {
+export async function listLedger(page: number, size: number): Promise<SpringPage<LedgerEntry>> {
   const { data } = await api.get<SpringPage<LedgerEntry>>('/api/v1/ledger', {
     params: { page, size, sort: 'createdAt,desc' },
   })
@@ -176,7 +164,9 @@ export async function listLedger(
 }
 
 export async function getLedgerBalance(): Promise<{ balanceCents: number; currency: string }> {
-  const { data } = await api.get<{ balanceCents: number; currency: string }>('/api/v1/ledger/balance')
+  const { data } = await api.get<{ balanceCents: number; currency: string }>(
+    '/api/v1/ledger/balance',
+  )
   return data
 }
 
