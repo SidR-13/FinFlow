@@ -252,7 +252,7 @@ It prints the three counts and exits 1 if any is not 0. Results over each set of
 
 ## Tests and CI
 
-Counts as of this commit:
+Counts as of this commit ([saved output](docs/audit/phase4/test-counts.txt); the browser checks are in [docs/audit/e2e/run.txt](docs/audit/e2e/run.txt)):
 
 | Suite | Count | How to run |
 |---|---|---|
