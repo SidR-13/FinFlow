@@ -1,7 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-16. Branch `upgrade/evidence`, pushed, pull request 1 open against `master` and not merged. The upgrade brief is kept locally and is not committed
-(it is listed in `.git/info/exclude`).
+Updated 2026-12-18. Pull requests 1 and 2 are merged into `master`. Phases 0 to 4 are done; the README rewrite is on `polish/readme`.
 
 ## Working rules
 

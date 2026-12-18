@@ -46,13 +46,12 @@ grep -q " $expected commits scanned" "$work/gitleaks.log" || fail "expected $exp
 
 # 3. Local paths and personal strings in what would be new on the remote: added lines in every
 #    commit, and commit messages. The [x] brackets stop this file from matching itself.
+#    Names of private local files go in .git/info/prepush-patterns (one regex per line, never committed).
 git log "$sha" --not --remotes=origin --format='%B' -p --no-color >"$work/outgoing"
 grep -v '^-' "$work/outgoing" >"$work/added" || true
 {
   echo '/Users/[A-Za-z]'
   echo '/var/[f]olders/'
-  echo 'Upgrade[_]Brief'
-  echo 'Interview[-]Guide'
   cat "$(git rev-parse --git-dir)/info/prepush-patterns" 2>/dev/null || true
 } | grep -v '^[[:space:]]*$' >"$work/patterns"
 status=0

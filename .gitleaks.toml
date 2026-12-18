@@ -2,9 +2,11 @@
 [extend]
 useDefault = true
 
-# The example response for "Generate API key" in the README. It is not a real key.
+# This entry exists only because the string below is in old commits (it was the example response for
+# "Generate API key" in the first README, and it is still in the history of docs/API.md). The current files
+# use an obvious placeholder instead. Removing the entry makes the full-history scan fail on those old commits.
 # Only this exact value. Do not add a `paths` entry: gitleaks then skips the whole file, even with condition = "AND".
 [[allowlists]]
-description = "README example API response"
+description = "Example API response in old commits"
 regexTarget = "secret"
 regexes = ['''^pk_live_b_RShWUC4\-jsHP\.\.\.$''']

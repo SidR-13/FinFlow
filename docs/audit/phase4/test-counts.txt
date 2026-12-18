@@ -1,0 +1,47 @@
+# Test counts on 2026-12-18, laptop, tree of commit 4cdc577 (Maven and Playwright output, test-class lines only)
+
+## cd finflow-backend && ./mvnw test
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.IdempotencyConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.RedisHangTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.FraudThresholdConfigTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.VerifiedKeyCacheTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.IdempotencyBodyMismatchTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.MerchantFloodTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.SmokeTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.SeedDataTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.LockWaitConfigTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.IdempotencyCommitTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.RefundRulesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.WebhookDoubleDeliveryTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.TimestampPrecisionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.FinflowBackendApplicationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.LedgerIntegrityTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.DashboardMetricsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.AuthFailureTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.MultiInstanceIdempotencyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.MetricsStreamTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.WebhookTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.RateLimitTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.RedisOutageTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.RefundConcurrencyTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.FraudVelocityTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.FraudWebhookTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.RefundBalanceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.IdempotencyContractTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.ApiKeyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0,  -- in com.finflow.FraudAmountTest
+[INFO] Tests run: 111, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+## cd finflow-frontend && npm test
+  ✓  1 unit/session.spec.ts:4:1 › a refused token ends the session 
+  ✓  3 unit/session.spec.ts:8:1 › a refused login does not: there is no session yet, and the error must stay on screen 
+  ✓  4 unit/session.spec.ts:12:1 › other failures do not 
+  ✓  2 unit/chart.spec.ts:14:3 › dates are not shifted in UTC 
+  ✓  5 unit/chart.spec.ts:14:3 › dates are not shifted in America/New_York 
+  ✓  6 unit/chart.spec.ts:14:3 › dates are not shifted in Pacific/Auckland 
+  ✓  7 unit/chart.spec.ts:22:1 › refunded payments stay in the volume; failed ones do not 
+  ✓  8 unit/chart.spec.ts:34:1 › empty days are filled, across a daylight saving change too 
+  8 passed 
+
+Browser checks (10 passed): see docs/audit/e2e/run.txt
