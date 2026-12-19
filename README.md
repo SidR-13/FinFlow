@@ -466,6 +466,7 @@ Click either row on the login page to auto-fill credentials and submit.
 - **Open item: responses lost in one load-test case.** In the duplicate test with 100 copies per key and dashboard tokens, about 73% of requests got no HTTP response, so only about a quarter of the keys had their response bodies checked. The loss is unexplained and not investigated. One guess, not a finding, is that the load generator's own connection handling was the cause.
 - **The balance adds amounts in all currencies together** and labels the result USD ([discrepancy D40](docs/discrepancies.md)).
 - **Webhook secrets are stored in plaintext**, and webhook URLs are not validated ([discrepancy D27](docs/discrepancies.md)).
+- **The browser check assumes the default compose container name.** Check 10 runs `docker exec finflow-postgres`, so it fails against a stack started under a different project or container name.
 
 All other open findings are listed in [docs/discrepancies.md](docs/discrepancies.md).
 
