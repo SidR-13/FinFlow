@@ -3,12 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Plus, ChevronLeft, ChevronRight, CreditCard } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatCurrency, formatDate, truncateId } from '@/lib/formatters'
-import {
-  listPayments,
-  createPayment,
-  type Payment,
-  type PaymentStatus,
-} from '@/lib/api'
+import { listPayments, createPayment, type Payment, type PaymentStatus } from '@/lib/api'
 import { PaymentStatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -31,12 +26,20 @@ function fraudScoreColor(score: number): string {
   return 'text-emerald-600'
 }
 
+/** The merchant's payments with status filters and paging, and a form to create one. */
 export function PaymentsPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(() => {
     const s = searchParams.get('status')?.toUpperCase()
-    const valid: StatusFilter[] = ['SUCCEEDED', 'PENDING', 'PROCESSING', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED']
+    const valid: StatusFilter[] = [
+      'SUCCEEDED',
+      'PENDING',
+      'PROCESSING',
+      'FAILED',
+      'REFUNDED',
+      'PARTIALLY_REFUNDED',
+    ]
     return valid.includes(s as StatusFilter) ? (s as StatusFilter) : 'ALL'
   })
   const [payments, setPayments] = useState<Payment[]>([])
@@ -51,11 +54,7 @@ export function PaymentsPage() {
     setLoading(true)
     setError(null)
     try {
-      const result = await listPayments(
-        page,
-        20,
-        statusFilter === 'ALL' ? undefined : statusFilter,
-      )
+      const result = await listPayments(page, 20, statusFilter === 'ALL' ? undefined : statusFilter)
       setPayments(result.content)
       setTotalPages(result.totalPages)
       setTotalElements(result.totalElements)
@@ -66,8 +65,12 @@ export function PaymentsPage() {
     }
   }, [page, statusFilter])
 
-  useEffect(() => { document.title = 'Payments — FinFlow' }, [])
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    document.title = 'Payments — FinFlow'
+  }, [])
+  useEffect(() => {
+    load()
+  }, [load])
 
   function handleStatusChange(s: StatusFilter) {
     setStatusFilter(s)
@@ -133,7 +136,8 @@ export function PaymentsPage() {
             <div className="py-16 flex flex-col items-center gap-2 text-slate-400">
               <CreditCard size={32} className="text-slate-200" />
               <p className="text-sm font-medium text-slate-400">
-                No payments found{statusFilter !== 'ALL' ? ` with status ${statusFilter.toLowerCase()}` : ''}.
+                No payments found
+                {statusFilter !== 'ALL' ? ` with status ${statusFilter.toLowerCase()}` : ''}.
               </p>
             </div>
           ) : (
@@ -159,7 +163,9 @@ export function PaymentsPage() {
                       i % 2 === 1 ? 'bg-slate-50/40' : '',
                     )}
                   >
-                    <td className="px-6 py-3.5 tabular text-slate-500 text-xs">{truncateId(p.id)}</td>
+                    <td className="px-6 py-3.5 tabular text-slate-500 text-xs">
+                      {truncateId(p.id)}
+                    </td>
                     <td className="px-6 py-3.5 text-right font-semibold text-slate-900 tabular">
                       {formatCurrency(p.amount, p.currency)}
                     </td>
@@ -167,13 +173,17 @@ export function PaymentsPage() {
                     <td className="px-6 py-3.5">
                       <PaymentStatusBadge status={p.status} />
                     </td>
-                    <td className={`px-6 py-3.5 text-right tabular text-xs font-semibold ${fraudScoreColor(p.fraudScore)}`}>
+                    <td
+                      className={`px-6 py-3.5 text-right tabular text-xs font-semibold ${fraudScoreColor(p.fraudScore)}`}
+                    >
                       {p.fraudScore}
                     </td>
                     <td className="px-6 py-3.5 text-slate-500 text-xs max-w-[180px] truncate">
                       {p.description ?? '—'}
                     </td>
-                    <td className="px-6 py-3.5 text-slate-400 text-xs">{formatDate(p.createdAt)}</td>
+                    <td className="px-6 py-3.5 text-slate-400 text-xs">
+                      {formatDate(p.createdAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -220,13 +230,7 @@ export function PaymentsPage() {
   )
 }
 
-function NewPaymentModal({
-  onClose,
-  onSuccess,
-}: {
-  onClose: () => void
-  onSuccess: () => void
-}) {
+function NewPaymentModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
   const [amountStr, setAmountStr] = useState('')
   const [currency, setCurrency] = useState('USD')
   const [description, setDescription] = useState('')
@@ -248,10 +252,13 @@ function NewPaymentModal({
       await createPayment(cents, currency.toUpperCase(), description, idempotencyKey)
       onSuccess()
     } catch (err: unknown) {
-      const response = (err as { response?: { status?: number; data?: { error?: string } } })?.response
+      const response = (err as { response?: { status?: number; data?: { error?: string } } })
+        ?.response
       if (response?.status === 429) {
         // The server rejects these before creating anything.
-        setError('Too many payments are being processed for your account. This one was not created. Wait a few seconds and try again.')
+        setError(
+          'Too many payments are being processed for your account. This one was not created. Wait a few seconds and try again.',
+        )
       } else {
         setError(response?.data?.error ?? 'Failed to create payment.')
       }

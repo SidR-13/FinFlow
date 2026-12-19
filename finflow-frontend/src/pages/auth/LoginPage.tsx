@@ -26,6 +26,7 @@ const FEATURES = [
   },
 ]
 
+/** Email and password login, plus buttons that sign in to the seeded demo accounts. */
 export function LoginPage() {
   const navigate = useNavigate()
   const setAuth = useAuthStore((s) => s.setAuth)
@@ -186,7 +187,9 @@ export function LoginPage() {
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 font-mono">demo@finflow.dev</p>
-                <p className="text-xs text-slate-400 mt-0.5">Full dataset — payments, fraud, ledger</p>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Full dataset — payments, fraud, ledger
+                </p>
               </button>
               <div className="border-t border-slate-100" />
               <button

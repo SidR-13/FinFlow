@@ -263,6 +263,7 @@ Counts as of this commit ([saved output](docs/audit/phase4/test-counts.txt); the
 [GitHub Actions](.github/workflows/ci.yml) runs on every pull request and push:
 
 - **Backend tests**, with Maven dependencies downloaded first in a retried step (the tests themselves are never retried).
+- **Format and lint checks**: Spotless (google-java-format) on the Java sources, and ESLint and Prettier on the frontend. `db/migration` is never formatted, because an applied migration must not change. To fix a Java failure: `cd finflow-backend && ./mvnw spotless:apply`; for the frontend: `npm run format`.
 - **Frontend build on Node 20, 22 and 26**: `npm test` and `npm run build` on each. 20 is the minimum supported version.
 - **Secret scan**: gitleaks v8.30.1 over the whole git history.
 - **Dependency scan**: Trivy 0.77.0 for HIGH and CRITICAL findings in Maven and npm. Two Java findings are accepted, each with its reason, until 2027-03-16 in [.trivyignore](.trivyignore) ([decision 0006](docs/decisions/0006-dependency-upgrades.md)).
@@ -475,6 +476,7 @@ Not done, and no claims are made about them:
 - **Two application containers behind a proxy.** Everything measured above ran one application instance.
 - **The cost of the per-merchant advisory lock, the in-flight limit and the live metrics stream**, each measured on its own.
 - **Failure experiments under load:** Redis stopped or hung, a slow database, a failing webhook endpoint.
+- **Test tidy-up found by the code-quality pass:** the `DIAG` thread-dump block in `ApiClient` is left over from a past debugging session and could go; `test-data.ps1` (Windows-only, hard-coded `D:\` path) is not referenced anywhere and could be removed or rewritten.
 
 ---
 

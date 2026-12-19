@@ -6,10 +6,7 @@ import { listFraudAlerts, type Payment } from '@/lib/api'
 import { PaymentStatusBadge } from '@/components/ui/badge'
 
 function ScoreRing({ score }: { score: number }) {
-  const color =
-    score >= 80 ? '#ef4444' :
-    score >= 50 ? '#f59e0b' :
-    '#10b981'
+  const color = score >= 80 ? '#ef4444' : score >= 50 ? '#f59e0b' : '#10b981'
 
   const radius = 14
   const circumference = 2 * Math.PI * radius
@@ -32,10 +29,7 @@ function ScoreRing({ score }: { score: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <span
-          className="text-[10px] font-bold tabular leading-none"
-          style={{ color }}
-        >
+        <span className="text-[10px] font-bold tabular leading-none" style={{ color }}>
           {score}
         </span>
       </div>
@@ -51,6 +45,7 @@ function FlagTag({ flag }: { flag: string }) {
   )
 }
 
+/** Payments whose fraud score is at or above a chosen threshold. */
 export function FraudPage() {
   const navigate = useNavigate()
   const [alerts, setAlerts] = useState<Payment[]>([])
@@ -75,8 +70,12 @@ export function FraudPage() {
     }
   }, [page])
 
-  useEffect(() => { document.title = 'Fraud Alerts — FinFlow' }, [])
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    document.title = 'Fraud Alerts — FinFlow'
+  }, [])
+  useEffect(() => {
+    load()
+  }, [load])
 
   return (
     <div className="page-enter">
@@ -109,7 +108,9 @@ export function FraudPage() {
             <div className="py-16 flex flex-col items-center gap-2 text-slate-400">
               <ShieldCheck size={32} className="text-emerald-300" />
               <p className="text-sm font-medium text-slate-400">All clear — no fraud alerts.</p>
-              <p className="text-xs text-slate-300">All transactions are within acceptable risk thresholds.</p>
+              <p className="text-xs text-slate-300">
+                All transactions are within acceptable risk thresholds.
+              </p>
             </div>
           ) : (
             <table className="w-full text-sm">
@@ -134,7 +135,9 @@ export function FraudPage() {
                     <td className="px-6 py-3.5">
                       <ScoreRing score={p.fraudScore} />
                     </td>
-                    <td className="px-6 py-3.5 tabular text-slate-500 text-xs">{truncateId(p.id)}</td>
+                    <td className="px-6 py-3.5 tabular text-slate-500 text-xs">
+                      {truncateId(p.id)}
+                    </td>
                     <td className="px-6 py-3.5 text-right font-semibold text-slate-900 tabular">
                       {formatCurrency(p.amount, p.currency)}
                     </td>
@@ -152,7 +155,9 @@ export function FraudPage() {
                         <span className="text-slate-300 text-xs">—</span>
                       )}
                     </td>
-                    <td className="px-6 py-3.5 text-slate-400 text-xs">{formatDate(p.createdAt)}</td>
+                    <td className="px-6 py-3.5 text-slate-400 text-xs">
+                      {formatDate(p.createdAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

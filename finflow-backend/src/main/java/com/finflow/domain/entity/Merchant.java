@@ -2,11 +2,11 @@ package com.finflow.domain.entity;
 
 import com.finflow.domain.Timestamps;
 import jakarta.persistence.*;
-import lombok.*;
-
 import java.time.Instant;
 import java.util.UUID;
+import lombok.*;
 
+/** A merchant account: login credentials and the webhook URL and secret. */
 @Entity
 @Table(name = "merchants")
 @Getter
@@ -16,34 +16,34 @@ import java.util.UUID;
 @AllArgsConstructor
 public class Merchant {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.UUID)
+  private UUID id;
 
-    @Column(nullable = false)
-    private String name;
+  @Column(nullable = false)
+  private String name;
 
-    @Column(nullable = false, unique = true)
-    private String email;
+  @Column(nullable = false, unique = true)
+  private String email;
 
-    @Column(name = "password_hash", nullable = false)
-    private String passwordHash;
+  @Column(name = "password_hash", nullable = false)
+  private String passwordHash;
 
-    @Column(name = "webhook_url")
-    private String webhookUrl;
+  @Column(name = "webhook_url")
+  private String webhookUrl;
 
-    @Column(name = "webhook_secret")
-    private String webhookSecret;
+  @Column(name = "webhook_secret")
+  private String webhookSecret;
 
-    @Column(nullable = false)
-    @Builder.Default
-    private boolean active = true;
+  @Column(nullable = false)
+  @Builder.Default
+  private boolean active = true;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
+  @Column(name = "created_at", nullable = false, updatable = false)
+  private Instant createdAt;
 
-    @PrePersist
-    void prePersist() {
-        createdAt = Timestamps.now();
-    }
+  @PrePersist
+  void prePersist() {
+    createdAt = Timestamps.now();
+  }
 }

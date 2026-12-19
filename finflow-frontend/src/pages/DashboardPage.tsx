@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { TrendingUp, CheckCircle, XCircle, ShieldAlert, RefreshCw, ArrowRight } from 'lucide-react'
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-} from 'recharts'
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { cn } from '@/lib/utils'
 import { CHART_PAYMENTS, dailyVolume } from '@/lib/chart'
 import { formatCurrency, formatDateShort, truncateId } from '@/lib/formatters'
-import { getMetrics, listPayments, listFraudAlerts, type MetricsOverview, type Payment } from '@/lib/api'
+import {
+  getMetrics,
+  listPayments,
+  listFraudAlerts,
+  type MetricsOverview,
+  type Payment,
+} from '@/lib/api'
 import { useLiveMetrics } from '@/lib/useMetricsStream'
 import { PaymentStatusBadge } from '@/components/ui/badge'
 
+/**
+ * Counters, a daily volume chart and the latest fraud alerts. The counters come from the live stream
+ * when it has pushed, and from a plain request until then. The chart is built from the newest
+ * payments only (see CHART_PAYMENTS).
+ */
 export function DashboardPage() {
   const navigate = useNavigate()
   const [metrics, setMetrics] = useState<MetricsOverview | null>(null)
@@ -38,8 +42,12 @@ export function DashboardPage() {
     }
   }
 
-  useEffect(() => { document.title = 'Dashboard — FinFlow' }, [])
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    document.title = 'Dashboard — FinFlow'
+  }, [])
+  useEffect(() => {
+    load()
+  }, [])
 
   // Fraud alerts — independent fetch, silent on failure
   useEffect(() => {
@@ -47,13 +55,17 @@ export function DashboardPage() {
       try {
         const result = await listFraudAlerts(0, 3, 50)
         setTopFraud(result.content)
-      } catch { /* silent */ }
+      } catch {
+        /* silent */
+      }
     }
     loadFraud()
   }, [])
 
   const live = useLiveMetrics((s) => s.metrics)
-  useEffect(() => { if (live) setMetrics(live) }, [live])
+  useEffect(() => {
+    if (live) setMetrics(live)
+  }, [live])
 
   return (
     <div className="page-enter">
@@ -123,15 +135,15 @@ export function DashboardPage() {
         </div>
 
         {/* Quick stats row */}
-        {metrics && !loading && (
-          <QuickStatsRow metrics={metrics} />
-        )}
+        {metrics && !loading && <QuickStatsRow metrics={metrics} />}
 
         {/* Revenue chart + Transaction breakdown */}
         <div className="grid grid-cols-5 gap-5">
           <div className="col-span-3 bg-white rounded-xl border border-border shadow-sm p-5">
             <h2 className="text-sm font-semibold text-slate-900">Payment Volume</h2>
-            <p className="text-xs text-slate-400 mb-4">Last {CHART_PAYMENTS} payments, by day, before refunds</p>
+            <p className="text-xs text-slate-400 mb-4">
+              Last {CHART_PAYMENTS} payments, by day, before refunds
+            </p>
             <RevenueChart payments={payments} />
           </div>
           <div className="col-span-2 bg-white rounded-xl border border-border shadow-sm p-5">
@@ -147,9 +159,7 @@ export function DashboardPage() {
         </div>
 
         {/* Top fraud alerts */}
-        {topFraud.length > 0 && (
-          <FraudAlertsSummary alerts={topFraud} />
-        )}
+        {topFraud.length > 0 && <FraudAlertsSummary alerts={topFraud} />}
 
         {/* Recent payments table */}
         <div className="bg-white rounded-xl border border-border shadow-sm overflow-hidden">
@@ -201,7 +211,9 @@ export function DashboardPage() {
                       i % 2 === 1 ? 'bg-slate-50/40' : '',
                     )}
                   >
-                    <td className="px-6 py-3.5 tabular text-slate-500 text-xs">{truncateId(p.id)}</td>
+                    <td className="px-6 py-3.5 tabular text-slate-500 text-xs">
+                      {truncateId(p.id)}
+                    </td>
                     <td className="px-6 py-3.5 text-right font-semibold text-slate-900 tabular">
                       {formatCurrency(p.amount, p.currency)}
                     </td>
@@ -209,7 +221,9 @@ export function DashboardPage() {
                     <td className="px-6 py-3.5">
                       <PaymentStatusBadge status={p.status} />
                     </td>
-                    <td className="px-6 py-3.5 text-slate-400 text-xs">{formatDateShort(p.createdAt)}</td>
+                    <td className="px-6 py-3.5 text-slate-400 text-xs">
+                      {formatDateShort(p.createdAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -313,9 +327,20 @@ function RevenueChart({ payments }: { payments: Payment[] }) {
           strokeWidth={2}
           fill="url(#indigoGrad)"
           // Dots mark days that have payments; the line at zero shows the days that do not.
-          dot={({ key, cx, cy, payload }) => payload.amount > 0
-            ? <circle key={key} className="recharts-area-dot" cx={cx} cy={cy} r={3} fill="#6366f1" />
-            : <g key={key} />}
+          dot={({ key, cx, cy, payload }) =>
+            payload.amount > 0 ? (
+              <circle
+                key={key}
+                className="recharts-area-dot"
+                cx={cx}
+                cy={cy}
+                r={3}
+                fill="#6366f1"
+              />
+            ) : (
+              <g key={key} />
+            )
+          }
           activeDot={{ r: 4, fill: '#6366f1', strokeWidth: 0 }}
         />
       </AreaChart>
@@ -326,8 +351,13 @@ function RevenueChart({ payments }: { payments: Payment[] }) {
 // ── Transaction Breakdown ──────────────────────────────────────────────────────
 
 function TransactionBreakdown({ metrics }: { metrics: MetricsOverview }) {
-  const other = Math.max(0, metrics.totalPayments - metrics.successfulPayments
-    - metrics.failedPayments - metrics.refundedPayments)
+  const other = Math.max(
+    0,
+    metrics.totalPayments -
+      metrics.successfulPayments -
+      metrics.failedPayments -
+      metrics.refundedPayments,
+  )
   const total = metrics.totalPayments || 1
 
   const rows = [
@@ -373,7 +403,13 @@ function TransactionBreakdown({ metrics }: { metrics: MetricsOverview }) {
             <span className="text-slate-600 font-medium">{label}</span>
             <div className="flex items-center gap-2">
               <span className={cn('font-semibold tabular', text)}>{count.toLocaleString()}</span>
-              <span className={cn('px-1.5 py-0.5 rounded-full font-semibold tabular text-[10px]', bg, text)}>
+              <span
+                className={cn(
+                  'px-1.5 py-0.5 rounded-full font-semibold tabular text-[10px]',
+                  bg,
+                  text,
+                )}
+              >
                 {pct.toFixed(1)}%
               </span>
             </div>
@@ -474,7 +510,16 @@ interface MetricCardProps {
   onClick?: () => void
 }
 
-function MetricCard({ label, value, icon: Icon, iconBg, iconColor, borderColor, loading, onClick }: MetricCardProps) {
+function MetricCard({
+  label,
+  value,
+  icon: Icon,
+  iconBg,
+  iconColor,
+  borderColor,
+  loading,
+  onClick,
+}: MetricCardProps) {
   return (
     <div
       onClick={onClick}

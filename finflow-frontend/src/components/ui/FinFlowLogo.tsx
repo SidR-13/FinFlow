@@ -20,11 +20,7 @@ export default function FinFlowLogo({
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      <path
-        d="M 14 9 L 19 14 L 14 19 L 9 14 Z"
-        fill="currentColor"
-        opacity="0.55"
-      />
+      <path d="M 14 9 L 19 14 L 14 19 L 9 14 Z" fill="currentColor" opacity="0.55" />
     </svg>
   )
 }
