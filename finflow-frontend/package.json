@@ -13,8 +13,8 @@
     "test": "playwright test -c unit/playwright.config.ts",
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "lint": "eslint .",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"unit/**/*.ts\" \"e2e/**/*.ts\" \"*.{ts,js}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"unit/**/*.ts\" \"e2e/**/*.ts\" \"*.{ts,js}\""
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"unit/**/*.ts\" \"e2e/**/*.ts\" \"media/**/*.ts\" \"*.{ts,js}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"unit/**/*.ts\" \"e2e/**/*.ts\" \"media/**/*.ts\" \"*.{ts,js}\""
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.0",

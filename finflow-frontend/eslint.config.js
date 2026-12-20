@@ -19,7 +19,7 @@ export default tseslint.config(
   },
   {
     // Config files and the Playwright tests run in Node.
-    files: ['*.config.{js,ts}', 'e2e/**/*.ts', 'unit/**/*.ts'],
+    files: ['*.config.{js,ts}', 'e2e/**/*.ts', 'unit/**/*.ts', 'media/**/*.ts'],
     languageOptions: { globals: { ...globals.node } },
   },
   prettier,
