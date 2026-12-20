@@ -7,7 +7,7 @@
 
 **A payment API with idempotency keys and a double-entry ledger, written so that each of its claims has a test or a measurement you can run.**
 
-![The FinFlow dashboard](screenshots/dashboard-top.png)
+![Signing in to the FinFlow dashboard, the payment chart, the payments list and one payment's ledger entries, recorded on the demo with fake data](docs/media/dashboard.gif)
 
 ## What this project demonstrates
 
@@ -19,6 +19,20 @@
 6. **Webhooks that are signed, retried and dead-lettered**, delivered at least once, with a delivery ID that stays the same across attempts. [Webhook delivery](#webhook-delivery)
 
 All load and duplicate-request runs used one laptop and one application instance. Limits and what has not been done are listed under [Known limitations](#known-limitations) and [Future work](#future-work).
+
+---
+
+## Try it
+
+Runs on your machine only (there is no hosted demo). Needs Docker, Java 21 and Node.js 20 or later.
+
+```bash
+scripts/demo.sh              # starts PostgreSQL, Redis, the backend and the frontend, and loads fake data
+scripts/demo-walkthrough.sh  # a payment, the same request again, a refund, then the integrity check
+scripts/demo.sh stop         # removes the demo's containers, volumes and processes
+```
+
+`demo.sh` prints the dashboard address, a login and an API key. All of it is fake: one made-up merchant and about 30 made-up payments, created through the API and then dated over the last two weeks so the chart has something to show. The demo uses its own Compose project (`finflow-demo`) and its own ports (15432, 16379, 18080 and 15173, or the next free ones), and it stops only what it started. Every demo starts from a new, empty database. That matters because the V9 migration empties every table the first time it runs on a database; the demo never uses an existing one. The GIFs on this page were recorded from this demo.
 
 ---
 
@@ -65,6 +79,10 @@ sequenceDiagram
 ```
 
 The same key with a different body gets `422 IDEMPOTENCY_KEY_REUSED`. The cache and the lock are written after the commit, not before; getting that order wrong was one of the bugs below.
+
+The same exchange on the demo, from `scripts/demo-walkthrough.sh`: the repeated request returns identical bytes, only one payment is stored, and the integrity check passes.
+
+![Terminal recording of scripts/demo-walkthrough.sh: create a payment, repeat it with the same Idempotency-Key, refund part of it, run the integrity check](docs/media/terminal-walkthrough.gif)
 
 ---
 
