@@ -116,7 +116,7 @@ Backend (Spring Boot 3.5 / Java 21)
 | Tests | JUnit 5 with Testcontainers, Playwright, k6 |
 | Infrastructure | Docker Compose for the local database and cache, GitHub Actions |
 
-All amounts are stored as integer cents. Currencies are USD, EUR and GBP.
+All amounts are stored as integer cents. The currency is any three-letter uppercase code (the demo data uses USD, EUR and GBP); nothing converts between currencies, so the balance adds them together (see [Known limitations](#known-limitations)).
 
 ---
 
@@ -132,7 +132,7 @@ The guard is keyed on `idempotency:{merchantId}:{clientKey}` with a 24-hour TTL.
 
 Once the first request has completed, every retry returns the same payment, with the same bytes. A request that failed and rolled back can be retried with the same key.
 
-**Redis outage (deliberate trade-off).** Payments continue from the database alone. Rate limiting **fails open**: while Redis is down, requests are not limited. See [decision 0002](docs/decisions/0002-redis-outage-behaviour.md).
+**Redis outage (deliberate trade-off).** Payments continue from the database alone ([`RedisOutageTest`](finflow-backend/src/test/java/com/finflow/RedisOutageTest.java)). Rate limiting **fails open**: while Redis is down, requests are not limited. That second part is in the code (`RateLimitService`) but no test stops Redis and checks it. See [decision 0002](docs/decisions/0002-redis-outage-behaviour.md).
 
 ### Double-entry ledger
 
@@ -168,7 +168,7 @@ PENDING → PROCESSING → SUCCEEDED ──→ REFUNDED
                     ↘ FAILED       ↘ PARTIALLY_REFUNDED
 ```
 
-The `PaymentStatus` enum owns the rules through `canTransitionTo()`. An invalid transition throws `InvalidPaymentStateException`.
+The `PaymentStatus` enum owns the rules through `canTransitionTo()`. An invalid transition throws `InvalidPaymentStateException`. This is enforced in the code; no test tries an invalid transition.
 
 ### Webhook delivery
 
@@ -185,7 +185,7 @@ Events are signed with HMAC-SHA256 (`X-Finflow-Signature`) and sent to the merch
 - **At least once, not exactly once.** An instance that dies before saving the outcome leaves the event to be sent again. Every attempt for one event, including a manual retry, carries the same ID in `X-FinFlow-Delivery`, so a receiver can ignore an ID it has already processed.
 - **Claimed before sending.** Each event is claimed first, so two instances, or a manual retry during a delivery, do not send it at the same time ([decision 0010](docs/decisions/0010-claim-webhook-events.md)). Before this fix both cases sent the event twice: [raw output](docs/audit/phase4/webhook-double-delivery-before.txt). The tests (`WebhookDoubleDeliveryTest`) start two application contexts in one test process against one database.
 - **5 s limit per attempt.** An attempt that gets no answer within 5 s counts as failed. Before the fix a slow endpoint that kept sending bytes held an attempt for 20.1 s, because the read timeout restarted on every read: [raw output](docs/audit/phase4/webhook-slow-endpoint-before.txt).
-- **Dead letters stay visible** in the dashboard. A merchant with no webhook URL has events marked `DELIVERED` at once, so the queue does not grow without bound.
+- **Dead letters stay visible** in the dashboard. A merchant with no webhook URL has events marked `DELIVERED` at once, so the queue does not grow without bound (in the code; no test covers this case).
 - Events are sent one at a time, so a slow endpoint delays other deliveries (see [Known limitations](#known-limitations)).
 
 ---
@@ -197,7 +197,7 @@ Each bug was reproduced first. The failing run and the passing run of the test a
 | Symptom | Cause | Fix | Test that guards it | Failing run |
 |---|---|---|---|---|
 | **Lost payment.** In 2 of 20 bursts of 100 identical requests, retries got 404 for the 24 h cache lifetime although the payment existed. 314 of 2,000 requests got 404. | The lock was released and the cache written before the transaction committed, so the cache could hold the ID of a payment that was rolled back. | Write the cache and release the lock only after commit; on a unique-index conflict return the payment that committed. | `IdempotencyCommitTest`, `IdempotencyConcurrencyTest` (20 repeats of 100 simultaneous requests) | [before](docs/audit/phase0/05-burst-20x100.txt), [red](docs/audit/phase2/03-commit-race-red.txt), [green](docs/audit/phase2/04-commit-race-green.txt) |
-| **Over-refund.** 20 concurrent full refunds of one 5,000-cent payment refunded 35,000, 35,000 and 40,000 cents in three trials. | No lock on the payment row, so each refund read a stale refunded total. | Lock the payment row before reading the refunded total. | `RefundConcurrencyTest` | [red](docs/audit/phase2/01-over-refund-red.txt), [green](docs/audit/phase2/02-over-refund-green.txt) |
+| **Over-refund.** 20 concurrent full refunds of one 5,000-cent payment refunded 35,000, 35,000 and 40,000 cents in three trials. | No lock on the payment row, so each refund read a stale refunded total. | Lock the payment row before reading the refunded total. | `RefundConcurrencyTest` | [the three trials](docs/audit/phase0/04-probes.txt), [red](docs/audit/phase2/01-over-refund-red.txt), [green](docs/audit/phase2/02-over-refund-green.txt) |
 | **Redis outage.** With Redis stopped every payment request returned 500, including replays. With Redis hung, a request took 10,106 ms. | No database fallback; Redis commands waited 2 s each. | Fall back to the database; 250 ms command timeout. A hung Redis still adds delay: a replay took 1,354 ms after the fix. | `RedisOutageTest`, `RedisHangTest` | [red](docs/audit/phase2/07-redis-outage-red.txt), [green](docs/audit/phase2/09-redis-outage-green.txt), [hang](docs/audit/phase2/14-redis-hang-2s-timeout.txt), [hang after](docs/audit/phase2/15-redis-hang-250ms-timeout.txt) |
 | **Velocity rule bypassed.** 30 simultaneous $10,000 payments let up to 15 through where the rule allows 10. | Simultaneous payments could not see each other's uncommitted rows. | A per-merchant advisory lock ([0003](docs/decisions/0003-velocity-advisory-lock.md)). | `FraudVelocityTest` | [red](docs/audit/phase2/22-velocity-race-red.txt), [green](docs/audit/phase2/23-velocity-race-green.txt) |
 | **Replay differs from the first response.** With a fixed clock, the first response showed a time as `…30.123456789Z` and the replay `…30.123457Z`. | The first response is built from the object in memory (nanoseconds); a replay is read from PostgreSQL, which keeps microseconds. | All stored and returned times come from one clock that truncates to microseconds. | `TimestampPrecisionTest` (byte-for-byte comparison, fixed clock with nanoseconds), `IdempotencyContractTest` | [red](docs/audit/phase4/timestamp-precision-before.txt) (5 of 5 tests failed on this laptop before the fix) |
@@ -215,7 +215,7 @@ To check that the tests can fail at all, [five deliberate breaks](docs/audit/pha
 
 ## Results: one laptop, one application instance
 
-**These are laptop results, not production numbers.** k6, the application, PostgreSQL and Redis shared one Apple M5 laptop (10 CPUs, 16 GiB), so each run is limited by the machine as well as by FinFlow. Read the two columns against each other, not as capacity. Every run, the environment and the raw files are in [bench/results](bench/results); the harness is [bench/run.py](bench/run.py) with [bench/load.js](bench/load.js), chosen in [decision 0011](docs/decisions/0011-load-testing-with-k6.md). Each case ran 3 times (median, with min to max in brackets); no run was dropped.
+**These are laptop results, not production numbers.** k6, the application, PostgreSQL and Redis shared one Apple M5 laptop (10 CPUs, 16 GiB), so each run is limited by the machine as well as by FinFlow. Read the two columns against each other, not as capacity. Every run, the environment and the raw files are in [bench/results](bench/results); the harness is [bench/run.py](bench/run.py) with [bench/load.js](bench/load.js), chosen in [decision 0011](docs/decisions/0011-load-testing-with-k6.md). Each case ran 3 times (median, with min to max in brackets); no measured run was dropped. The harness also runs two warm-up runs (one with API keys, one with tokens) before the first measured one and discards them.
 
 ### Idempotency under simultaneous duplicates
 
@@ -270,7 +270,7 @@ It prints the three counts and exits 1 if any is not 0. Results over each set of
 
 ## Tests and CI
 
-Counts as of this commit ([saved output](docs/audit/phase4/test-counts.txt); the browser checks are in [docs/audit/e2e/run.txt](docs/audit/e2e/run.txt)):
+Counts from the last saved runs ([backend and frontend, commit 4cdc577](docs/audit/phase4/test-counts.txt); [browser checks, commit e844e33](docs/audit/e2e/run.txt)). CI ran the backend suite again on the later commits and reported 111 tests, 0 failures; the browser checks were run again by hand after the code-quality pass (10 of 10) but that output was not saved:
 
 | Suite | Count | How to run |
 |---|---|---|

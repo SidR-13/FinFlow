@@ -1,7 +1,6 @@
 # Copy to application-local.yml (gitignored) for local development.
 # NEVER put real secrets in this example file.
-# NEVER store secrets in application-local.yml during a Claude Code session —
-# pass them as environment variables instead.
+# Prefer passing secrets as environment variables (see the table in the README) over writing them here.
 
 spring:
   datasource:
